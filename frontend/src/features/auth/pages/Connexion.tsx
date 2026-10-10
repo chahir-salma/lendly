@@ -1,0 +1,56 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { Link, useNavigate } from 'react-router-dom'
+import { z } from 'zod'
+import { Button } from '../../../components/Button'
+import { FormError } from '../../../components/FormError'
+import { Layout } from '../../../components/Layout'
+import { TextField } from '../../../components/TextField'
+import { extraireMessageErreur } from '../../../lib/erreurs'
+import { useLogin } from '../hooks/useLogin'
+
+const schemaConnexion = z.object({
+  email: z.string().min(1, "L'e-mail est requis.").email('E-mail invalide.'),
+  mot_de_passe: z.string().min(1, 'Le mot de passe est requis.'),
+})
+
+type FormulaireConnexion = z.infer<typeof schemaConnexion>
+
+export function Connexion() {
+  const navigate = useNavigate()
+  const { mutate, isPending, error } = useLogin()
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormulaireConnexion>({ resolver: zodResolver(schemaConnexion) })
+
+  const onSubmit = (donnees: FormulaireConnexion) => {
+    mutate(donnees, { onSuccess: () => navigate('/profil') })
+  }
+
+  return (
+    <Layout>
+      <h1>Connexion</h1>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <FormError message={error ? extraireMessageErreur(error) : null} />
+        <TextField label="E-mail" type="email" erreur={errors.email?.message} {...register('email')} />
+        <TextField
+          label="Mot de passe"
+          type="password"
+          erreur={errors.mot_de_passe?.message}
+          {...register('mot_de_passe')}
+        />
+        <Button type="submit" disabled={isPending}>
+          {isPending ? 'Connexion...' : 'Se connecter'}
+        </Button>
+      </form>
+      <p>
+        <Link to="/mot-de-passe-oublie">Mot de passe oublie ?</Link>
+      </p>
+      <p>
+        Pas encore de compte ? <Link to="/inscription">S'inscrire</Link>
+      </p>
+    </Layout>
+  )
+}

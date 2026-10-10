@@ -1,13 +1,22 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { ProtectedRoute } from '../context/ProtectedRoute'
+import { Connexion } from '../features/auth/pages/Connexion'
+import { Inscription } from '../features/auth/pages/Inscription'
 
-// Les pages reelles (inscription, connexion, profil...) remplacent ces
-// elements au fil des prochains commits ; le routeur est mis en place
-// d'abord pour que le contexte d'authentification ait un arbre a proteger.
+// Le profil et les pages de mot de passe oublie remplacent ces elements
+// provisoires au fil des prochains commits.
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <div>Accueil</div>,
+  },
+  {
+    path: '/inscription',
+    element: <Inscription />,
+  },
+  {
+    path: '/connexion',
+    element: <Connexion />,
   },
   {
     element: <ProtectedRoute />,
