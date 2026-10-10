@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Auth\ChangerMotDePasseRequest;
 use App\Http\Requests\Auth\MiseAJourProfilRequest;
 use App\Http\Resources\UtilisateurResource;
 use App\Services\ProfilService;
@@ -24,5 +25,14 @@ class ProfilController extends Controller
         $utilisateur = $this->profilService->updateProfile($request->user(), $request->validated());
 
         return (new UtilisateurResource($utilisateur))->response();
+    }
+
+    public function changePassword(ChangerMotDePasseRequest $request): JsonResponse
+    {
+        $this->profilService->changePassword($request->user(), $request->validated());
+
+        return response()->json([
+            'message' => 'Mot de passe modifie avec succes.',
+        ]);
     }
 }

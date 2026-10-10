@@ -14,5 +14,6 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('profil', [ProfilController::class, 'show']);
         Route::put('profil', [ProfilController::class, 'update']);
+        Route::post('profil/mot-de-passe', [ProfilController::class, 'changePassword']);
     });
 });
