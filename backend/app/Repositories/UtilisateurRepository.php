@@ -9,7 +9,9 @@ class UtilisateurRepository implements UtilisateurRepositoryInterface
 {
     public function create(array $donnees): Utilisateur
     {
-        return Utilisateur::create($donnees);
+        // date_inscription est generee par la base (DEFAULT CURRENT_TIMESTAMP) :
+        // on recharge le modele pour que l'appelant recoive sa vraie valeur.
+        return Utilisateur::create($donnees)->refresh();
     }
 
     public function findById(int $idUtilisateur): ?Utilisateur
