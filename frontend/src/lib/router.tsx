@@ -4,9 +4,10 @@ import { Connexion } from '../features/auth/pages/Connexion'
 import { Inscription } from '../features/auth/pages/Inscription'
 import { MotDePasseOublie } from '../features/auth/pages/MotDePasseOublie'
 import { ReinitialiserMotDePasse } from '../features/auth/pages/ReinitialiserMotDePasse'
+import { Profil } from '../features/profil/pages/Profil'
 
-// Le profil et les pages de mot de passe oublie remplacent ces elements
-// provisoires au fil des prochains commits.
+// La landing page remplacera cet accueil provisoire (etape 9 de la feuille
+// de route) ; toutes les autres routes sont les pages reelles de l'etape 2.
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -33,7 +34,7 @@ export const router = createBrowserRouter([
     children: [
       {
         path: '/profil',
-        element: <div>Profil (a venir)</div>,
+        element: <Profil />,
       },
     ],
   },
