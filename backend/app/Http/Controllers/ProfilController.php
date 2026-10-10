@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\Auth\MiseAJourProfilRequest;
+use App\Http\Resources\UtilisateurResource;
+use App\Services\ProfilService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class ProfilController extends Controller
+{
+    public function __construct(private readonly ProfilService $profilService) {}
+
+    public function show(Request $request): JsonResponse
+    {
+        $utilisateur = $this->profilService->getProfile($request->user());
+
+        return (new UtilisateurResource($utilisateur))->response();
+    }
+
+    public function update(MiseAJourProfilRequest $request): JsonResponse
+    {
+        $utilisateur = $this->profilService->updateProfile($request->user(), $request->validated());
+
+        return (new UtilisateurResource($utilisateur))->response();
+    }
+}

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProfilController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -9,4 +10,9 @@ Route::prefix('v1')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
     Route::post('forgot-password', [AuthController::class, 'motDePasseOublie'])->middleware('throttle:login');
     Route::post('reset-password', [AuthController::class, 'reinitialiserMotDePasse'])->middleware('throttle:login');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('profil', [ProfilController::class, 'show']);
+        Route::put('profil', [ProfilController::class, 'update']);
+    });
 });
