@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\Utilisateur;
 use App\Repositories\Contracts\UtilisateurRepositoryInterface;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class ProfilService
@@ -40,5 +42,22 @@ class ProfilService
         $this->utilisateurRepository->update($utilisateur, [
             'mot_de_passe' => Hash::make($donnees['mot_de_passe']),
         ]);
+    }
+
+    public function uploadPhoto(Utilisateur $utilisateur, UploadedFile $photo): Utilisateur
+    {
+        $ancienChemin = $utilisateur->photo_profil;
+
+        $chemin = $photo->store('photos-profil', 'public');
+
+        $utilisateur = $this->utilisateurRepository->update($utilisateur, [
+            'photo_profil' => $chemin,
+        ]);
+
+        if ($ancienChemin) {
+            Storage::disk('public')->delete($ancienChemin);
+        }
+
+        return $utilisateur;
     }
 }

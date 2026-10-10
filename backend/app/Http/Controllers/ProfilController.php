@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Auth\ChangerMotDePasseRequest;
 use App\Http\Requests\Auth\MiseAJourProfilRequest;
+use App\Http\Requests\Auth\TelechargerPhotoRequest;
 use App\Http\Resources\UtilisateurResource;
 use App\Services\ProfilService;
 use Illuminate\Http\JsonResponse;
@@ -34,5 +35,12 @@ class ProfilController extends Controller
         return response()->json([
             'message' => 'Mot de passe modifie avec succes.',
         ]);
+    }
+
+    public function uploadPhoto(TelechargerPhotoRequest $request): JsonResponse
+    {
+        $utilisateur = $this->profilService->uploadPhoto($request->user(), $request->file('photo'));
+
+        return (new UtilisateurResource($utilisateur))->response();
     }
 }
