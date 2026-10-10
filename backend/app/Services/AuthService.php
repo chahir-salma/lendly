@@ -9,6 +9,7 @@ use App\Repositories\Contracts\UtilisateurRepositoryInterface;
 use App\Repositories\Contracts\WalletRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class AuthService
 {
@@ -43,5 +44,32 @@ class AuthService
 
             return $utilisateur;
         });
+    }
+
+    /**
+     * Verifie les identifiants et le statut du compte. Ne gere pas la
+     * session : c'est au controleur d'appeler Auth::login() ensuite.
+     *
+     * @param  array<string, mixed>  $identifiants
+     *
+     * @throws ValidationException
+     */
+    public function verifierIdentifiants(array $identifiants): Utilisateur
+    {
+        $utilisateur = $this->utilisateurRepository->findByEmail($identifiants['email']);
+
+        if (! $utilisateur || ! Hash::check($identifiants['mot_de_passe'], $utilisateur->mot_de_passe)) {
+            throw ValidationException::withMessages([
+                'email' => ["Les identifiants fournis sont incorrects."],
+            ]);
+        }
+
+        if ($utilisateur->statut_compte === StatutCompte::Bloque) {
+            throw ValidationException::withMessages([
+                'email' => ["Ce compte est bloque. Contactez le support."],
+            ]);
+        }
+
+        return $utilisateur;
     }
 }
