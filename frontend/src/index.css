@@ -1,0 +1,60 @@
+@import './components/components.css';
+
+/*
+ * Theme neutre et provisoire : il n'y a pas encore de charte graphique
+ * (couleurs, polices, logo). Ces variables centralisent ce qui devra
+ * changer facilement une fois le design decrit ecran par ecran.
+ */
+:root {
+  --color-text: #1f2328;
+  --color-text-muted: #57606a;
+  --color-bg: #ffffff;
+  --color-surface: #f6f7f8;
+  --color-border: #d8dade;
+  --color-primary: #18181b;
+  --color-primary-text: #ffffff;
+  --color-error: #c53030;
+  --color-error-bg: #fdecea;
+
+  --radius: 8px;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 24px;
+  --spacing-6: 32px;
+  --touch-target: 44px;
+
+  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  color-scheme: light dark;
+  font: 16px/1.5 var(--font-sans);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-text: #e6e6e6;
+    --color-text-muted: #a0a0a0;
+    --color-bg: #15161a;
+    --color-surface: #1d1e24;
+    --color-border: #33343c;
+    --color-primary: #e6e6e6;
+    --color-primary-text: #15161a;
+    --color-error: #ff8a8a;
+    --color-error-bg: #3a1f1f;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+#root {
+  min-height: 100svh;
+}
