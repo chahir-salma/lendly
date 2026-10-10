@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -27,6 +28,14 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('register', function ($request) {
             return Limit::perMinute(5)->by($request->ip());
+        });
+
+        // L'application est API-only : le lien envoye par e-mail doit pointer
+        // vers la page de reinitialisation du frontend, pas vers une route web.
+        ResetPassword::createUrlUsing(function ($notifiable, string $token) {
+            $email = urlencode($notifiable->getEmailForPasswordReset());
+
+            return rtrim(config('app.frontend_url'), '/')."/reinitialiser-mot-de-passe?token={$token}&email={$email}";
         });
     }
 }

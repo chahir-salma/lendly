@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Auth\ConnexionRequest;
 use App\Http\Requests\Auth\InscriptionRequest;
+use App\Http\Requests\Auth\MotDePasseOublieRequest;
+use App\Http\Requests\Auth\ReinitialiserMotDePasseRequest;
 use App\Http\Resources\UtilisateurResource;
 use App\Services\AuthService;
 use Illuminate\Http\JsonResponse;
@@ -45,5 +47,23 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return response()->noContent();
+    }
+
+    public function motDePasseOublie(MotDePasseOublieRequest $request): JsonResponse
+    {
+        $this->authService->envoyerLienReinitialisation($request->validated()['email']);
+
+        return response()->json([
+            'message' => "Si cet e-mail existe, un lien de reinitialisation vient d'etre envoye.",
+        ]);
+    }
+
+    public function reinitialiserMotDePasse(ReinitialiserMotDePasseRequest $request): JsonResponse
+    {
+        $this->authService->reinitialiserMotDePasse($request->validated());
+
+        return response()->json([
+            'message' => 'Mot de passe reinitialise avec succes.',
+        ]);
     }
 }

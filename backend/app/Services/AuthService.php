@@ -9,6 +9,7 @@ use App\Repositories\Contracts\UtilisateurRepositoryInterface;
 use App\Repositories\Contracts\WalletRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 
 class AuthService
@@ -71,5 +72,40 @@ class AuthService
         }
 
         return $utilisateur;
+    }
+
+    /**
+     * @return string Le statut retourne par le broker Laravel (ex. "passwords.sent").
+     */
+    public function envoyerLienReinitialisation(string $email): string
+    {
+        return Password::sendResetLink(['email' => $email]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $donnees  email, token, mot_de_passe
+     *
+     * @throws ValidationException si le token est invalide ou expire
+     */
+    public function reinitialiserMotDePasse(array $donnees): void
+    {
+        $statut = Password::reset(
+            [
+                'email' => $donnees['email'],
+                'token' => $donnees['token'],
+                'password' => $donnees['mot_de_passe'],
+            ],
+            function (Utilisateur $utilisateur, string $motDePasse) {
+                $this->utilisateurRepository->update($utilisateur, [
+                    'mot_de_passe' => Hash::make($motDePasse),
+                ]);
+            }
+        );
+
+        if ($statut !== Password::PASSWORD_RESET) {
+            throw ValidationException::withMessages([
+                'email' => [__($statut)],
+            ]);
+        }
     }
 }
