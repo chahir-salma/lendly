@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Message extends Model
+{
+    protected $table = 'message';
+
+    protected $primaryKey = 'id_message';
+
+    public $timestamps = false;
+
+    protected $fillable = [
+        'contenu',
+        'lu_le',
+        'id_conversation',
+        'id_expediteur',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'date_envoi' => 'datetime',
+            'lu_le' => 'datetime',
+        ];
+    }
+
+    public function conversation(): BelongsTo
+    {
+        return $this->belongsTo(Conversation::class, 'id_conversation', 'id_conversation');
+    }
+
+    public function expediteur(): BelongsTo
+    {
+        return $this->belongsTo(Utilisateur::class, 'id_expediteur', 'id_utilisateur');
+    }
+}
