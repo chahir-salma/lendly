@@ -35,7 +35,7 @@ class ProfilService
     {
         if (! Hash::check($donnees['mot_de_passe_actuel'], $utilisateur->mot_de_passe)) {
             throw ValidationException::withMessages([
-                'mot_de_passe_actuel' => ["Le mot de passe actuel est incorrect."],
+                'mot_de_passe_actuel' => ['Le mot de passe actuel est incorrect.'],
             ]);
         }
 

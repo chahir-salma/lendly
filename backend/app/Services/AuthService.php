@@ -61,13 +61,13 @@ class AuthService
 
         if (! $utilisateur || ! Hash::check($identifiants['mot_de_passe'], $utilisateur->mot_de_passe)) {
             throw ValidationException::withMessages([
-                'email' => ["Les identifiants fournis sont incorrects."],
+                'email' => ['Les identifiants fournis sont incorrects.'],
             ]);
         }
 
         if ($utilisateur->statut_compte === StatutCompte::Bloque) {
             throw ValidationException::withMessages([
-                'email' => ["Ce compte est bloque. Contactez le support."],
+                'email' => ['Ce compte est bloque. Contactez le support.'],
             ]);
         }
 
