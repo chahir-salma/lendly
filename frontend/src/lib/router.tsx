@@ -4,14 +4,13 @@ import { Connexion } from '../features/auth/pages/Connexion'
 import { Inscription } from '../features/auth/pages/Inscription'
 import { MotDePasseOublie } from '../features/auth/pages/MotDePasseOublie'
 import { ReinitialiserMotDePasse } from '../features/auth/pages/ReinitialiserMotDePasse'
+import { Accueil } from '../features/landing/pages/Accueil'
 import { Profil } from '../features/profil/pages/Profil'
 
-// La landing page remplacera cet accueil provisoire (etape 9 de la feuille
-// de route) ; toutes les autres routes sont les pages reelles de l'etape 2.
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <div>Accueil</div>,
+    element: <Accueil />,
   },
   {
     path: '/inscription',
