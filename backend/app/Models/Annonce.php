@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\StatutAnnonce;
+use App\Enums\TypeOffre;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -33,6 +35,8 @@ class Annonce extends Model
     protected function casts(): array
     {
         return [
+            'type_offre' => TypeOffre::class,
+            'statut' => StatutAnnonce::class,
             'date_creation' => 'datetime',
             'date_modification' => 'datetime',
         ];

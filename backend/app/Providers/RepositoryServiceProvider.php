@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Repositories\CategorieRepository;
+use App\Repositories\Contracts\CategorieRepositoryInterface;
 use App\Repositories\Contracts\UtilisateurRepositoryInterface;
 use App\Repositories\Contracts\WalletRepositoryInterface;
 use App\Repositories\UtilisateurRepository;
@@ -17,5 +19,6 @@ class RepositoryServiceProvider extends ServiceProvider
     {
         $this->app->bind(UtilisateurRepositoryInterface::class, UtilisateurRepository::class);
         $this->app->bind(WalletRepositoryInterface::class, WalletRepository::class);
+        $this->app->bind(CategorieRepositoryInterface::class, CategorieRepository::class);
     }
 }
