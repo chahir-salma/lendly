@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\StatutAnnonce;
 use App\Http\Requests\Annonce\CreerAnnonceRequest;
 use App\Http\Requests\Annonce\ModifierAnnonceRequest;
+use App\Http\Requests\Annonce\RechercherAnnonceRequest;
 use App\Http\Resources\AnnonceResource;
 use App\Models\Annonce;
 use App\Services\AnnonceService;
@@ -13,6 +15,25 @@ use Illuminate\Http\Request;
 class AnnonceController extends Controller
 {
     public function __construct(private readonly AnnonceService $annonceService) {}
+
+    public function index(RechercherAnnonceRequest $request): JsonResponse
+    {
+        $annonces = $this->annonceService->rechercher($request->validated());
+
+        return AnnonceResource::collection($annonces)->response();
+    }
+
+    public function show(Request $request, Annonce $annonce): JsonResponse
+    {
+        $utilisateur = $request->user();
+        $estProprietaire = $utilisateur && $utilisateur->id_utilisateur === $annonce->id_proprietaire;
+
+        abort_if($annonce->statut !== StatutAnnonce::Publiee && ! $estProprietaire, 404);
+
+        $annonce->load(['categorie', 'photos', 'proprietaire']);
+
+        return (new AnnonceResource($annonce))->response();
+    }
 
     public function store(CreerAnnonceRequest $request): JsonResponse
     {

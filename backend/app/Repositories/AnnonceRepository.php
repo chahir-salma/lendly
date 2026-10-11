@@ -37,7 +37,9 @@ class AnnonceRepository implements AnnonceRepositoryInterface
      */
     public function rechercherPubliees(array $filtres): LengthAwarePaginator
     {
-        $query = Annonce::query()->where('statut', StatutAnnonce::Publiee->value);
+        $query = Annonce::query()
+            ->with(['categorie', 'photos'])
+            ->where('statut', StatutAnnonce::Publiee->value);
 
         if (! empty($filtres['id_categorie'])) {
             $query->where('id_categorie', $filtres['id_categorie']);
