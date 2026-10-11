@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AnnonceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategorieController;
 use App\Http\Controllers\ProfilController;
@@ -19,5 +20,10 @@ Route::prefix('v1')->group(function () {
         Route::put('profil', [ProfilController::class, 'update']);
         Route::post('profil/mot-de-passe', [ProfilController::class, 'changePassword']);
         Route::post('profil/photo', [ProfilController::class, 'uploadPhoto']);
+
+        Route::get('mes-annonces', [AnnonceController::class, 'mesAnnonces']);
+        Route::post('annonces', [AnnonceController::class, 'store']);
+        Route::put('annonces/{annonce}', [AnnonceController::class, 'update']);
+        Route::delete('annonces/{annonce}', [AnnonceController::class, 'destroy']);
     });
 });
