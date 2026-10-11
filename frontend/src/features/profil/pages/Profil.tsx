@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
 import type { ChangeEvent } from 'react'
 import { useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { Button } from '../../../components/Button'
 import { FormError } from '../../../components/FormError'
@@ -87,6 +87,10 @@ export function Profil() {
   return (
     <Layout>
       <h1>Mon profil</h1>
+
+      <p>
+        <Link to="/mes-annonces">Mes annonces</Link>
+      </p>
 
       <section>
         {utilisateur.photo_profil && (

@@ -1,5 +1,9 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { ProtectedRoute } from '../context/ProtectedRoute'
+import { CreerAnnonce } from '../features/annonces/pages/CreerAnnonce'
+import { DetailAnnonce } from '../features/annonces/pages/DetailAnnonce'
+import { MesAnnonces } from '../features/annonces/pages/MesAnnonces'
+import { Recherche } from '../features/annonces/pages/Recherche'
 import { Connexion } from '../features/auth/pages/Connexion'
 import { Inscription } from '../features/auth/pages/Inscription'
 import { MotDePasseOublie } from '../features/auth/pages/MotDePasseOublie'
@@ -29,11 +33,27 @@ export const router = createBrowserRouter([
     element: <ReinitialiserMotDePasse />,
   },
   {
+    path: '/annonces',
+    element: <Recherche />,
+  },
+  {
+    path: '/annonces/:id',
+    element: <DetailAnnonce />,
+  },
+  {
     element: <ProtectedRoute />,
     children: [
       {
         path: '/profil',
         element: <Profil />,
+      },
+      {
+        path: '/annonces/creer',
+        element: <CreerAnnonce />,
+      },
+      {
+        path: '/mes-annonces',
+        element: <MesAnnonces />,
       },
     ],
   },

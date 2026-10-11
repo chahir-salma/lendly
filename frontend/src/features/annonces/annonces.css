@@ -1,0 +1,92 @@
+.recherche-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-5);
+}
+
+.recherche-filtres select,
+.recherche-filtres input[type='text'] {
+  min-height: var(--touch-target);
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.recherche-filtres .btn {
+  width: auto;
+}
+
+.annonces-liste {
+  display: grid;
+  gap: var(--spacing-4);
+  grid-template-columns: 1fr;
+  list-style: none;
+  margin: 0 0 var(--spacing-5);
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .annonces-liste {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.annonce-carte {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.annonce-carte a {
+  display: block;
+  padding: var(--spacing-3);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.annonce-carte img {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  margin: calc(-1 * var(--spacing-3)) calc(-1 * var(--spacing-3)) var(--spacing-3);
+}
+
+.annonce-carte h3 {
+  margin: 0 0 var(--spacing-1);
+  font-size: 16px;
+}
+
+.annonce-carte p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-3);
+}
+
+.pagination .btn {
+  width: auto;
+}
+
+.annonce-photos {
+  display: flex;
+  gap: var(--spacing-2);
+  overflow-x: auto;
+  margin-bottom: var(--spacing-4);
+}
+
+.annonce-photos img {
+  height: 200px;
+  border-radius: var(--radius);
+}

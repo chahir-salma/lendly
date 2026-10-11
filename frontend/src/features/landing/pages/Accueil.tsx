@@ -62,6 +62,7 @@ export function Accueil() {
           [Nom]
         </Link>
         <nav className="landing-nav">
+          <Link to="/annonces">Annonces</Link>
           <a href="#fonctionnalites">Fonctionnalites</a>
           <a href="#faq">FAQ</a>
           <a href="#contact">Contact</a>
@@ -83,11 +84,11 @@ export function Accueil() {
           toute confiance.
         </p>
         <div className="landing-hero-actions">
-          <Link to="/inscription" className="btn btn-primary">
-            Creer un compte
+          <Link to="/annonces" className="btn btn-primary">
+            Voir les annonces
           </Link>
-          <Link to="/connexion" className="btn btn-secondary">
-            Se connecter
+          <Link to="/inscription" className="btn btn-secondary">
+            Creer un compte
           </Link>
         </div>
       </section>
