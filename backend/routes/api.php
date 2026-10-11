@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AnnonceController;
+use App\Http\Controllers\AnnoncePhotoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategorieController;
 use App\Http\Controllers\ProfilController;
@@ -25,5 +26,9 @@ Route::prefix('v1')->group(function () {
         Route::post('annonces', [AnnonceController::class, 'store']);
         Route::put('annonces/{annonce}', [AnnonceController::class, 'update']);
         Route::delete('annonces/{annonce}', [AnnonceController::class, 'destroy']);
+
+        Route::post('annonces/{annonce}/photos', [AnnoncePhotoController::class, 'store']);
+        Route::delete('annonces/{annonce}/photos/{photo}', [AnnoncePhotoController::class, 'destroy']);
+        Route::post('annonces/{annonce}/photos/{photo}/principale', [AnnoncePhotoController::class, 'definirPrincipale']);
     });
 });
