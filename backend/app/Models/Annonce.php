@@ -37,6 +37,9 @@ class Annonce extends Model
         return [
             'type_offre' => TypeOffre::class,
             'statut' => StatutAnnonce::class,
+            'prix_par_jour' => 'decimal:2',
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
             'date_creation' => 'datetime',
             'date_modification' => 'datetime',
         ];

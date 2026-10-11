@@ -5,8 +5,8 @@ namespace App\Repositories;
 use App\Enums\StatutAnnonce;
 use App\Models\Annonce;
 use App\Repositories\Contracts\AnnonceRepositoryInterface;
+use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class AnnonceRepository implements AnnonceRepositoryInterface
 {
@@ -35,23 +35,23 @@ class AnnonceRepository implements AnnonceRepositoryInterface
     /**
      * @param  array<string, mixed>  $filtres
      */
-    public function rechercherPubliees(array $filtres): LengthAwarePaginator
+    public function rechercherPubliees(array $filtres): Paginator
     {
-        $query = Annonce::query()
-            ->with(['categorie', 'photos'])
-            ->where('statut', StatutAnnonce::Publiee->value);
+        $base = Annonce::query()->where('statut', StatutAnnonce::Publiee->value);
 
         if (! empty($filtres['id_categorie'])) {
-            $query->where('id_categorie', $filtres['id_categorie']);
+            $base->where('id_categorie', $filtres['id_categorie']);
         }
 
         if (! empty($filtres['type_offre'])) {
-            $query->where('type_offre', $filtres['type_offre']);
+            $base->where('type_offre', $filtres['type_offre']);
         }
 
         if (! empty($filtres['ville'])) {
-            $query->where('ville', 'like', '%'.$filtres['ville'].'%');
+            $base->where('ville', 'like', '%'.$filtres['ville'].'%');
         }
+
+        $parPage = $filtres['par_page'] ?? 12;
 
         if (isset($filtres['latitude'], $filtres['longitude'])) {
             $latitude = (float) $filtres['latitude'];
@@ -61,16 +61,31 @@ class AnnonceRepository implements AnnonceRepositoryInterface
             $expressionDistance = '(6371 * acos(cos(radians(?)) * cos(radians(latitude)) '
                 .'* cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude))))';
 
-            $query->selectRaw('annonce.*, '.$expressionDistance.' as distance_km', [$latitude, $longitude, $latitude])
+            $base->selectRaw('annonce.*, '.$expressionDistance.' as distance_km', [$latitude, $longitude, $latitude])
                 ->whereNotNull('latitude')
-                ->whereNotNull('longitude')
-                ->having('distance_km', '<=', $rayonKm)
-                ->orderBy('distance_km');
+                ->whereNotNull('longitude');
+
+            // Sous-requete : la formule de Haversine n'est ainsi evaluee
+            // qu'une seule fois par ligne. La repeter dans une seconde
+            // clause (HAVING sur l'alias, ou WHERE avec la meme expression)
+            // casse sous SQLite (tests) : HAVING hors agregat est refuse, et
+            // dupliquer l'expression en WHERE donnait des resultats faux.
+            // Filtrer sur la colonne materialisee distance_km reste standard
+            // et fonctionne a l'identique sur MySQL (prod) et SQLite.
+            // "+0" des deux cotes force une comparaison numerique : sans ca,
+            // SQLite (tests) traite la colonne calculee et/ou le parametre
+            // flottant lie par PDO comme du texte (affinite de type faible),
+            // et "220.7..." <= "50" devient vrai lexicographiquement.
+            $query = Annonce::query()
+                ->fromSub($base, 'annonce')
+                ->whereRaw('(distance_km + 0) <= (? + 0)', [$rayonKm])
+                ->orderBy('distance_km')
+                ->with(['categorie', 'photos']);
         } else {
-            $query->orderByDesc('date_creation');
+            $query = $base->with(['categorie', 'photos'])->orderByDesc('date_creation');
         }
 
-        return $query->paginate($filtres['par_page'] ?? 12);
+        return $query->paginate($parPage);
     }
 
     public function parProprietaire(int $idProprietaire): Collection

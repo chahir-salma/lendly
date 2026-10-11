@@ -7,8 +7,8 @@ use App\Enums\TypeOffre;
 use App\Models\Annonce;
 use App\Models\Utilisateur;
 use App\Repositories\Contracts\AnnonceRepositoryInterface;
+use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class AnnonceService
 {
@@ -63,7 +63,7 @@ class AnnonceService
     /**
      * @param  array<string, mixed>  $filtres
      */
-    public function rechercher(array $filtres): LengthAwarePaginator
+    public function rechercher(array $filtres): Paginator
     {
         return $this->annonceRepository->rechercherPubliees($filtres);
     }

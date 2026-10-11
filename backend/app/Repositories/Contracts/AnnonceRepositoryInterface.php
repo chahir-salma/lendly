@@ -3,8 +3,8 @@
 namespace App\Repositories\Contracts;
 
 use App\Models\Annonce;
+use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 interface AnnonceRepositoryInterface
 {
@@ -19,7 +19,7 @@ interface AnnonceRepositoryInterface
     /**
      * @param  array<string, mixed>  $filtres
      */
-    public function rechercherPubliees(array $filtres): LengthAwarePaginator;
+    public function rechercherPubliees(array $filtres): Paginator;
 
     public function parProprietaire(int $idProprietaire): Collection;
 }
