@@ -40,13 +40,15 @@ export function Navbar() {
         </Link>
 
         <nav className="navbar-links">
-          <Link to="/annonces">Explorer</Link>
-          <Link to="/annonces/creer">Mettre une annonce</Link>
+          <Link to="/annonces">Annonces</Link>
         </nav>
 
         <div className="navbar-actions">
           {utilisateur ? (
             <>
+              <Link to="/annonces/creer" className="navbar-link-secondary">
+                Mettre une annonce
+              </Link>
               <div className="navbar-menu" ref={menuRef}>
                 <button
                   type="button"

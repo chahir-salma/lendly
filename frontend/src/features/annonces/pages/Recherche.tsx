@@ -69,11 +69,11 @@ export function Recherche() {
         <Button type="submit">Rechercher</Button>
         {filtres.latitude ? (
           <Button type="button" variant="secondary" onClick={effacerPosition}>
-            📍 Autour de moi ✕
+            Pres de moi (actif)
           </Button>
         ) : (
           <Button type="button" variant="secondary" onClick={utiliserMaPosition}>
-            📍 Pres de moi
+            Pres de moi
           </Button>
         )}
       </form>
@@ -159,13 +159,7 @@ export function Recherche() {
               <li key={annonce.id} className="annonce-carte">
                 <Link to={`/annonces/${annonce.id}`}>
                   <div className="annonce-carte-image">
-                    {annonce.photos[0] ? (
-                      <img src={annonce.photos[0].url} alt={annonce.titre} />
-                    ) : (
-                      <div className="annonce-carte-image-vide" aria-hidden="true">
-                        🏷️
-                      </div>
-                    )}
+                    {annonce.photos[0] && <img src={annonce.photos[0].url} alt={annonce.titre} />}
                   </div>
                   <div className="annonce-carte-corps">
                     <h3>{annonce.titre}</h3>

@@ -34,13 +34,7 @@ export function MesAnnonces() {
           <li key={annonce.id} className="annonce-carte card">
             <Link to={`/annonces/${annonce.id}`}>
               <div className="annonce-carte-image">
-                {annonce.photos[0] ? (
-                  <img src={annonce.photos[0].url} alt={annonce.titre} />
-                ) : (
-                  <div className="annonce-carte-image-vide" aria-hidden="true">
-                    🏷️
-                  </div>
-                )}
+                {annonce.photos[0] && <img src={annonce.photos[0].url} alt={annonce.titre} />}
               </div>
               <div className="annonce-carte-corps">
                 <h3>{annonce.titre}</h3>

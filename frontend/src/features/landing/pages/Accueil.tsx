@@ -3,50 +3,33 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useCategories } from '../../annonces/hooks/useCategories'
 import '../landing.css'
 
-const iconesParSlug: Record<string, string> = {
-  outillage: '🛠️',
-  electromenager: '🧺',
-  electronique: '📷',
-  'sport-loisirs': '🚲',
-  mode: '👗',
-  puericulture: '🍼',
-  vehicules: '🚗',
-  autre: '📦',
-}
-
 // Contenu provisoire base sur le cahier des charges, en attendant le nom
 // du site, la charte graphique et les vrais textes (decrits ecran par
 // ecran). A ajuster mot a mot une fois fournis.
 const fonctionnalites = [
   {
-    icone: '🔍',
     titre: 'Annonces et recherche filtree',
     description:
       'Publiez un article a louer ou a preter, et retrouvez facilement ce dont vous avez besoin pres de chez vous.',
   },
   {
-    icone: '📅',
     titre: 'Reservation simple',
     description: 'Verifiez les disponibilites et reservez en quelques clics, sans echange de messages interminables.',
   },
   {
-    icone: '💬',
     titre: 'Messagerie integree',
     description: 'Echangez directement avec le proprietaire ou l’emprunteur, avant et pendant la reservation.',
   },
   {
-    icone: '🔒',
     titre: 'Paiement securise',
     description:
       'Les locations payantes passent par un prestataire de paiement reconnu : aucune donnee bancaire ne transite par nos serveurs.',
   },
   {
-    icone: '👛',
     titre: 'Wallet et historique',
     description: 'Suivez votre solde et l’historique de vos transactions directement depuis votre compte.',
   },
   {
-    icone: '✅',
     titre: 'Identite verifiee',
     description: 'Chaque utilisateur peut verifier son identite (CIN et selfie), validee manuellement par un administrateur.',
   },
@@ -92,8 +75,7 @@ export function Accueil() {
         <div className="landing-hero-inner">
           <h1>Louez, pretez ou empruntez entre particuliers</h1>
           <p>
-            [Nom] met en relation des particuliers pour louer, preter ou emprunter des articles du quotidien, en
-            toute confiance.
+            [Nom] met en relation des particuliers pour louer, preter ou emprunter des articles du quotidien.
           </p>
           <form className="landing-recherche" onSubmit={onRechercher}>
             <input name="ville" type="text" placeholder="Dans quelle ville cherchez-vous ?" />
@@ -101,32 +83,24 @@ export function Accueil() {
               Rechercher
             </button>
           </form>
-        </div>
-      </section>
 
-      {categories && categories.length > 0 && (
-        <section className="landing-section landing-categories">
-          <ul className="landing-chips">
-            {categories.map((categorie) => (
-              <li key={categorie.id}>
-                <Link to={`/annonces?id_categorie=${categorie.id}`} className="landing-chip">
-                  <span aria-hidden="true">{iconesParSlug[categorie.slug] ?? '📦'}</span>
+          {categories && categories.length > 0 && (
+            <div className="landing-categories">
+              {categories.map((categorie) => (
+                <Link key={categorie.id} to={`/annonces?id_categorie=${categorie.id}`}>
                   {categorie.nom}
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
 
       <section id="fonctionnalites" className="landing-section">
         <h2>Fonctionnalites</h2>
         <ul className="landing-features">
           {fonctionnalites.map((fonctionnalite) => (
             <li key={fonctionnalite.titre} className="landing-feature">
-              <span className="landing-feature-icone" aria-hidden="true">
-                {fonctionnalite.icone}
-              </span>
               <h3>{fonctionnalite.titre}</h3>
               <p>{fonctionnalite.description}</p>
             </li>
