@@ -5,6 +5,11 @@ type RequeteAvecRetry = InternalAxiosRequestConfig & { _csrfRetried?: boolean }
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
+  // Depuis axios 1.6+, withCredentials ne suffit plus a lui seul : sans
+  // withXSRFToken, axios ne relit le cookie XSRF-TOKEN que pour les
+  // requetes same-origin. Le front (5173) et l'API (8000) etant deux
+  // origines differentes, il faut l'activer explicitement.
+  withXSRFToken: true,
   xsrfCookieName: 'XSRF-TOKEN',
   xsrfHeaderName: 'X-XSRF-TOKEN',
   headers: {
