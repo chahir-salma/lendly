@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useLogout } from '../features/auth/hooks/useLogout'
 import { useAuth } from '../hooks/useAuth'
 import { Logo } from './Logo'
-import './Navbar.css'
 
 export function Navbar() {
   const { utilisateur } = useAuth()
@@ -32,46 +31,69 @@ export function Navbar() {
   const initiales = utilisateur ? `${utilisateur.prenom[0]}${utilisateur.nom[0]}`.toUpperCase() : ''
 
   return (
-    <header className="navbar">
-      <div className="navbar-inner">
-        <Link to="/" className="navbar-logo">
+    <header className="sticky top-0 z-20 border-b border-border bg-bg">
+      <div className="mx-auto flex h-18 max-w-6xl items-center gap-6 px-4">
+        <Link to="/" className="inline-flex items-center gap-2 text-lg font-bold whitespace-nowrap text-ink">
           <Logo />
           [Nom]
         </Link>
 
-        <nav className="navbar-links">
-          <Link to="/annonces">Annonces</Link>
+        <nav className="hidden flex-1 gap-5 md:flex">
+          <Link to="/annonces" className="text-sm font-semibold text-text hover:text-primary">
+            Annonces
+          </Link>
         </nav>
 
-        <div className="navbar-actions">
+        <div className="ml-auto flex items-center gap-3">
           {utilisateur ? (
             <>
-              <Link to="/annonces/creer" className="navbar-link-secondary">
+              <Link
+                to="/annonces/creer"
+                className="font-semibold whitespace-nowrap text-text hover:text-primary"
+              >
                 Mettre une annonce
               </Link>
-              <div className="navbar-menu" ref={menuRef}>
+              <div className="relative" ref={menuRef}>
                 <button
                   type="button"
-                  className="navbar-avatar"
+                  className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-mint text-sm font-bold text-mint-ink transition hover:scale-105"
                   onClick={() => setMenuOuvert((ouvert) => !ouvert)}
                   aria-haspopup="menu"
                   aria-expanded={menuOuvert}
                 >
                   {utilisateur.photo_profil ? (
-                    <img src={utilisateur.photo_profil} alt="" />
+                    <img src={utilisateur.photo_profil} alt="" className="h-full w-full object-cover" />
                   ) : (
                     <span>{initiales}</span>
                   )}
                 </button>
                 {menuOuvert && (
-                  <div className="navbar-dropdown" role="menu">
-                    <Link to="/profil" role="menuitem" onClick={() => setMenuOuvert(false)}>
+                  <div
+                    className="absolute top-[calc(100%+8px)] right-0 flex min-w-50 flex-col gap-0.5 rounded-xl border border-border bg-bg p-2 shadow-soft-lg"
+                    role="menu"
+                  >
+                    <Link
+                      to="/profil"
+                      role="menuitem"
+                      onClick={() => setMenuOuvert(false)}
+                      className="rounded-lg px-3 py-2 text-text hover:bg-surface"
+                    >
                       Mon profil
                     </Link>
-                    <Link to="/mes-annonces" role="menuitem" onClick={() => setMenuOuvert(false)}>
+                    <Link
+                      to="/mes-annonces"
+                      role="menuitem"
+                      onClick={() => setMenuOuvert(false)}
+                      className="rounded-lg px-3 py-2 text-text hover:bg-surface"
+                    >
                       Mes annonces
                     </Link>
-                    <button type="button" role="menuitem" onClick={onDeconnexion}>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={onDeconnexion}
+                      className="rounded-lg px-3 py-2 text-left text-text hover:bg-surface"
+                    >
                       Se deconnecter
                     </button>
                   </div>
@@ -80,10 +102,13 @@ export function Navbar() {
             </>
           ) : (
             <>
-              <Link to="/connexion" className="navbar-link-secondary">
+              <Link to="/connexion" className="font-semibold whitespace-nowrap text-text hover:text-primary">
                 Connexion
               </Link>
-              <Link to="/inscription" className="btn btn-primary navbar-cta">
+              <Link
+                to="/inscription"
+                className="min-h-10 rounded-full bg-primary px-4 py-2 font-bold whitespace-nowrap text-white hover:bg-primary-hover"
+              >
                 S'inscrire
               </Link>
             </>

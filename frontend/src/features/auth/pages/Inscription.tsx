@@ -44,8 +44,8 @@ export function Inscription() {
 
   return (
     <Layout>
-      <div className="card auth-card">
-        <h1>Inscription</h1>
+      <div className="rounded-2xl border border-border bg-bg p-8 shadow-soft">
+        <h1 className="mb-6 text-center text-2xl">Inscription</h1>
         <form onSubmit={handleSubmit(onSubmit)}>
           <FormError message={error ? extraireMessageErreur(error) : null} />
           <TextField label="Nom" erreur={errors.nom?.message} {...register('nom')} />
@@ -68,9 +68,12 @@ export function Inscription() {
             {isPending ? 'Inscription...' : "S'inscrire"}
           </Button>
         </form>
-        <div className="auth-links">
+        <div className="mt-6 text-center text-sm text-text-muted">
           <p>
-            Deja un compte ? <Link to="/connexion">Se connecter</Link>
+            Deja un compte ?{' '}
+            <Link to="/connexion" className="font-semibold hover:underline">
+              Se connecter
+            </Link>
           </p>
         </div>
       </div>

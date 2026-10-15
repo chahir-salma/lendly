@@ -6,7 +6,5 @@ interface LayoutProps {
 }
 
 export function Layout({ children, wide }: LayoutProps) {
-  const classes = ['page', wide && 'page-large'].filter(Boolean).join(' ')
-
-  return <div className={classes}>{children}</div>
+  return <div className={`mx-auto w-full px-4 py-12 ${wide ? 'max-w-6xl' : 'max-w-md'}`}>{children}</div>
 }

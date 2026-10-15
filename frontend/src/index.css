@@ -1,14 +1,16 @@
-@import './components/components.css';
+@import 'tailwindcss';
 
 /*
  * Theme moderne et pastel : vert doux comme couleur signature, avec
- * des teintes pastel proches (menthe, peche, beurre, perventche)
- * pour les badges, categories et cartes. Chaleureux et colore, mais
- * les pastels restent discrets en fond (le vert plus soutenu reste
- * reserve aux boutons/liens pour la lisibilite). Toujours centralise
- * en variables CSS pour rester facile a ajuster.
+ * des teintes pastel proches (menthe, peche, beurre, ciel) pour les
+ * badges/cartes/chips. Declare via @theme pour que Tailwind genere
+ * les utilitaires correspondants (bg-primary, text-mint-ink, etc.).
+ * Le mode sombre reassigne les memes variables : aucun utilitaire
+ * dark: a repeter partout.
  */
-:root {
+@theme {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
   --color-ink: #16281f;
   --color-text: #33443a;
   --color-text-muted: #70806f;
@@ -19,42 +21,57 @@
   --color-primary: #1f9d6c;
   --color-primary-hover: #187f57;
   --color-primary-light: #e3f6ec;
-  --color-primary-text: #ffffff;
 
-  /* Pastels "vert et couleurs proches", utilises pour badges/cartes/chips */
-  --pastel-mint-bg: #dff5e8;
-  --pastel-mint-text: #176b47;
-  --pastel-peach-bg: #fde7d6;
-  --pastel-peach-text: #a2552a;
-  --pastel-butter-bg: #fdf3cf;
-  --pastel-butter-text: #8a6d12;
-  --pastel-sky-bg: #e2f1fb;
-  --pastel-sky-text: #1f6a99;
+  --color-mint: #dff5e8;
+  --color-mint-ink: #176b47;
+  --color-peach: #fde7d6;
+  --color-peach-ink: #a2552a;
+  --color-butter: #fdf3cf;
+  --color-butter-ink: #8a6d12;
+  --color-sky: #e2f1fb;
+  --color-sky-ink: #1f6a99;
 
   --color-error: #b3261e;
   --color-error-bg: #fbeae9;
 
-  --radius: 18px;
-  --radius-sm: 12px;
-  --radius-pill: 999px;
-  --spacing-1: 4px;
-  --spacing-2: 8px;
-  --spacing-3: 12px;
-  --spacing-4: 16px;
-  --spacing-5: 24px;
-  --spacing-6: 32px;
-  --spacing-7: 48px;
-  --spacing-8: 64px;
-  --touch-target: 44px;
+  --shadow-soft: 0 2px 6px rgba(23, 60, 41, 0.06);
+  --shadow-soft-lg: 0 10px 28px rgba(23, 60, 41, 0.12);
 
-  --shadow-card: 0 2px 6px rgba(23, 60, 41, 0.06);
-  --shadow-card-hover: 0 10px 28px rgba(23, 60, 41, 0.12);
-  --header-height: 72px;
+  --animate-fade-in-up: fade-in-up 0.6s ease both;
+  --animate-blob-float: blob-float 12s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.3s ease;
+}
 
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
-  color-scheme: light dark;
-  font: 16px/1.55 var(--font-sans);
+@keyframes blob-float {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(20px, -20px) scale(1.05);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -69,31 +86,26 @@
     --color-primary: #3bc78b;
     --color-primary-hover: #4cd89b;
     --color-primary-light: #163327;
-    --color-primary-text: #06130d;
 
-    --pastel-mint-bg: #163327;
-    --pastel-mint-text: #7fe0b2;
-    --pastel-peach-bg: #332418;
-    --pastel-peach-text: #f0a877;
-    --pastel-butter-bg: #332c16;
-    --pastel-butter-text: #e8cf6e;
-    --pastel-sky-bg: #152733;
-    --pastel-sky-text: #7fc4ed;
+    --color-mint: #163327;
+    --color-mint-ink: #7fe0b2;
+    --color-peach: #332418;
+    --color-peach-ink: #f0a877;
+    --color-butter: #332c16;
+    --color-butter-ink: #e8cf6e;
+    --color-sky: #152733;
+    --color-sky-ink: #7fc4ed;
 
     --color-error: #e2756b;
     --color-error-bg: #2e1e1c;
 
-    --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.3);
-    --shadow-card-hover: 0 10px 28px rgba(0, 0, 0, 0.4);
+    --shadow-soft: 0 2px 6px rgba(0, 0, 0, 0.3);
+    --shadow-soft-lg: 0 10px 28px rgba(0, 0, 0, 0.4);
   }
 }
 
-* {
-  box-sizing: border-box;
-}
-
 body {
-  margin: 0;
+  color-scheme: light dark;
   color: var(--color-text);
   background: var(--color-bg);
 }

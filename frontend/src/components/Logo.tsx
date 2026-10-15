@@ -4,7 +4,10 @@ interface LogoProps {
 
 export function Logo({ size = 32 }: LogoProps) {
   return (
-    <span className="logo-mark" style={{ width: size, height: size }}>
+    <span
+      className="inline-flex shrink-0 items-center justify-center rounded-xl bg-mint text-primary"
+      style={{ width: size, height: size }}
+    >
       <svg viewBox="0 0 24 24" fill="none" width={size * 0.55} height={size * 0.55} aria-hidden="true">
         <path
           d="M12 2L3 7V17L12 22L21 17V7L12 2Z"

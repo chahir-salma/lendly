@@ -41,10 +41,13 @@ export function ReinitialiserMotDePasse() {
   if (!token || !email) {
     return (
       <Layout>
-        <div className="card auth-card">
-          <h1>Lien invalide</h1>
-          <p>
-            Ce lien de reinitialisation est incomplet. <Link to="/mot-de-passe-oublie">Refaire une demande</Link>
+        <div className="rounded-2xl border border-border bg-bg p-8 text-center shadow-soft">
+          <h1 className="mb-4 text-2xl">Lien invalide</h1>
+          <p className="text-text-muted">
+            Ce lien de reinitialisation est incomplet.{' '}
+            <Link to="/mot-de-passe-oublie" className="font-semibold hover:underline">
+              Refaire une demande
+            </Link>
           </p>
         </div>
       </Layout>
@@ -60,8 +63,8 @@ export function ReinitialiserMotDePasse() {
 
   return (
     <Layout>
-      <div className="card auth-card">
-        <h1>Reinitialiser le mot de passe</h1>
+      <div className="rounded-2xl border border-border bg-bg p-8 shadow-soft">
+        <h1 className="mb-6 text-center text-2xl">Reinitialiser le mot de passe</h1>
         <form onSubmit={handleSubmit(onSubmit)}>
           <FormError message={error ? extraireMessageErreur(error) : null} />
           <TextField

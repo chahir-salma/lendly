@@ -26,13 +26,13 @@ export function MotDePasseOublie() {
   if (isSuccess) {
     return (
       <Layout>
-        <div className="card auth-card">
-          <h1>Mot de passe oublie</h1>
-          <p>Si cet e-mail existe, un lien de reinitialisation vient d'etre envoye.</p>
-          <div className="auth-links">
-            <p>
-              <Link to="/connexion">Retour a la connexion</Link>
-            </p>
+        <div className="rounded-2xl border border-border bg-bg p-8 text-center shadow-soft">
+          <h1 className="mb-4 text-2xl">Mot de passe oublie</h1>
+          <p className="text-text-muted">Si cet e-mail existe, un lien de reinitialisation vient d'etre envoye.</p>
+          <div className="mt-6 text-sm text-text-muted">
+            <Link to="/connexion" className="font-semibold hover:underline">
+              Retour a la connexion
+            </Link>
           </div>
         </div>
       </Layout>
@@ -41,8 +41,8 @@ export function MotDePasseOublie() {
 
   return (
     <Layout>
-      <div className="card auth-card">
-        <h1>Mot de passe oublie</h1>
+      <div className="rounded-2xl border border-border bg-bg p-8 shadow-soft">
+        <h1 className="mb-6 text-center text-2xl">Mot de passe oublie</h1>
         <form onSubmit={handleSubmit((donnees) => mutate(donnees))}>
           <FormError message={error ? extraireMessageErreur(error) : null} />
           <TextField label="E-mail" type="email" erreur={errors.email?.message} {...register('email')} />
@@ -50,10 +50,10 @@ export function MotDePasseOublie() {
             {isPending ? 'Envoi...' : 'Envoyer le lien de reinitialisation'}
           </Button>
         </form>
-        <div className="auth-links">
-          <p>
-            <Link to="/connexion">Retour a la connexion</Link>
-          </p>
+        <div className="mt-6 text-center text-sm text-text-muted">
+          <Link to="/connexion" className="font-semibold hover:underline">
+            Retour a la connexion
+          </Link>
         </div>
       </div>
     </Layout>

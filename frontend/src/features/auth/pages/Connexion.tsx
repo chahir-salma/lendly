@@ -31,8 +31,8 @@ export function Connexion() {
 
   return (
     <Layout>
-      <div className="card auth-card">
-        <h1>Connexion</h1>
+      <div className="rounded-2xl border border-border bg-bg p-8 shadow-soft">
+        <h1 className="mb-6 text-center text-2xl">Connexion</h1>
         <form onSubmit={handleSubmit(onSubmit)}>
           <FormError message={error ? extraireMessageErreur(error) : null} />
           <TextField label="E-mail" type="email" erreur={errors.email?.message} {...register('email')} />
@@ -46,12 +46,17 @@ export function Connexion() {
             {isPending ? 'Connexion...' : 'Se connecter'}
           </Button>
         </form>
-        <div className="auth-links">
+        <div className="mt-6 space-y-2 text-center text-sm text-text-muted">
           <p>
-            <Link to="/mot-de-passe-oublie">Mot de passe oublie ?</Link>
+            <Link to="/mot-de-passe-oublie" className="font-semibold hover:underline">
+              Mot de passe oublie ?
+            </Link>
           </p>
           <p>
-            Pas encore de compte ? <Link to="/inscription">S'inscrire</Link>
+            Pas encore de compte ?{' '}
+            <Link to="/inscription" className="font-semibold hover:underline">
+              S'inscrire
+            </Link>
           </p>
         </div>
       </div>

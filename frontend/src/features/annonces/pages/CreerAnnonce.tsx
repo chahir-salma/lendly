@@ -59,10 +59,12 @@ export function CreerAnnonce() {
   if (annonceCreee) {
     return (
       <Layout>
-        <h1>Annonce creee</h1>
-        <p>Votre annonce « {annonceCreee.titre} » a ete envoyee a la moderation.</p>
-        <div className="champ">
-          <label htmlFor="photo">Ajouter une photo</label>
+        <h1 className="text-2xl">Annonce creee</h1>
+        <p className="mb-4">Votre annonce « {annonceCreee.titre} » a ete envoyee a la moderation.</p>
+        <div className="mb-4 flex flex-col gap-1 text-left">
+          <label htmlFor="photo" className="text-sm font-semibold text-text">
+            Ajouter une photo
+          </label>
           <input id="photo" type="file" accept="image/*" onChange={onAjouterPhoto} />
         </div>
         <FormError message={uploadPhoto.error ? extraireMessageErreur(uploadPhoto.error) : null} />
@@ -75,20 +77,32 @@ export function CreerAnnonce() {
 
   return (
     <Layout>
-      <h1>Creer une annonce</h1>
+      <h1 className="mb-6 text-2xl">Creer une annonce</h1>
       <form onSubmit={handleSubmit(onSubmit)}>
         <FormError message={error ? extraireMessageErreur(error) : null} />
         <TextField label="Titre" erreur={errors.titre?.message} {...register('titre')} />
 
-        <div className="champ">
-          <label htmlFor="description">Description</label>
-          <textarea id="description" className="champ-input" {...register('description')} />
-          {errors.description && <p className="champ-erreur">{errors.description.message}</p>}
+        <div className="mb-4 flex flex-col gap-1 text-left">
+          <label htmlFor="description" className="text-sm font-semibold text-text">
+            Description
+          </label>
+          <textarea
+            id="description"
+            className="min-h-28 rounded-xl border border-border bg-bg px-3 py-2 text-text transition focus:border-primary focus:ring-4 focus:ring-primary-light focus:outline-none"
+            {...register('description')}
+          />
+          {errors.description && <p className="text-xs text-error">{errors.description.message}</p>}
         </div>
 
-        <div className="champ">
-          <label htmlFor="type_offre">Type d'offre</label>
-          <select id="type_offre" className="champ-input" {...register('type_offre')}>
+        <div className="mb-4 flex flex-col gap-1 text-left">
+          <label htmlFor="type_offre" className="text-sm font-semibold text-text">
+            Type d'offre
+          </label>
+          <select
+            id="type_offre"
+            className="min-h-11 rounded-xl border border-border bg-bg px-3 text-text focus:border-primary focus:ring-4 focus:ring-primary-light focus:outline-none"
+            {...register('type_offre')}
+          >
             <option value="location">Location</option>
             <option value="pret">Pret (gratuit)</option>
           </select>
@@ -106,9 +120,16 @@ export function CreerAnnonce() {
 
         <TextField label="Ville" erreur={errors.ville?.message} {...register('ville')} />
 
-        <div className="champ">
-          <label htmlFor="id_categorie">Categorie</label>
-          <select id="id_categorie" className="champ-input" defaultValue="" {...register('id_categorie')}>
+        <div className="mb-4 flex flex-col gap-1 text-left">
+          <label htmlFor="id_categorie" className="text-sm font-semibold text-text">
+            Categorie
+          </label>
+          <select
+            id="id_categorie"
+            className="min-h-11 rounded-xl border border-border bg-bg px-3 text-text focus:border-primary focus:ring-4 focus:ring-primary-light focus:outline-none"
+            defaultValue=""
+            {...register('id_categorie')}
+          >
             <option value="">Choisir...</option>
             {categories?.map((categorie) => (
               <option key={categorie.id} value={categorie.id}>
@@ -116,7 +137,7 @@ export function CreerAnnonce() {
               </option>
             ))}
           </select>
-          {errors.id_categorie && <p className="champ-erreur">{errors.id_categorie.message}</p>}
+          {errors.id_categorie && <p className="text-xs text-error">{errors.id_categorie.message}</p>}
         </div>
 
         <Button type="submit" disabled={isPending}>

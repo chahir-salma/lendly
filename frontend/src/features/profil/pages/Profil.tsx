@@ -14,7 +14,6 @@ import { useChangePassword } from '../hooks/useChangePassword'
 import { useProfil } from '../hooks/useProfil'
 import { useUpdateProfil } from '../hooks/useUpdateProfil'
 import { useUploadPhoto } from '../hooks/useUploadPhoto'
-import '../profil.css'
 
 const schemaInformations = z.object({
   nom: z.string().min(1, 'Le nom est requis.'),
@@ -87,33 +86,41 @@ export function Profil() {
 
   return (
     <Layout>
-      <div className="profil-header">
+      <div className="mb-5 flex items-center gap-4">
         {utilisateur.photo_profil ? (
-          <img src={utilisateur.photo_profil} alt="Photo de profil" className="profil-avatar" />
+          <img
+            src={utilisateur.photo_profil}
+            alt="Photo de profil"
+            className="h-18 w-18 rounded-full border border-border bg-primary-light object-cover"
+          />
         ) : (
-          <div className="profil-avatar" aria-hidden="true" />
+          <div className="h-18 w-18 rounded-full border border-border bg-primary-light" aria-hidden="true" />
         )}
         <div>
-          <h1>
+          <h1 className="m-0">
             {utilisateur.prenom} {utilisateur.nom}
           </h1>
-          <p>
-            <Link to="/mes-annonces">Mes annonces</Link>
+          <p className="m-0 text-text-muted">
+            <Link to="/mes-annonces" className="hover:underline">
+              Mes annonces
+            </Link>
           </p>
         </div>
       </div>
 
-      <section className="card profil-section">
-        <h2>Photo de profil</h2>
-        <div className="champ">
-          <label htmlFor="photo">Changer la photo</label>
+      <section className="mb-4 rounded-2xl border border-border bg-bg p-6 shadow-soft">
+        <h2 className="mb-4 text-lg">Photo de profil</h2>
+        <div className="mb-4 flex flex-col gap-1 text-left">
+          <label htmlFor="photo" className="text-sm font-semibold text-text">
+            Changer la photo
+          </label>
           <input id="photo" type="file" accept="image/*" onChange={onChangerPhoto} />
         </div>
         <FormError message={uploadPhoto.error ? extraireMessageErreur(uploadPhoto.error) : null} />
       </section>
 
-      <section className="card profil-section">
-        <h2>Informations</h2>
+      <section className="mb-4 rounded-2xl border border-border bg-bg p-6 shadow-soft">
+        <h2 className="mb-4 text-lg">Informations</h2>
         <form
           onSubmit={formulaireInfos.handleSubmit((donnees) => miseAJour.mutate(donnees))}
         >
@@ -145,8 +152,8 @@ export function Profil() {
         </form>
       </section>
 
-      <section className="card profil-section">
-        <h2>Changer le mot de passe</h2>
+      <section className="mb-5 rounded-2xl border border-border bg-bg p-6 shadow-soft">
+        <h2 className="mb-4 text-lg">Changer le mot de passe</h2>
         <form
           onSubmit={formulaireMotDePasse.handleSubmit((donnees) => {
             changementMotDePasse.mutate(donnees, {
