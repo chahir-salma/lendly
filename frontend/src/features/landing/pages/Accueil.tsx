@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import type { FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import '../landing.css'
 
 // Contenu provisoire base sur le cahier des charges, en attendant le nom
@@ -6,26 +7,34 @@ import '../landing.css'
 // ecran). A ajuster mot a mot une fois fournis.
 const fonctionnalites = [
   {
+    icone: '🔍',
     titre: 'Annonces et recherche filtree',
-    description: 'Publiez un article a louer ou a preter, et retrouvez facilement ce dont vous avez besoin pres de chez vous.',
+    description:
+      'Publiez un article a louer ou a preter, et retrouvez facilement ce dont vous avez besoin pres de chez vous.',
   },
   {
+    icone: '📅',
     titre: 'Reservation simple',
     description: 'Verifiez les disponibilites et reservez en quelques clics, sans echange de messages interminables.',
   },
   {
+    icone: '💬',
     titre: 'Messagerie integree',
     description: 'Echangez directement avec le proprietaire ou l’emprunteur, avant et pendant la reservation.',
   },
   {
+    icone: '🔒',
     titre: 'Paiement securise',
-    description: 'Les locations payantes passent par un prestataire de paiement reconnu : aucune donnee bancaire ne transite par nos serveurs.',
+    description:
+      'Les locations payantes passent par un prestataire de paiement reconnu : aucune donnee bancaire ne transite par nos serveurs.',
   },
   {
+    icone: '👛',
     titre: 'Wallet et historique',
     description: 'Suivez votre solde et l’historique de vos transactions directement depuis votre compte.',
   },
   {
+    icone: '✅',
     titre: 'Identite verifiee',
     description: 'Chaque utilisateur peut verifier son identite (CIN et selfie), validee manuellement par un administrateur.',
   },
@@ -55,41 +64,30 @@ const questions = [
 ] as const
 
 export function Accueil() {
+  const navigate = useNavigate()
+
+  const onRechercher = (evenement: FormEvent<HTMLFormElement>) => {
+    evenement.preventDefault()
+    const ville = new FormData(evenement.currentTarget).get('ville')
+    const parametres = ville ? `?ville=${encodeURIComponent(String(ville))}` : ''
+    navigate(`/annonces${parametres}`)
+  }
+
   return (
     <div>
-      <header className="landing-header">
-        <Link to="/" className="landing-logo">
-          [Nom]
-        </Link>
-        <nav className="landing-nav">
-          <Link to="/annonces">Annonces</Link>
-          <a href="#fonctionnalites">Fonctionnalites</a>
-          <a href="#faq">FAQ</a>
-          <a href="#contact">Contact</a>
-        </nav>
-        <div className="landing-header-actions">
-          <Link to="/connexion" className="btn btn-secondary">
-            Connexion
-          </Link>
-          <Link to="/inscription" className="btn btn-primary">
-            S'inscrire
-          </Link>
-        </div>
-      </header>
-
-      <section className="landing-section landing-hero">
-        <h1>Louez, pretez ou empruntez entre particuliers</h1>
-        <p>
-          [Nom] met en relation des particuliers pour louer, preter ou emprunter des articles du quotidien, en
-          toute confiance.
-        </p>
-        <div className="landing-hero-actions">
-          <Link to="/annonces" className="btn btn-primary">
-            Voir les annonces
-          </Link>
-          <Link to="/inscription" className="btn btn-secondary">
-            Creer un compte
-          </Link>
+      <section className="landing-hero">
+        <div className="landing-hero-inner">
+          <h1>Louez, pretez ou empruntez entre particuliers</h1>
+          <p>
+            [Nom] met en relation des particuliers pour louer, preter ou emprunter des articles du quotidien, en
+            toute confiance.
+          </p>
+          <form className="landing-recherche" onSubmit={onRechercher}>
+            <input name="ville" type="text" placeholder="Dans quelle ville cherchez-vous ?" />
+            <button type="submit" className="btn btn-primary btn-inline">
+              Rechercher
+            </button>
+          </form>
         </div>
       </section>
 
@@ -98,6 +96,9 @@ export function Accueil() {
         <ul className="landing-features">
           {fonctionnalites.map((fonctionnalite) => (
             <li key={fonctionnalite.titre} className="landing-feature">
+              <span className="landing-feature-icone" aria-hidden="true">
+                {fonctionnalite.icone}
+              </span>
               <h3>{fonctionnalite.titre}</h3>
               <p>{fonctionnalite.description}</p>
             </li>
@@ -118,19 +119,9 @@ export function Accueil() {
       <section id="contact" className="landing-section landing-contact">
         <h2>Contact</h2>
         <p>
-          Une question ? Ecrivez-nous a{' '}
-          <a href="mailto:contact@example.com">contact@example.com</a>.
+          Une question ? Ecrivez-nous a <a href="mailto:contact@example.com">contact@example.com</a>.
         </p>
       </section>
-
-      <footer className="landing-footer">
-        <nav>
-          <a href="#fonctionnalites">Fonctionnalites</a>
-          <a href="#faq">FAQ</a>
-          <a href="#contact">Contact</a>
-        </nav>
-        <p>&copy; {new Date().getFullYear()} [Nom]. Tous droits reserves.</p>
-      </footer>
     </div>
   )
 }

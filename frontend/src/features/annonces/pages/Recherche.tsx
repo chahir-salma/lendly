@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Button } from '../../../components/Button'
 import { Layout } from '../../../components/Layout'
 import type { RechercheAnnoncesPayload, TypeOffre } from '../../../types/annonce'
@@ -9,7 +9,10 @@ import { useAnnonces } from '../hooks/useAnnonces'
 import { useCategories } from '../hooks/useCategories'
 
 export function Recherche() {
-  const [filtres, setFiltres] = useState<RechercheAnnoncesPayload>({})
+  const [parametres] = useSearchParams()
+  const [filtres, setFiltres] = useState<RechercheAnnoncesPayload>({
+    ville: parametres.get('ville') ?? undefined,
+  })
   const [page, setPage] = useState(1)
   const { data: categories } = useCategories()
   const { data: resultat, isLoading } = useAnnonces({ ...filtres, page })
@@ -49,9 +52,10 @@ export function Recherche() {
   }
 
   return (
-    <Layout>
+    <Layout wide>
       <h1>Rechercher une annonce</h1>
       <form onSubmit={onSubmit} className="recherche-filtres">
+        <input name="ville" type="text" placeholder="Ville" defaultValue={filtres.ville ?? ''} />
         <select name="id_categorie" defaultValue="">
           <option value="">Toutes les categories</option>
           {categories?.map((categorie) => (
@@ -65,10 +69,9 @@ export function Recherche() {
           <option value="location">Location</option>
           <option value="pret">Pret</option>
         </select>
-        <input name="ville" type="text" placeholder="Ville" />
         <Button type="submit">Rechercher</Button>
         <Button type="button" variant="secondary" onClick={utiliserMaPosition}>
-          Pres de moi
+          📍 Pres de moi
         </Button>
       </form>
 
@@ -76,17 +79,33 @@ export function Recherche() {
 
       {resultat && resultat.data.length === 0 && <p>Aucune annonce trouvee.</p>}
 
+      {resultat && resultat.data.length > 0 && (
+        <p className="annonces-compteur">{resultat.meta.total} annonce(s) trouvee(s)</p>
+      )}
+
       <ul className="annonces-liste">
         {resultat?.data.map((annonce) => (
           <li key={annonce.id} className="annonce-carte">
             <Link to={`/annonces/${annonce.id}`}>
-              {annonce.photos[0] && <img src={annonce.photos[0].url} alt={annonce.titre} />}
-              <h3>{annonce.titre}</h3>
-              <p>
-                {annonce.type_offre === 'pret' ? 'Pret gratuit' : `${annonce.prix_par_jour} / jour`}
-              </p>
-              <p>{annonce.ville}</p>
-              {annonce.distance_km !== null && <p>{annonce.distance_km.toFixed(1)} km</p>}
+              <div className="annonce-carte-image">
+                {annonce.photos[0] ? (
+                  <img src={annonce.photos[0].url} alt={annonce.titre} />
+                ) : (
+                  <div className="annonce-carte-image-vide" aria-hidden="true">
+                    🏷️
+                  </div>
+                )}
+              </div>
+              <div className="annonce-carte-corps">
+                <h3>{annonce.titre}</h3>
+                <p className="annonce-carte-lieu">{annonce.ville ?? annonce.categorie.nom}</p>
+                {annonce.distance_km !== null && (
+                  <p className="annonce-carte-distance">{annonce.distance_km.toFixed(1)} km</p>
+                )}
+                <p className="annonce-carte-prix">
+                  {annonce.type_offre === 'pret' ? 'Pret gratuit' : `${annonce.prix_par_jour} / jour`}
+                </p>
+              </div>
             </Link>
           </li>
         ))}

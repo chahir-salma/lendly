@@ -1,31 +1,42 @@
 @import './components/components.css';
 
 /*
- * Theme neutre et provisoire : il n'y a pas encore de charte graphique
- * (couleurs, polices, logo). Ces variables centralisent ce qui devra
- * changer facilement une fois le design decrit ecran par ecran.
+ * Theme : palette verte, inspiree des plateformes de location
+ * (Airbnb/Booking) pour la structure de navigation et les cartes.
+ * Toujours centralise en variables CSS pour rester facile a ajuster.
  */
 :root {
-  --color-text: #1f2328;
-  --color-text-muted: #57606a;
+  --color-text: #1c2b24;
+  --color-text-muted: #5f6d66;
   --color-bg: #ffffff;
-  --color-surface: #f6f7f8;
-  --color-border: #d8dade;
-  --color-primary: #18181b;
+  --color-surface: #f4f9f6;
+  --color-border: #e1e8e4;
+
+  --color-primary: #1a8a5e;
+  --color-primary-hover: #146e4b;
+  --color-primary-light: #e6f4ee;
   --color-primary-text: #ffffff;
-  --color-error: #c53030;
+
+  --color-error: #c0392b;
   --color-error-bg: #fdecea;
 
-  --radius: 8px;
+  --radius: 12px;
+  --radius-sm: 8px;
   --spacing-1: 4px;
   --spacing-2: 8px;
   --spacing-3: 12px;
   --spacing-4: 16px;
   --spacing-5: 24px;
   --spacing-6: 32px;
+  --spacing-7: 48px;
   --touch-target: 44px;
 
-  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --shadow-card: 0 1px 2px rgba(16, 35, 27, 0.06), 0 8px 24px rgba(16, 35, 27, 0.08);
+  --shadow-card-hover: 0 4px 12px rgba(16, 35, 27, 0.1), 0 16px 32px rgba(16, 35, 27, 0.12);
+  --header-height: 72px;
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
   color-scheme: light dark;
   font: 16px/1.5 var(--font-sans);
@@ -33,15 +44,22 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-text: #e6e6e6;
-    --color-text-muted: #a0a0a0;
-    --color-bg: #15161a;
-    --color-surface: #1d1e24;
-    --color-border: #33343c;
-    --color-primary: #e6e6e6;
-    --color-primary-text: #15161a;
-    --color-error: #ff8a8a;
-    --color-error-bg: #3a1f1f;
+    --color-text: #e7efe9;
+    --color-text-muted: #9bb0a4;
+    --color-bg: #101713;
+    --color-surface: #182019;
+    --color-border: #2a352e;
+
+    --color-primary: #2fbf84;
+    --color-primary-hover: #3fd394;
+    --color-primary-light: #1a2d25;
+    --color-primary-text: #0b140f;
+
+    --color-error: #ff8a7a;
+    --color-error-bg: #3a211c;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+    --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.35), 0 16px 32px rgba(0, 0, 0, 0.4);
   }
 }
 
@@ -57,4 +75,16 @@ body {
 
 #root {
   min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
 }

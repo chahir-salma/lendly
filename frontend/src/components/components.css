@@ -1,7 +1,19 @@
 .page {
-  max-width: 480px;
+  width: 100%;
+  max-width: 440px;
   margin: 0 auto;
-  padding: var(--spacing-5) var(--spacing-4);
+  padding: var(--spacing-7) var(--spacing-4);
+}
+
+.page-large {
+  max-width: 1160px;
+}
+
+.card {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
 }
 
 .champ {
@@ -14,22 +26,25 @@
 
 .champ label {
   font-size: 14px;
-  color: var(--color-text-muted);
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 .champ-input {
   min-height: var(--touch-target);
   padding: var(--spacing-2) var(--spacing-3);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: var(--color-bg);
   color: var(--color-text);
   font: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .champ-input:focus {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
 }
 
 .champ-erreur {
@@ -41,7 +56,7 @@
 .form-erreur {
   margin: 0 0 var(--spacing-4);
   padding: var(--spacing-3);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: var(--color-error-bg);
   color: var(--color-error);
   font-size: 14px;
@@ -53,13 +68,18 @@
   justify-content: center;
   min-height: var(--touch-target);
   width: 100%;
-  padding: var(--spacing-2) var(--spacing-4);
+  padding: var(--spacing-2) var(--spacing-5);
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
 }
 
 .btn:disabled {
@@ -72,8 +92,22 @@
   color: var(--color-primary-text);
 }
 
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
 .btn-secondary {
   background: transparent;
   color: var(--color-text);
   border-color: var(--color-border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.btn-inline {
+  width: auto;
+  display: inline-flex;
 }

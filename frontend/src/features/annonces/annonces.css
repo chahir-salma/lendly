@@ -3,6 +3,10 @@
   flex-wrap: wrap;
   gap: var(--spacing-2);
   margin-bottom: var(--spacing-5);
+  padding: var(--spacing-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
 }
 
 .recherche-filtres select,
@@ -10,7 +14,7 @@
   min-height: var(--touch-target);
   padding: var(--spacing-2) var(--spacing-3);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: var(--color-bg);
   color: var(--color-text);
   font: inherit;
@@ -20,9 +24,14 @@
   width: auto;
 }
 
+.annonces-compteur {
+  color: var(--color-text-muted);
+  margin: 0 0 var(--spacing-4);
+}
+
 .annonces-liste {
   display: grid;
-  gap: var(--spacing-4);
+  gap: var(--spacing-5);
   grid-template-columns: 1fr;
   list-style: none;
   margin: 0 0 var(--spacing-5);
@@ -35,37 +44,78 @@
   }
 }
 
+@media (min-width: 960px) {
+  .annonces-liste {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 .annonce-carte {
-  border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  background: var(--color-surface);
   overflow: hidden;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.annonce-carte:hover {
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
 }
 
 .annonce-carte a {
   display: block;
-  padding: var(--spacing-3);
   color: var(--color-text);
   text-decoration: none;
 }
 
-.annonce-carte img {
+.annonce-carte-image {
+  aspect-ratio: 4 / 3;
+  background: var(--color-surface);
+}
+
+.annonce-carte-image img {
   display: block;
   width: 100%;
-  height: 160px;
+  height: 100%;
   object-fit: cover;
-  margin: calc(-1 * var(--spacing-3)) calc(-1 * var(--spacing-3)) var(--spacing-3);
+}
+
+.annonce-carte-image-vide {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+}
+
+.annonce-carte-corps {
+  padding: var(--spacing-3) var(--spacing-1);
 }
 
 .annonce-carte h3 {
-  margin: 0 0 var(--spacing-1);
+  margin: 0 0 2px;
   font-size: 16px;
 }
 
-.annonce-carte p {
+.annonce-carte-lieu {
   margin: 0;
   color: var(--color-text-muted);
   font-size: 14px;
+}
+
+.annonce-carte-distance {
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.annonce-carte-prix {
+  margin: var(--spacing-1) 0 0;
+  font-weight: 700;
+}
+
+.annonce-carte-footer {
+  padding: 0 var(--spacing-1) var(--spacing-3);
 }
 
 .pagination {
@@ -84,9 +134,22 @@
   gap: var(--spacing-2);
   overflow-x: auto;
   margin-bottom: var(--spacing-4);
+  border-radius: var(--radius);
 }
 
 .annonce-photos img {
-  height: 200px;
+  height: 320px;
   border-radius: var(--radius);
+  flex-shrink: 0;
+}
+
+.annonce-detail-prix {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.annonce-detail-meta {
+  color: var(--color-text-muted);
+  margin: 0 0 var(--spacing-4);
 }

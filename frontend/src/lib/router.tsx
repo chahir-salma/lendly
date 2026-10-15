@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom'
+import { RootLayout } from '../components/RootLayout'
 import { ProtectedRoute } from '../context/ProtectedRoute'
 import { CreerAnnonce } from '../features/annonces/pages/CreerAnnonce'
 import { DetailAnnonce } from '../features/annonces/pages/DetailAnnonce'
@@ -13,47 +14,52 @@ import { Profil } from '../features/profil/pages/Profil'
 
 export const router = createBrowserRouter([
   {
-    path: '/',
-    element: <Accueil />,
-  },
-  {
-    path: '/inscription',
-    element: <Inscription />,
-  },
-  {
-    path: '/connexion',
-    element: <Connexion />,
-  },
-  {
-    path: '/mot-de-passe-oublie',
-    element: <MotDePasseOublie />,
-  },
-  {
-    path: '/reinitialiser-mot-de-passe',
-    element: <ReinitialiserMotDePasse />,
-  },
-  {
-    path: '/annonces',
-    element: <Recherche />,
-  },
-  {
-    path: '/annonces/:id',
-    element: <DetailAnnonce />,
-  },
-  {
-    element: <ProtectedRoute />,
+    element: <RootLayout />,
     children: [
       {
-        path: '/profil',
-        element: <Profil />,
+        path: '/',
+        element: <Accueil />,
       },
       {
-        path: '/annonces/creer',
-        element: <CreerAnnonce />,
+        path: '/inscription',
+        element: <Inscription />,
       },
       {
-        path: '/mes-annonces',
-        element: <MesAnnonces />,
+        path: '/connexion',
+        element: <Connexion />,
+      },
+      {
+        path: '/mot-de-passe-oublie',
+        element: <MotDePasseOublie />,
+      },
+      {
+        path: '/reinitialiser-mot-de-passe',
+        element: <ReinitialiserMotDePasse />,
+      },
+      {
+        path: '/annonces',
+        element: <Recherche />,
+      },
+      {
+        path: '/annonces/:id',
+        element: <DetailAnnonce />,
+      },
+      {
+        element: <ProtectedRoute />,
+        children: [
+          {
+            path: '/profil',
+            element: <Profil />,
+          },
+          {
+            path: '/annonces/creer',
+            element: <CreerAnnonce />,
+          },
+          {
+            path: '/mes-annonces',
+            element: <MesAnnonces />,
+          },
+        ],
       },
     ],
   },

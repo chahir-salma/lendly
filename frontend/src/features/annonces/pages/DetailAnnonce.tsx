@@ -9,7 +9,7 @@ export function DetailAnnonce() {
 
   if (isLoading) {
     return (
-      <Layout>
+      <Layout wide>
         <p>Chargement...</p>
       </Layout>
     )
@@ -17,15 +17,19 @@ export function DetailAnnonce() {
 
   if (isError || !annonce) {
     return (
-      <Layout>
+      <Layout wide>
         <p>Annonce introuvable.</p>
       </Layout>
     )
   }
 
   return (
-    <Layout>
+    <Layout wide>
       <h1>{annonce.titre}</h1>
+      <p className="annonce-detail-meta">
+        {annonce.ville ? `${annonce.ville} · ` : ''}
+        {annonce.categorie.nom}
+      </p>
 
       {annonce.photos.length > 0 && (
         <div className="annonce-photos">
@@ -35,12 +39,14 @@ export function DetailAnnonce() {
         </div>
       )}
 
+      <p className="annonce-detail-prix">
+        {annonce.type_offre === 'pret' ? 'Pret gratuit' : `${annonce.prix_par_jour} / jour`}
+      </p>
+
       <p>{annonce.description}</p>
-      <p>{annonce.type_offre === 'pret' ? 'Pret gratuit' : `${annonce.prix_par_jour} par jour`}</p>
-      {annonce.ville && <p>{annonce.ville}</p>}
-      <p>Categorie : {annonce.categorie.nom}</p>
+
       {annonce.proprietaire && (
-        <p>
+        <p className="annonce-detail-meta">
           Propose par {annonce.proprietaire.prenom} {annonce.proprietaire.nom}
         </p>
       )}

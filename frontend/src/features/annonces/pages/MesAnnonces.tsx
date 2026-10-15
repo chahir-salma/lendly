@@ -5,15 +5,23 @@ import '../annonces.css'
 import { useDeleteAnnonce } from '../hooks/useDeleteAnnonce'
 import { useMesAnnonces } from '../hooks/useMesAnnonces'
 
+const libellesStatut: Record<string, string> = {
+  brouillon: 'Brouillon',
+  en_moderation: 'En moderation',
+  publiee: 'Publiee',
+  refusee: 'Refusee',
+  archivee: 'Archivee',
+}
+
 export function MesAnnonces() {
   const { data: annonces, isLoading } = useMesAnnonces()
   const { mutate: supprimer, isPending } = useDeleteAnnonce()
 
   return (
-    <Layout>
+    <Layout wide>
       <h1>Mes annonces</h1>
       <p>
-        <Link to="/annonces/creer" className="btn btn-primary">
+        <Link to="/annonces/creer" className="btn btn-primary btn-inline">
           Creer une annonce
         </Link>
       </p>
@@ -23,19 +31,27 @@ export function MesAnnonces() {
 
       <ul className="annonces-liste">
         {annonces?.map((annonce) => (
-          <li key={annonce.id} className="annonce-carte">
+          <li key={annonce.id} className="annonce-carte card">
             <Link to={`/annonces/${annonce.id}`}>
-              <h3>{annonce.titre}</h3>
-              <p>Statut : {annonce.statut}</p>
+              <div className="annonce-carte-image">
+                {annonce.photos[0] ? (
+                  <img src={annonce.photos[0].url} alt={annonce.titre} />
+                ) : (
+                  <div className="annonce-carte-image-vide" aria-hidden="true">
+                    🏷️
+                  </div>
+                )}
+              </div>
+              <div className="annonce-carte-corps">
+                <h3>{annonce.titre}</h3>
+                <p className="annonce-carte-lieu">{libellesStatut[annonce.statut] ?? annonce.statut}</p>
+              </div>
             </Link>
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={isPending}
-              onClick={() => supprimer(annonce.id)}
-            >
-              Supprimer
-            </Button>
+            <div className="annonce-carte-footer">
+              <Button type="button" variant="secondary" disabled={isPending} onClick={() => supprimer(annonce.id)}>
+                Supprimer
+              </Button>
+            </div>
           </li>
         ))}
       </ul>
