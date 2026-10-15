@@ -13,6 +13,14 @@ const libellesStatut: Record<string, string> = {
   archivee: 'Archivee',
 }
 
+const pastelStatut: Record<string, string> = {
+  brouillon: 'sky',
+  en_moderation: 'butter',
+  publiee: 'mint',
+  refusee: 'peach',
+  archivee: 'sky',
+}
+
 export function MesAnnonces() {
   const { data: annonces, isLoading } = useMesAnnonces()
   const { mutate: supprimer, isPending } = useDeleteAnnonce()
@@ -37,8 +45,10 @@ export function MesAnnonces() {
                 {annonce.photos[0] && <img src={annonce.photos[0].url} alt={annonce.titre} />}
               </div>
               <div className="annonce-carte-corps">
+                <span className={`badge-pastel badge-${pastelStatut[annonce.statut] ?? 'sky'} annonce-carte-badge`}>
+                  {libellesStatut[annonce.statut] ?? annonce.statut}
+                </span>
                 <h3>{annonce.titre}</h3>
-                <p className="annonce-carte-lieu">{libellesStatut[annonce.statut] ?? annonce.statut}</p>
               </div>
             </Link>
             <div className="annonce-carte-footer">

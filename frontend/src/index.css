@@ -1,30 +1,42 @@
 @import './components/components.css';
 
 /*
- * Theme minimaliste et elegant : surfaces neutres (blanc/gris tres
- * clair), une seule couleur d'accent (vert) utilisee avec parcimonie
- * pour les actions et les liens. Pas de degrades, pas d'ombres
- * marquees, pas d'icones decoratives. Toujours centralise en
- * variables CSS pour rester facile a ajuster.
+ * Theme moderne et pastel : vert doux comme couleur signature, avec
+ * des teintes pastel proches (menthe, peche, beurre, perventche)
+ * pour les badges, categories et cartes. Chaleureux et colore, mais
+ * les pastels restent discrets en fond (le vert plus soutenu reste
+ * reserve aux boutons/liens pour la lisibilite). Toujours centralise
+ * en variables CSS pour rester facile a ajuster.
  */
 :root {
-  --color-ink: #16181c;
-  --color-text: #26292e;
-  --color-text-muted: #70747b;
+  --color-ink: #16281f;
+  --color-text: #33443a;
+  --color-text-muted: #70806f;
   --color-bg: #ffffff;
-  --color-surface: #fafafa;
-  --color-border: #e4e4e7;
+  --color-surface: #f6fbf7;
+  --color-border: #e3efe7;
 
-  --color-primary: #146b4b;
-  --color-primary-hover: #0f5338;
-  --color-primary-light: #eef5f1;
+  --color-primary: #1f9d6c;
+  --color-primary-hover: #187f57;
+  --color-primary-light: #e3f6ec;
   --color-primary-text: #ffffff;
+
+  /* Pastels "vert et couleurs proches", utilises pour badges/cartes/chips */
+  --pastel-mint-bg: #dff5e8;
+  --pastel-mint-text: #176b47;
+  --pastel-peach-bg: #fde7d6;
+  --pastel-peach-text: #a2552a;
+  --pastel-butter-bg: #fdf3cf;
+  --pastel-butter-text: #8a6d12;
+  --pastel-sky-bg: #e2f1fb;
+  --pastel-sky-text: #1f6a99;
 
   --color-error: #b3261e;
   --color-error-bg: #fbeae9;
 
-  --radius: 10px;
-  --radius-sm: 8px;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
   --spacing-1: 4px;
   --spacing-2: 8px;
   --spacing-3: 12px;
@@ -35,9 +47,9 @@
   --spacing-8: 64px;
   --touch-target: 44px;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --header-height: 68px;
+  --shadow-card: 0 2px 6px rgba(23, 60, 41, 0.06);
+  --shadow-card-hover: 0 10px 28px rgba(23, 60, 41, 0.12);
+  --header-height: 72px;
 
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
@@ -47,23 +59,32 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-ink: #f2f3f5;
-    --color-text: #e3e5e8;
-    --color-text-muted: #94989f;
-    --color-bg: #121314;
-    --color-surface: #191b1d;
-    --color-border: #2a2c2f;
+    --color-ink: #eef7f1;
+    --color-text: #d9e6dd;
+    --color-text-muted: #93a699;
+    --color-bg: #11170f;
+    --color-surface: #182018;
+    --color-border: #263129;
 
-    --color-primary: #2e9d6f;
-    --color-primary-hover: #3eb37f;
-    --color-primary-light: #15241d;
-    --color-primary-text: #0a120e;
+    --color-primary: #3bc78b;
+    --color-primary-hover: #4cd89b;
+    --color-primary-light: #163327;
+    --color-primary-text: #06130d;
+
+    --pastel-mint-bg: #163327;
+    --pastel-mint-text: #7fe0b2;
+    --pastel-peach-bg: #332418;
+    --pastel-peach-text: #f0a877;
+    --pastel-butter-bg: #332c16;
+    --pastel-butter-text: #e8cf6e;
+    --pastel-sky-bg: #152733;
+    --pastel-sky-text: #7fc4ed;
 
     --color-error: #e2756b;
     --color-error-bg: #2e1e1c;
 
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-card-hover: 0 2px 10px rgba(0, 0, 0, 0.4);
+    --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.3);
+    --shadow-card-hover: 0 10px 28px rgba(0, 0, 0, 0.4);
   }
 }
 
@@ -91,6 +112,6 @@ h1,
 h2,
 h3 {
   color: var(--color-ink);
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }

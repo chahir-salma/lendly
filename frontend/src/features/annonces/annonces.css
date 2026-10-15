@@ -100,8 +100,8 @@
 }
 
 .filtre-option-actif {
-  background: var(--color-primary-light);
-  color: var(--color-primary);
+  background: var(--pastel-mint-bg);
+  color: var(--pastel-mint-text);
   font-weight: 700;
 }
 
@@ -134,6 +134,7 @@
 .annonce-carte {
   border-radius: var(--radius);
   overflow: hidden;
+  box-shadow: var(--shadow-card);
   transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
 
@@ -162,6 +163,10 @@
 
 .annonce-carte-corps {
   padding: var(--spacing-3) var(--spacing-1);
+}
+
+.annonce-carte-badge {
+  margin-bottom: var(--spacing-2);
 }
 
 .annonce-carte h3 {

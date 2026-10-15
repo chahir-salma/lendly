@@ -12,6 +12,12 @@ function classeFiltre(actif: boolean): string {
   return actif ? 'filtre-option filtre-option-actif' : 'filtre-option'
 }
 
+const pastels = ['mint', 'peach', 'butter', 'sky'] as const
+
+function pastelCategorie(idCategorie: number): (typeof pastels)[number] {
+  return pastels[idCategorie % pastels.length]
+}
+
 export function Recherche() {
   const [parametres] = useSearchParams()
   const [filtres, setFiltres] = useState<RechercheAnnoncesPayload>({
@@ -162,6 +168,9 @@ export function Recherche() {
                     {annonce.photos[0] && <img src={annonce.photos[0].url} alt={annonce.titre} />}
                   </div>
                   <div className="annonce-carte-corps">
+                    <span className={`badge-pastel badge-${pastelCategorie(annonce.categorie.id)} annonce-carte-badge`}>
+                      {annonce.categorie.nom}
+                    </span>
                     <h3>{annonce.titre}</h3>
                     <p className="annonce-carte-lieu">{annonce.ville ?? annonce.categorie.nom}</p>
                     {annonce.distance_km !== null && (

@@ -70,12 +70,12 @@
   width: 100%;
   padding: var(--spacing-2) var(--spacing-5);
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
 }
 
 .btn:active {
@@ -90,10 +90,12 @@
 .btn-primary {
   background: var(--color-primary);
   color: var(--color-primary-text);
+  box-shadow: 0 4px 14px rgba(31, 157, 108, 0.25);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
+  box-shadow: 0 6px 18px rgba(31, 157, 108, 0.32);
 }
 
 .btn-secondary {
@@ -147,5 +149,37 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--pastel-mint-bg);
+  color: var(--color-primary);
+}
+
+.badge-pastel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.badge-mint {
+  background: var(--pastel-mint-bg);
+  color: var(--pastel-mint-text);
+}
+
+.badge-peach {
+  background: var(--pastel-peach-bg);
+  color: var(--pastel-peach-text);
+}
+
+.badge-butter {
+  background: var(--pastel-butter-bg);
+  color: var(--pastel-butter-text);
+}
+
+.badge-sky {
+  background: var(--pastel-sky-bg);
+  color: var(--pastel-sky-text);
 }
