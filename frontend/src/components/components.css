@@ -141,3 +141,13 @@
 .auth-links p {
   margin: var(--spacing-2) 0 0;
 }
+
+.logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+}

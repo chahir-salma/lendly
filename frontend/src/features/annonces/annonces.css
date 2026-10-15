@@ -1,4 +1,4 @@
-.recherche-filtres {
+.recherche-barre {
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-2);
@@ -9,8 +9,9 @@
   border-radius: var(--radius);
 }
 
-.recherche-filtres select,
-.recherche-filtres input[type='text'] {
+.recherche-barre input[type='text'] {
+  flex: 1;
+  min-width: 160px;
   min-height: var(--touch-target);
   padding: var(--spacing-2) var(--spacing-3);
   border: 1px solid var(--color-border);
@@ -20,8 +21,88 @@
   font: inherit;
 }
 
-.recherche-filtres .btn {
+.recherche-barre .btn {
   width: auto;
+}
+
+.recherche-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-5);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .recherche-layout {
+    grid-template-columns: 260px 1fr;
+  }
+}
+
+.recherche-filtres-panel {
+  padding: var(--spacing-4);
+}
+
+.recherche-filtres-panel summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+@media (min-width: 900px) {
+  .recherche-filtres-panel summary {
+    pointer-events: none;
+  }
+
+  .recherche-filtres-panel summary::-webkit-details-marker,
+  .recherche-filtres-panel summary::marker {
+    display: none;
+    content: '';
+  }
+}
+
+.recherche-filtres-contenu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+  margin-top: var(--spacing-4);
+}
+
+.filtre-groupe h3 {
+  margin: 0 0 var(--spacing-2);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.filtre-groupe {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.filtre-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: var(--spacing-2) var(--spacing-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.filtre-option:hover {
+  background: var(--color-surface);
+}
+
+.filtre-option-actif {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 700;
 }
 
 .annonces-compteur {

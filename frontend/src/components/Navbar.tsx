@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLogout } from '../features/auth/hooks/useLogout'
 import { useAuth } from '../hooks/useAuth'
+import { Logo } from './Logo'
 import './Navbar.css'
 
 export function Navbar() {
@@ -34,22 +35,18 @@ export function Navbar() {
     <header className="navbar">
       <div className="navbar-inner">
         <Link to="/" className="navbar-logo">
-          <span className="navbar-logo-icon" aria-hidden="true">
-            🌿
-          </span>
+          <Logo />
           [Nom]
         </Link>
 
         <nav className="navbar-links">
-          <Link to="/annonces">Annonces</Link>
+          <Link to="/annonces">Explorer</Link>
+          <Link to="/annonces/creer">Mettre une annonce</Link>
         </nav>
 
         <div className="navbar-actions">
           {utilisateur ? (
             <>
-              <Link to="/annonces/creer" className="btn btn-secondary navbar-cta">
-                Mettre une annonce
-              </Link>
               <div className="navbar-menu" ref={menuRef}>
                 <button
                   type="button"

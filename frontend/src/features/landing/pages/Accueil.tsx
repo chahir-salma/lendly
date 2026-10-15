@@ -1,6 +1,18 @@
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useCategories } from '../../annonces/hooks/useCategories'
 import '../landing.css'
+
+const iconesParSlug: Record<string, string> = {
+  outillage: '🛠️',
+  electromenager: '🧺',
+  electronique: '📷',
+  'sport-loisirs': '🚲',
+  mode: '👗',
+  puericulture: '🍼',
+  vehicules: '🚗',
+  autre: '📦',
+}
 
 // Contenu provisoire base sur le cahier des charges, en attendant le nom
 // du site, la charte graphique et les vrais textes (decrits ecran par
@@ -65,6 +77,7 @@ const questions = [
 
 export function Accueil() {
   const navigate = useNavigate()
+  const { data: categories } = useCategories()
 
   const onRechercher = (evenement: FormEvent<HTMLFormElement>) => {
     evenement.preventDefault()
@@ -90,6 +103,21 @@ export function Accueil() {
           </form>
         </div>
       </section>
+
+      {categories && categories.length > 0 && (
+        <section className="landing-section landing-categories">
+          <ul className="landing-chips">
+            {categories.map((categorie) => (
+              <li key={categorie.id}>
+                <Link to={`/annonces?id_categorie=${categorie.id}`} className="landing-chip">
+                  <span aria-hidden="true">{iconesParSlug[categorie.slug] ?? '📦'}</span>
+                  {categorie.nom}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section id="fonctionnalites" className="landing-section">
         <h2>Fonctionnalites</h2>
