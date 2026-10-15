@@ -26,28 +26,36 @@ export function MotDePasseOublie() {
   if (isSuccess) {
     return (
       <Layout>
-        <h1>Mot de passe oublie</h1>
-        <p>Si cet e-mail existe, un lien de reinitialisation vient d'etre envoye.</p>
-        <p>
-          <Link to="/connexion">Retour a la connexion</Link>
-        </p>
+        <div className="card auth-card">
+          <h1>Mot de passe oublie</h1>
+          <p>Si cet e-mail existe, un lien de reinitialisation vient d'etre envoye.</p>
+          <div className="auth-links">
+            <p>
+              <Link to="/connexion">Retour a la connexion</Link>
+            </p>
+          </div>
+        </div>
       </Layout>
     )
   }
 
   return (
     <Layout>
-      <h1>Mot de passe oublie</h1>
-      <form onSubmit={handleSubmit((donnees) => mutate(donnees))}>
-        <FormError message={error ? extraireMessageErreur(error) : null} />
-        <TextField label="E-mail" type="email" erreur={errors.email?.message} {...register('email')} />
-        <Button type="submit" disabled={isPending}>
-          {isPending ? 'Envoi...' : 'Envoyer le lien de reinitialisation'}
-        </Button>
-      </form>
-      <p>
-        <Link to="/connexion">Retour a la connexion</Link>
-      </p>
+      <div className="card auth-card">
+        <h1>Mot de passe oublie</h1>
+        <form onSubmit={handleSubmit((donnees) => mutate(donnees))}>
+          <FormError message={error ? extraireMessageErreur(error) : null} />
+          <TextField label="E-mail" type="email" erreur={errors.email?.message} {...register('email')} />
+          <Button type="submit" disabled={isPending}>
+            {isPending ? 'Envoi...' : 'Envoyer le lien de reinitialisation'}
+          </Button>
+        </form>
+        <div className="auth-links">
+          <p>
+            <Link to="/connexion">Retour a la connexion</Link>
+          </p>
+        </div>
+      </div>
     </Layout>
   )
 }

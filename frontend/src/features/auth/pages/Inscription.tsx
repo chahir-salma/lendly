@@ -44,32 +44,36 @@ export function Inscription() {
 
   return (
     <Layout>
-      <h1>Inscription</h1>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <FormError message={error ? extraireMessageErreur(error) : null} />
-        <TextField label="Nom" erreur={errors.nom?.message} {...register('nom')} />
-        <TextField label="Prenom" erreur={errors.prenom?.message} {...register('prenom')} />
-        <TextField label="E-mail" type="email" erreur={errors.email?.message} {...register('email')} />
-        <TextField label="Telephone" erreur={errors.telephone?.message} {...register('telephone')} />
-        <TextField
-          label="Mot de passe"
-          type="password"
-          erreur={errors.mot_de_passe?.message}
-          {...register('mot_de_passe')}
-        />
-        <TextField
-          label="Confirmer le mot de passe"
-          type="password"
-          erreur={errors.mot_de_passe_confirmation?.message}
-          {...register('mot_de_passe_confirmation')}
-        />
-        <Button type="submit" disabled={isPending}>
-          {isPending ? 'Inscription...' : "S'inscrire"}
-        </Button>
-      </form>
-      <p>
-        Deja un compte ? <Link to="/connexion">Se connecter</Link>
-      </p>
+      <div className="card auth-card">
+        <h1>Inscription</h1>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <FormError message={error ? extraireMessageErreur(error) : null} />
+          <TextField label="Nom" erreur={errors.nom?.message} {...register('nom')} />
+          <TextField label="Prenom" erreur={errors.prenom?.message} {...register('prenom')} />
+          <TextField label="E-mail" type="email" erreur={errors.email?.message} {...register('email')} />
+          <TextField label="Telephone" erreur={errors.telephone?.message} {...register('telephone')} />
+          <TextField
+            label="Mot de passe"
+            type="password"
+            erreur={errors.mot_de_passe?.message}
+            {...register('mot_de_passe')}
+          />
+          <TextField
+            label="Confirmer le mot de passe"
+            type="password"
+            erreur={errors.mot_de_passe_confirmation?.message}
+            {...register('mot_de_passe_confirmation')}
+          />
+          <Button type="submit" disabled={isPending}>
+            {isPending ? 'Inscription...' : "S'inscrire"}
+          </Button>
+        </form>
+        <div className="auth-links">
+          <p>
+            Deja un compte ? <Link to="/connexion">Se connecter</Link>
+          </p>
+        </div>
+      </div>
     </Layout>
   )
 }

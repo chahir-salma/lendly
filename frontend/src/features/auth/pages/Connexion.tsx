@@ -31,26 +31,30 @@ export function Connexion() {
 
   return (
     <Layout>
-      <h1>Connexion</h1>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <FormError message={error ? extraireMessageErreur(error) : null} />
-        <TextField label="E-mail" type="email" erreur={errors.email?.message} {...register('email')} />
-        <TextField
-          label="Mot de passe"
-          type="password"
-          erreur={errors.mot_de_passe?.message}
-          {...register('mot_de_passe')}
-        />
-        <Button type="submit" disabled={isPending}>
-          {isPending ? 'Connexion...' : 'Se connecter'}
-        </Button>
-      </form>
-      <p>
-        <Link to="/mot-de-passe-oublie">Mot de passe oublie ?</Link>
-      </p>
-      <p>
-        Pas encore de compte ? <Link to="/inscription">S'inscrire</Link>
-      </p>
+      <div className="card auth-card">
+        <h1>Connexion</h1>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <FormError message={error ? extraireMessageErreur(error) : null} />
+          <TextField label="E-mail" type="email" erreur={errors.email?.message} {...register('email')} />
+          <TextField
+            label="Mot de passe"
+            type="password"
+            erreur={errors.mot_de_passe?.message}
+            {...register('mot_de_passe')}
+          />
+          <Button type="submit" disabled={isPending}>
+            {isPending ? 'Connexion...' : 'Se connecter'}
+          </Button>
+        </form>
+        <div className="auth-links">
+          <p>
+            <Link to="/mot-de-passe-oublie">Mot de passe oublie ?</Link>
+          </p>
+          <p>
+            Pas encore de compte ? <Link to="/inscription">S'inscrire</Link>
+          </p>
+        </div>
+      </div>
     </Layout>
   )
 }

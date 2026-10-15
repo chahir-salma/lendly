@@ -14,6 +14,7 @@ import { useChangePassword } from '../hooks/useChangePassword'
 import { useProfil } from '../hooks/useProfil'
 import { useUpdateProfil } from '../hooks/useUpdateProfil'
 import { useUploadPhoto } from '../hooks/useUploadPhoto'
+import '../profil.css'
 
 const schemaInformations = z.object({
   nom: z.string().min(1, 'Le nom est requis.'),
@@ -86,24 +87,32 @@ export function Profil() {
 
   return (
     <Layout>
-      <h1>Mon profil</h1>
-
-      <p>
-        <Link to="/mes-annonces">Mes annonces</Link>
-      </p>
-
-      <section>
-        {utilisateur.photo_profil && (
-          <img src={utilisateur.photo_profil} alt="Photo de profil" width={96} height={96} />
+      <div className="profil-header">
+        {utilisateur.photo_profil ? (
+          <img src={utilisateur.photo_profil} alt="Photo de profil" className="profil-avatar" />
+        ) : (
+          <div className="profil-avatar" aria-hidden="true" />
         )}
+        <div>
+          <h1>
+            {utilisateur.prenom} {utilisateur.nom}
+          </h1>
+          <p>
+            <Link to="/mes-annonces">Mes annonces</Link>
+          </p>
+        </div>
+      </div>
+
+      <section className="card profil-section">
+        <h2>Photo de profil</h2>
         <div className="champ">
-          <label htmlFor="photo">Photo de profil</label>
+          <label htmlFor="photo">Changer la photo</label>
           <input id="photo" type="file" accept="image/*" onChange={onChangerPhoto} />
         </div>
         <FormError message={uploadPhoto.error ? extraireMessageErreur(uploadPhoto.error) : null} />
       </section>
 
-      <section>
+      <section className="card profil-section">
         <h2>Informations</h2>
         <form
           onSubmit={formulaireInfos.handleSubmit((donnees) => miseAJour.mutate(donnees))}
@@ -136,7 +145,7 @@ export function Profil() {
         </form>
       </section>
 
-      <section>
+      <section className="card profil-section">
         <h2>Changer le mot de passe</h2>
         <form
           onSubmit={formulaireMotDePasse.handleSubmit((donnees) => {
