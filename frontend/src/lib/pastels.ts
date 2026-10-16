@@ -1,22 +1,21 @@
-export const PASTELS = ['mint', 'peach', 'butter', 'sky'] as const
+import type { StatutAnnonce } from '../types/annonce'
 
-export type Pastel = (typeof PASTELS)[number]
-
-const badgeClasses: Record<Pastel, string> = {
-  mint: 'bg-mint text-mint-ink',
-  peach: 'bg-peach text-peach-ink',
-  butter: 'bg-butter text-butter-ink',
-  sky: 'bg-sky text-sky-ink',
+export function accentIconClass(className = ''): string {
+  return `bg-primary-light text-primary ${className}`.trim()
 }
 
-export function pastelColorClass(pastel: Pastel): string {
-  return badgeClasses[pastel]
+export function categoryChipClass(className = ''): string {
+  return `inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-bold text-text ${className}`.trim()
 }
 
-export function pastelBadgeClass(pastel: Pastel, className = ''): string {
-  return `inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${badgeClasses[pastel]} ${className}`.trim()
+const statutBadgeClasses: Record<StatutAnnonce, string> = {
+  brouillon: 'bg-surface text-text-muted',
+  en_moderation: 'bg-butter text-butter-ink',
+  publiee: 'bg-primary-light text-primary-hover',
+  refusee: 'bg-error-bg text-error',
+  archivee: 'bg-surface text-text-muted',
 }
 
-export function pastelForId(id: number): Pastel {
-  return PASTELS[id % PASTELS.length]
+export function statutBadgeClass(statut: StatutAnnonce, className = ''): string {
+  return `inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${statutBadgeClasses[statut]} ${className}`.trim()
 }

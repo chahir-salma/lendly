@@ -1,12 +1,14 @@
 @import 'tailwindcss';
 
 /*
- * Theme moderne et pastel : vert doux comme couleur signature, avec
- * des teintes pastel proches (menthe, peche, beurre, ciel) pour les
- * badges/cartes/chips. Declare via @theme pour que Tailwind genere
- * les utilitaires correspondants (bg-primary, text-mint-ink, etc.).
- * Le mode sombre reassigne les memes variables : aucun utilitaire
- * dark: a repeter partout.
+ * Theme premium sobre : une seule couleur d'accent (le vert), fond
+ * blanc/neutre, ombres discretes et neutres. Les teintes mint/peach/
+ * butter/sky restent definies mais ne servent plus qu'a des usages
+ * semantiques ponctuels (ex. statut "en moderation"), jamais comme
+ * decor. Declare via @theme pour que Tailwind genere les utilitaires
+ * correspondants (bg-primary, text-mint-ink, etc.). Le mode sombre
+ * reassigne les memes variables : aucun utilitaire dark: a repeter
+ * partout.
  */
 @theme {
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -34,33 +36,10 @@
   --color-error: #b3261e;
   --color-error-bg: #fbeae9;
 
-  --shadow-soft: 0 2px 6px rgba(23, 60, 41, 0.06);
-  --shadow-soft-lg: 0 10px 28px rgba(23, 60, 41, 0.12);
+  --shadow-soft: 0 1px 2px rgba(15, 23, 20, 0.04), 0 1px 3px rgba(15, 23, 20, 0.06);
+  --shadow-soft-lg: 0 12px 28px rgba(15, 23, 20, 0.08);
 
-  --animate-fade-in-up: fade-in-up 0.6s ease both;
-  --animate-blob-float: blob-float 12s ease-in-out infinite;
   --animate-fade-in: fade-in 0.3s ease;
-}
-
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes blob-float {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(20px, -20px) scale(1.05);
-  }
 }
 
 @keyframes fade-in {
@@ -99,8 +78,8 @@
     --color-error: #e2756b;
     --color-error-bg: #2e1e1c;
 
-    --shadow-soft: 0 2px 6px rgba(0, 0, 0, 0.3);
-    --shadow-soft-lg: 0 10px 28px rgba(0, 0, 0, 0.4);
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-soft-lg: 0 12px 28px rgba(0, 0, 0, 0.4);
   }
 }
 

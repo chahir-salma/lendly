@@ -3,14 +3,14 @@ import type { FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Button } from '../../../components/Button'
 import { Layout } from '../../../components/Layout'
-import { pastelBadgeClass, pastelForId } from '../../../lib/pastels'
+import { formaterPrix } from '../../../lib/prix'
 import type { RechercheAnnoncesPayload, TypeOffre } from '../../../types/annonce'
 import { useAnnonces } from '../hooks/useAnnonces'
 import { useCategories } from '../hooks/useCategories'
 
 function classeFiltre(actif: boolean): string {
   return actif
-    ? 'block w-full rounded-lg bg-mint px-2 py-2 text-left text-sm font-bold text-mint-ink'
+    ? 'block w-full rounded-lg bg-primary-light px-2 py-2 text-left text-sm font-bold text-primary-hover'
     : 'block w-full rounded-lg px-2 py-2 text-left text-sm text-text hover:bg-surface'
 }
 
@@ -64,7 +64,7 @@ export function Recherche() {
 
   return (
     <Layout wide>
-      <h1 className="mb-6 text-2xl">Rechercher une annonce</h1>
+      <h1 className="mb-6 text-3xl font-bold">Rechercher une annonce</h1>
 
       <form
         onSubmit={onRechercherVille}
@@ -173,26 +173,37 @@ export function Recherche() {
             {resultat?.data.map((annonce) => (
               <li
                 key={annonce.id}
-                className="overflow-hidden rounded-2xl shadow-soft transition hover:-translate-y-0.5 hover:shadow-soft-lg"
+                className="group overflow-hidden rounded-2xl border border-border bg-bg transition hover:shadow-soft-lg"
               >
                 <Link to={`/annonces/${annonce.id}`} className="block text-text no-underline">
-                  <div className="aspect-4/3 bg-surface">
-                    {annonce.photos[0] && (
-                      <img src={annonce.photos[0].url} alt={annonce.titre} className="h-full w-full object-cover" />
+                  <div className="relative aspect-4/3 overflow-hidden bg-surface">
+                    {annonce.photos[0] ? (
+                      <img
+                        src={annonce.photos[0].url}
+                        alt={annonce.titre}
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-sm text-text-muted">
+                        Pas de photo
+                      </div>
+                    )}
+                    {annonce.type_offre === 'pret' && (
+                      <span className="absolute top-3 left-3 rounded-full bg-bg px-3 py-1 text-xs font-bold text-primary shadow-soft">
+                        Gratuit
+                      </span>
                     )}
                   </div>
-                  <div className="p-3">
-                    <span className={pastelBadgeClass(pastelForId(annonce.categorie.id), 'mb-2')}>
+                  <div className="p-4">
+                    <p className="mb-1 text-xs font-semibold tracking-wide text-text-muted uppercase">
                       {annonce.categorie.nom}
-                    </span>
-                    <h3 className="mb-0.5 text-base">{annonce.titre}</h3>
-                    <p className="text-sm text-text-muted">{annonce.ville ?? annonce.categorie.nom}</p>
-                    {annonce.distance_km !== null && (
-                      <p className="mt-0.5 text-xs text-text-muted">{annonce.distance_km.toFixed(1)} km</p>
-                    )}
-                    <p className="mt-1 font-bold">
-                      {annonce.type_offre === 'pret' ? 'Pret gratuit' : `${annonce.prix_par_jour} / jour`}
                     </p>
+                    <h3 className="mb-1 text-base font-bold">{annonce.titre}</h3>
+                    <p className="text-sm text-text-muted">
+                      {annonce.ville ?? 'Ville non precisee'}
+                      {annonce.distance_km !== null && ` · ${annonce.distance_km.toFixed(1)} km`}
+                    </p>
+                    <p className="mt-2 font-bold text-primary">{formaterPrix(annonce)}</p>
                   </div>
                 </Link>
               </li>

@@ -56,7 +56,7 @@ export function Navbar() {
               <div className="relative" ref={menuRef}>
                 <button
                   type="button"
-                  className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-mint text-sm font-bold text-mint-ink transition hover:scale-105"
+                  className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-primary-light text-sm font-bold text-primary-hover transition hover:scale-105"
                   onClick={() => setMenuOuvert((ouvert) => !ouvert)}
                   aria-haspopup="menu"
                   aria-expanded={menuOuvert}

@@ -5,7 +5,7 @@ interface LogoProps {
 export function Logo({ size = 32 }: LogoProps) {
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-xl bg-mint text-primary"
+      className="inline-flex shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary"
       style={{ width: size, height: size }}
     >
       <svg viewBox="0 0 24 24" fill="none" width={size * 0.55} height={size * 0.55} aria-hidden="true">
