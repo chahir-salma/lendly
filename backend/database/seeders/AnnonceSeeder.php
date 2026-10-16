@@ -6,14 +6,21 @@ use App\Enums\StatutAnnonce;
 use App\Enums\TypeOffre;
 use App\Models\Annonce;
 use App\Models\Categorie;
+use App\Models\Photo;
 use App\Models\Utilisateur;
 use App\Models\Wallet;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Donnees de demonstration : des proprietaires fictifs et des annonces
  * deja publiees (statut publiee direct) pour pouvoir tester la recherche
  * sans passer par la commande artisan annonce:publier a chaque fois.
+ * Chaque annonce recoit une photo telechargee depuis le web (Picsum Photos),
+ * avec une graine (mot-cle + id) qui fige la photo choisie pour que deux
+ * executions du seeder donnent le meme resultat.
  */
 class AnnonceSeeder extends Seeder
 {
@@ -36,39 +43,39 @@ class AnnonceSeeder extends Seeder
 
         $annoncesParCategorie = [
             'outillage' => [
-                ['titre' => 'Perceuse-visseuse Bosch', 'description' => 'Perceuse sans fil 18V avec deux batteries et mallette de transport.', 'type_offre' => 'location', 'prix' => 20],
-                ['titre' => 'Betonniere electrique', 'description' => 'Betonniere 140L, ideale pour les petits travaux de maconnerie.', 'type_offre' => 'location', 'prix' => 50],
-                ['titre' => 'Echelle telescopique', 'description' => 'Echelle aluminium 3,8m, pliable et compacte.', 'type_offre' => 'pret', 'prix' => 0],
+                ['titre' => 'Perceuse-visseuse Bosch', 'description' => 'Perceuse sans fil 18V avec deux batteries et mallette de transport.', 'type_offre' => 'location', 'prix' => 20, 'mot_cle' => 'power-drill'],
+                ['titre' => 'Betonniere electrique', 'description' => 'Betonniere 140L, ideale pour les petits travaux de maconnerie.', 'type_offre' => 'location', 'prix' => 50, 'mot_cle' => 'cement-mixer'],
+                ['titre' => 'Echelle telescopique', 'description' => 'Echelle aluminium 3,8m, pliable et compacte.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'ladder'],
             ],
             'electromenager' => [
-                ['titre' => 'Machine a coudre Singer', 'description' => 'Machine a coudre mecanique, ideale pour debuter.', 'type_offre' => 'location', 'prix' => 15],
-                ['titre' => 'Nettoyeur vapeur', 'description' => 'Nettoyeur vapeur multi-surfaces avec accessoires.', 'type_offre' => 'location', 'prix' => 25],
+                ['titre' => 'Machine a coudre Singer', 'description' => 'Machine a coudre mecanique, ideale pour debuter.', 'type_offre' => 'location', 'prix' => 15, 'mot_cle' => 'sewing-machine'],
+                ['titre' => 'Nettoyeur vapeur', 'description' => 'Nettoyeur vapeur multi-surfaces avec accessoires.', 'type_offre' => 'location', 'prix' => 25, 'mot_cle' => 'steam-cleaner'],
             ],
             'electronique' => [
-                ['titre' => 'Appareil photo Canon EOS', 'description' => 'Reflex avec objectif 18-55mm, parfait pour un evenement.', 'type_offre' => 'location', 'prix' => 100],
-                ['titre' => 'Projecteur video portable', 'description' => 'Videoprojecteur HD avec enceinte integree.', 'type_offre' => 'location', 'prix' => 60],
-                ['titre' => 'Enceinte Bluetooth JBL', 'description' => 'Pretee pour vos soirees, autonomie 12h.', 'type_offre' => 'pret', 'prix' => 0],
+                ['titre' => 'Appareil photo Canon EOS', 'description' => 'Reflex avec objectif 18-55mm, parfait pour un evenement.', 'type_offre' => 'location', 'prix' => 100, 'mot_cle' => 'dslr-camera'],
+                ['titre' => 'Projecteur video portable', 'description' => 'Videoprojecteur HD avec enceinte integree.', 'type_offre' => 'location', 'prix' => 60, 'mot_cle' => 'projector'],
+                ['titre' => 'Enceinte Bluetooth JBL', 'description' => 'Pretee pour vos soirees, autonomie 12h.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'bluetooth-speaker'],
             ],
             'sport-loisirs' => [
-                ['titre' => 'Velo tout terrain', 'description' => 'VTT taille M, freins a disque, bien entretenu.', 'type_offre' => 'location', 'prix' => 30],
-                ['titre' => 'Tente de camping 4 places', 'description' => 'Tente impermeable, montage facile.', 'type_offre' => 'pret', 'prix' => 0],
-                ['titre' => 'Planche de surf', 'description' => 'Planche 6,2 pieds, adaptee aux debutants.', 'type_offre' => 'location', 'prix' => 40],
+                ['titre' => 'Velo tout terrain', 'description' => 'VTT taille M, freins a disque, bien entretenu.', 'type_offre' => 'location', 'prix' => 30, 'mot_cle' => 'mountain-bike'],
+                ['titre' => 'Tente de camping 4 places', 'description' => 'Tente impermeable, montage facile.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'camping-tent'],
+                ['titre' => 'Planche de surf', 'description' => 'Planche 6,2 pieds, adaptee aux debutants.', 'type_offre' => 'location', 'prix' => 40, 'mot_cle' => 'surfboard'],
             ],
             'mode' => [
-                ['titre' => 'Robe de ceremonie', 'description' => 'Robe longue, taille 38, portee une seule fois.', 'type_offre' => 'location', 'prix' => 80],
-                ['titre' => 'Costume homme', 'description' => 'Costume trois pieces, taille 50.', 'type_offre' => 'location', 'prix' => 60],
+                ['titre' => 'Robe de ceremonie', 'description' => 'Robe longue, taille 38, portee une seule fois.', 'type_offre' => 'location', 'prix' => 80, 'mot_cle' => 'evening-dress'],
+                ['titre' => 'Costume homme', 'description' => 'Costume trois pieces, taille 50.', 'type_offre' => 'location', 'prix' => 60, 'mot_cle' => 'mens-suit'],
             ],
             'puericulture' => [
-                ['titre' => 'Poussette double', 'description' => 'Poussette compacte et pliable, pour jumeaux ou rapproches.', 'type_offre' => 'location', 'prix' => 35],
-                ['titre' => 'Lit parapluie', 'description' => 'Lit de voyage avec matelas, pret pour un week-end.', 'type_offre' => 'pret', 'prix' => 0],
+                ['titre' => 'Poussette double', 'description' => 'Poussette compacte et pliable, pour jumeaux ou rapproches.', 'type_offre' => 'location', 'prix' => 35, 'mot_cle' => 'double-stroller'],
+                ['titre' => 'Lit parapluie', 'description' => 'Lit de voyage avec matelas, pret pour un week-end.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'travel-crib'],
             ],
             'vehicules' => [
-                ['titre' => 'Scooter electrique', 'description' => 'Scooter equivalent 125cc, ideal pour la ville.', 'type_offre' => 'location', 'prix' => 150],
-                ['titre' => 'Remorque utilitaire', 'description' => 'Remorque freinee 750kg, attelage standard.', 'type_offre' => 'location', 'prix' => 70],
+                ['titre' => 'Scooter electrique', 'description' => 'Scooter equivalent 125cc, ideal pour la ville.', 'type_offre' => 'location', 'prix' => 150, 'mot_cle' => 'electric-scooter'],
+                ['titre' => 'Remorque utilitaire', 'description' => 'Remorque freinee 750kg, attelage standard.', 'type_offre' => 'location', 'prix' => 70, 'mot_cle' => 'utility-trailer'],
             ],
             'autre' => [
-                ['titre' => 'Materiel de sonorisation', 'description' => 'Enceintes et micro pour un petit evenement.', 'type_offre' => 'location', 'prix' => 90],
-                ['titre' => 'Table pliante et chaises', 'description' => 'Lot de 6 chaises et une table, ideal reception.', 'type_offre' => 'pret', 'prix' => 0],
+                ['titre' => 'Materiel de sonorisation', 'description' => 'Enceintes et micro pour un petit evenement.', 'type_offre' => 'location', 'prix' => 90, 'mot_cle' => 'pa-speakers'],
+                ['titre' => 'Table pliante et chaises', 'description' => 'Lot de 6 chaises et une table, ideal reception.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'folding-table'],
             ],
         ];
 
@@ -82,7 +89,7 @@ class AnnonceSeeder extends Seeder
             foreach ($annonces as $annonce) {
                 $ville = $villes[array_rand($villes)];
 
-                Annonce::create([
+                $annonceCreee = Annonce::create([
                     'titre' => $annonce['titre'],
                     'description' => $annonce['description'],
                     'type_offre' => TypeOffre::from($annonce['type_offre']),
@@ -94,7 +101,49 @@ class AnnonceSeeder extends Seeder
                     'id_proprietaire' => $proprietaires->random()->id_utilisateur,
                     'id_categorie' => $categorie->id_categorie,
                 ]);
+
+                $chemin = $this->telechargerPhoto($annonce['mot_cle'], $annonceCreee->id_annonce);
+
+                if ($chemin !== null) {
+                    Photo::create([
+                        'chemin' => $chemin,
+                        'ordre' => 0,
+                        'est_principale' => true,
+                        'id_annonce' => $annonceCreee->id_annonce,
+                    ]);
+                }
             }
+        }
+    }
+
+    /**
+     * Telecharge une photo libre de droits depuis Picsum Photos et la stocke
+     * sur le disque public, comme le ferait un upload utilisateur normal.
+     * La graine (mot-cle + id) fige la photo choisie pour que deux
+     * executions du seeder donnent le meme resultat. Retourne null si le
+     * telechargement echoue (pas de connexion, service indisponible...)
+     * sans casser le reste du seeder.
+     */
+    private function telechargerPhoto(string $motCle, int $idAnnonce): ?string
+    {
+        try {
+            $graine = "{$motCle}-{$idAnnonce}";
+            // verify=false : l'extension curl de PHP n'a pas de bundle CA configure sur
+            // ce poste Windows. On se contente ici de recuperer une image publique sans
+            // donnees sensibles, donc on desactive la verification TLS pour cet appel.
+            $reponse = Http::withOptions(['verify' => false])->timeout(10)
+                ->get("https://picsum.photos/seed/{$graine}/800/600");
+
+            if (! $reponse->successful()) {
+                return null;
+            }
+
+            $nomFichier = 'photos-annonces/'.Str::uuid().'.jpg';
+            Storage::disk('public')->put($nomFichier, $reponse->body());
+
+            return $nomFichier;
+        } catch (\Throwable) {
+            return null;
         }
     }
 }
