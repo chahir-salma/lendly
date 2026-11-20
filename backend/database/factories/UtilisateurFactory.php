@@ -34,6 +34,14 @@ class UtilisateurFactory extends Factory
         ];
     }
 
+    /** Identite verifiee : peut preter et emprunter. */
+    public function verifie(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'statut_kyc' => StatutKyc::Verifie,
+        ]);
+    }
+
     public function bloque(): static
     {
         return $this->state(fn (array $attributes) => [

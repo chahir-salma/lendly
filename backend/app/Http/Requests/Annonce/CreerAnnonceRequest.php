@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Annonce;
 
+use App\Models\Annonce;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -9,7 +10,7 @@ class CreerAnnonceRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()->can('create', Annonce::class);
     }
 
     /**

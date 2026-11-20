@@ -26,7 +26,7 @@ class AnnonceSeeder extends Seeder
 {
     public function run(): void
     {
-        $proprietaires = Utilisateur::factory()->count(6)->create();
+        $proprietaires = Utilisateur::factory()->count(6)->verifie()->create();
 
         foreach ($proprietaires as $proprietaire) {
             Wallet::firstOrCreate(['id_utilisateur' => $proprietaire->id_utilisateur], ['solde' => 0]);
