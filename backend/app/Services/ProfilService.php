@@ -4,9 +4,9 @@ namespace App\Services;
 
 use App\Models\Utilisateur;
 use App\Repositories\Contracts\UtilisateurRepositoryInterface;
+use App\Support\Stockage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class ProfilService
@@ -54,14 +54,14 @@ class ProfilService
     {
         $ancienChemin = $utilisateur->photo_profil;
 
-        $chemin = $photo->store('photos-profil', 'public');
+        $chemin = $photo->store('photos-profil', Stockage::nomDisquePhotos());
 
         $utilisateur = $this->utilisateurRepository->update($utilisateur, [
             'photo_profil' => $chemin,
         ]);
 
         if ($ancienChemin) {
-            Storage::disk('public')->delete($ancienChemin);
+            Stockage::photos()->delete($ancienChemin);
         }
 
         return $utilisateur;

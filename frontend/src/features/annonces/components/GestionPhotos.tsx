@@ -43,7 +43,7 @@ export function GestionPhotos({ idAnnonce, photos }: GestionPhotosProps) {
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {triees.map((photo) => (
           <li key={photo.id} className="group relative overflow-hidden rounded-2xl bg-surface">
-            <img src={photo.url} alt="" className="aspect-[4/3] w-full object-cover" />
+            <img src={photo.url_miniature} alt="" className="aspect-[4/3] w-full object-cover" />
             {photo.est_principale && (
               <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-navy px-2.5 py-1 text-xs font-bold text-white">
                 <Star size={12} className="fill-accent text-accent" aria-hidden="true" />

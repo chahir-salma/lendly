@@ -28,6 +28,12 @@ return [
     |
     */
 
+    /*
+    | Disque des fichiers publics (photos d'annonces et de profil) :
+    | "public" en developpement, "r2" (Cloudflare R2) en production.
+    */
+    'photos_disk' => env('PHOTOS_DISK', 'public'),
+
     'disks' => [
 
         'local' => [
@@ -44,6 +50,21 @@ return [
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
+            'report' => false,
+        ],
+
+        // Cloudflare R2 (compatible S3). Bucket public : R2_PUBLIC_URL est
+        // l'URL publique du bucket (domaine r2.dev ou domaine personnalise).
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'url' => env('R2_PUBLIC_URL'),
+            'use_path_style_endpoint' => true,
+            'throw' => true,
             'report' => false,
         ],
 

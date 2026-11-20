@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources;
 
+use App\Support\Stockage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 class PhotoResource extends JsonResource
 {
@@ -15,7 +15,10 @@ class PhotoResource extends JsonResource
     {
         return [
             'id' => $this->id_photo,
-            'url' => Storage::disk('public')->url($this->chemin),
+            'url' => Stockage::url($this->chemin),
+            // Sans variante (GD absent, photo ancienne), on renvoie l'original.
+            'url_miniature' => Stockage::url($this->chemin_miniature ?? $this->chemin),
+            'url_moyenne' => Stockage::url($this->chemin_moyenne ?? $this->chemin),
             'ordre' => $this->ordre,
             'est_principale' => $this->est_principale,
         ];

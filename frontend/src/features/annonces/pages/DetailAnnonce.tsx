@@ -65,7 +65,7 @@ export function DetailAnnonce() {
           {/* Galerie */}
           <div className="overflow-hidden rounded-3xl bg-surface">
             {photoAffichee ? (
-              <img src={photoAffichee.url} alt={annonce.titre} className="aspect-[16/10] w-full object-cover" />
+              <img src={photoAffichee.url_moyenne} alt={annonce.titre} className="aspect-[16/10] w-full object-cover" />
             ) : (
               <div className="flex aspect-[16/10] flex-col items-center justify-center gap-2 text-text-muted">
                 <ImageOff size={40} strokeWidth={1.5} aria-hidden="true" />
@@ -86,7 +86,7 @@ export function DetailAnnonce() {
                     index === indexPhoto ? 'ring-navy' : 'ring-transparent opacity-70 hover:opacity-100'
                   }`}
                 >
-                  <img src={photo.url} alt="" className="h-20 w-28 object-cover" />
+                  <img src={photo.url_miniature} alt="" className="h-20 w-28 object-cover" />
                 </button>
               ))}
             </div>

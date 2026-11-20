@@ -20,7 +20,9 @@ export function CarteAnnonce({ annonce, sansCategorie = false, className = '' }:
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface">
         {photo ? (
           <img
-            src={photo.url}
+            src={photo.url_miniature}
+            srcSet={`${photo.url_miniature} 480w, ${photo.url_moyenne} 1200w`}
+            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
             alt={annonce.titre}
             loading="lazy"
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"

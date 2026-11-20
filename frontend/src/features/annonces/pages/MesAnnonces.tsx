@@ -42,7 +42,7 @@ export function MesAnnonces() {
               <div className="relative aspect-4/3 overflow-hidden bg-surface">
                 {annonce.photos[0] ? (
                   <img
-                    src={annonce.photos[0].url}
+                    src={(annonce.photos.find((p) => p.est_principale) ?? annonce.photos[0]).url_miniature}
                     alt={annonce.titre}
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />

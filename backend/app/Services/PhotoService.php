@@ -5,20 +5,24 @@ namespace App\Services;
 use App\Models\Annonce;
 use App\Models\Photo;
 use App\Repositories\Contracts\PhotoRepositoryInterface;
+use App\Support\Stockage;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 class PhotoService
 {
-    public function __construct(private readonly PhotoRepositoryInterface $photoRepository) {}
+    public function __construct(
+        private readonly PhotoRepositoryInterface $photoRepository,
+        private readonly VariantesImageService $variantesImageService,
+    ) {}
 
     public function uploader(Annonce $annonce, UploadedFile $fichier): Photo
     {
-        $chemin = $fichier->store('photos-annonces', 'public');
+        $chemin = $fichier->store('photos-annonces', Stockage::nomDisquePhotos());
         $photosExistantes = $this->photoRepository->parAnnonce($annonce->id_annonce);
 
         return $this->photoRepository->create([
             'chemin' => $chemin,
+            ...$this->variantesImageService->generer($chemin),
             'ordre' => $photosExistantes->count(),
             // La premiere photo d'une annonce devient principale par defaut.
             'est_principale' => $photosExistantes->isEmpty(),
@@ -28,7 +32,7 @@ class PhotoService
 
     public function supprimer(Photo $photo): void
     {
-        Storage::disk('public')->delete($photo->chemin);
+        Stockage::photos()->delete(array_filter([$photo->chemin, $photo->chemin_miniature, $photo->chemin_moyenne]));
         $this->photoRepository->delete($photo);
     }
 

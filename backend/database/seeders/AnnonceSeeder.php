@@ -9,9 +9,9 @@ use App\Models\Categorie;
 use App\Models\Photo;
 use App\Models\Utilisateur;
 use App\Models\Wallet;
+use App\Support\Stockage;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -138,7 +138,7 @@ class AnnonceSeeder extends Seeder
             }
 
             $nomFichier = 'photos-annonces/'.Str::uuid().'.jpg';
-            Storage::disk('public')->put($nomFichier, $reponse->body());
+            Stockage::photos()->put($nomFichier, $reponse->body());
 
             return $nomFichier;
         } catch (\Throwable) {

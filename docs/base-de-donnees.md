@@ -90,8 +90,8 @@ Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurren
   - slug UNIQUE. Gérée depuis le back-office. Catégories de départ : Outillage, Beauté, Jardinage, Fête, Camping, Autre. description : phrase courte affichée sur l'accueil (nullable). icone : nom d'icône Lucide (ex. wrench).
 - `annonce` ( **id_annonce**, titre, description, type_offre, prix_par_jour, ville, latitude, longitude, statut, motif_refus, date_creation, date_modification, #id_proprietaire → utilisateur, #id_categorie → categorie )
   - type_offre : location ou pret (prix_par_jour = 0 pour un prêt). statut : brouillon, en_moderation, publiee, refusee, archivee.
-- `photo` ( **id_photo**, chemin, ordre, est_principale, #id_annonce → annonce )
-  - Fichiers dans l'espace S3 public (miniature et version moyenne générées).
+- `photo` ( **id_photo**, chemin, chemin_miniature, chemin_moyenne, ordre, est_principale, #id_annonce → annonce )
+  - Fichiers dans l'espace public (Cloudflare R2 en production, disque local en développement). chemin_miniature (480 px) et chemin_moyenne (1200 px) sont générés à l'envoi ; NULL si la génération n'a pas été possible (l'original est alors utilisé).
 - `disponibilite` ( **id_disponibilite**, date_debut, date_fin, #id_annonce → annonce )
   - Plage pendant laquelle l'article peut être réservé. date_fin >= date_debut.
 - `code_qr` ( **id_qr**, code, statut, date_generation, date_association, #id_annonce (nullable, unique) → annonce, #id_admin → administrateur )
