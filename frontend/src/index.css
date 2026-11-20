@@ -162,3 +162,27 @@
     letter-spacing: -0.01em;
   }
 }
+
+/* Calendrier de reservation (react-day-picker) aux couleurs Lendly */
+.calendrier-lendly .rdp-root {
+  --rdp-accent-color: var(--color-navy);
+  --rdp-accent-background-color: var(--color-primary-light);
+  --rdp-today-color: var(--color-cta);
+  --rdp-day-height: 42px;
+  --rdp-day-width: 42px;
+  --rdp-day_button-height: 40px;
+  --rdp-day_button-width: 40px;
+  --rdp-disabled-opacity: 0.3;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+}
+
+.calendrier-lendly .rdp-month_caption {
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  text-transform: capitalize;
+}
+
+.calendrier-lendly .rdp-chevron {
+  fill: var(--color-primary);
+}

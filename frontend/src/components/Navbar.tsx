@@ -169,6 +169,9 @@ export function Navbar() {
                     <Link to="/mes-annonces" role="menuitem" onClick={fermerTout} className={classeItemMenu}>
                       Mes annonces
                     </Link>
+                    <Link to="/mes-reservations" role="menuitem" onClick={fermerTout} className={classeItemMenu}>
+                      Mes réservations
+                    </Link>
                     <button
                       type="button"
                       role="menuitem"

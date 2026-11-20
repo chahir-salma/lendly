@@ -27,6 +27,15 @@ class DisponibiliteRepository implements DisponibiliteRepositoryInterface
         $disponibilite->delete();
     }
 
+    public function contient(int $idAnnonce, string $dateDebut, string $dateFin): bool
+    {
+        return Disponibilite::query()
+            ->where('id_annonce', $idAnnonce)
+            ->whereDate('date_debut', '<=', $dateDebut)
+            ->whereDate('date_fin', '>=', $dateFin)
+            ->exists();
+    }
+
     public function chevauche(int $idAnnonce, string $dateDebut, string $dateFin): bool
     {
         // Deux periodes [a, b] et [c, d] se chevauchent si a <= d et c <= b.

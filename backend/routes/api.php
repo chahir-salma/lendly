@@ -7,6 +7,7 @@ use App\Http\Controllers\CategorieController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DisponibiliteController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\SecteurActiviteController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,9 @@ Route::prefix('v1')->group(function () {
         Route::post('annonces', [AnnonceController::class, 'store']);
         Route::put('annonces/{annonce}', [AnnonceController::class, 'update']);
         Route::delete('annonces/{annonce}', [AnnonceController::class, 'destroy']);
+
+        Route::post('annonces/{annonce}/reservations', [ReservationController::class, 'store']);
+        Route::get('mes-reservations', [ReservationController::class, 'mesReservations']);
 
         Route::post('annonces/{annonce}/disponibilites', [DisponibiliteController::class, 'store']);
         Route::delete('annonces/{annonce}/disponibilites/{disponibilite}', [DisponibiliteController::class, 'destroy']);

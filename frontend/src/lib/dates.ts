@@ -37,3 +37,24 @@ export function nombreDeJours(debutIso: string, finIso: string): number {
 
   return Math.round((depuisIso(finIso).getTime() - depuisIso(debutIso).getTime()) / millisecondesParJour) + 1
 }
+
+/** Convertit une Date locale en date ISO (AAAA-MM-JJ). */
+export function versIso(date: Date): string {
+  const mois = String(date.getMonth() + 1).padStart(2, '0')
+  const jour = String(date.getDate()).padStart(2, '0')
+
+  return `${date.getFullYear()}-${mois}-${jour}`
+}
+
+const formatDateHeure = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/** "mardi 24 novembre à 14:30" a partir d'un horodatage ISO de l'API. */
+export function formaterDateHeure(horodatage: string): string {
+  return formatDateHeure.format(new Date(horodatage))
+}

@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ajouterDisponibilite, obtenirDisponibilites, supprimerDisponibilite } from '../../../api/disponibiliteApi'
+import { ajouterDisponibilite, obtenirCalendrier, supprimerDisponibilite } from '../../../api/disponibiliteApi'
 import type { AjouterDisponibilitePayload } from '../../../types/disponibilite'
 
 export const cleDisponibilites = (idAnnonce: number) => ['disponibilites', idAnnonce] as const
 
-export function useDisponibilites(idAnnonce: number) {
+/** Plages ouvertes et periodes deja reservees d'une annonce. */
+export function useCalendrier(idAnnonce: number) {
   return useQuery({
     queryKey: cleDisponibilites(idAnnonce),
-    queryFn: () => obtenirDisponibilites(idAnnonce),
+    queryFn: () => obtenirCalendrier(idAnnonce),
   })
 }
 

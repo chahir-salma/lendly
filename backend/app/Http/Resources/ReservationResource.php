@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Enums\StatutReservation;
+use App\Support\Stockage;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class ReservationResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        $photo = $this->relationLoaded('annonce')
+            ? ($this->annonce->photos->firstWhere('est_principale', true) ?? $this->annonce->photos->first())
+            : null;
+
+        return [
+            'id' => $this->id_reservation,
+            'date_debut' => $this->date_debut->toDateString(),
+            'date_fin' => $this->date_fin->toDateString(),
+            'nombre_jours' => $this->nombre_jours,
+            'prix_total' => $this->prix_total,
+            'taux_commission' => $this->taux_commission,
+            'montant_commission' => $this->montant_commission,
+            'statut' => $this->statut,
+            'date_creation' => $this->date_creation,
+            // Regle de gestion 9 : le proprietaire doit repondre avant cette date.
+            'date_limite_reponse' => $this->statut === StatutReservation::EnAttente
+                ? $this->date_creation->copy()->addHours(config('lendly.delai_reponse_heures'))
+                : null,
+            'date_reponse' => $this->date_reponse,
+            'date_annulation' => $this->date_annulation,
+            'annulee_par' => $this->annulee_par,
+            'annonce' => $this->whenLoaded('annonce', fn () => [
+                'id' => $this->annonce->id_annonce,
+                'titre' => $this->annonce->titre,
+                'type_offre' => $this->annonce->type_offre,
+                'ville' => $this->annonce->ville,
+                'photo' => $photo ? Stockage::url($photo->chemin_miniature ?? $photo->chemin) : null,
+                'proprietaire' => $this->annonce->relationLoaded('proprietaire') ? [
+                    'id' => $this->annonce->proprietaire->id_utilisateur,
+                    'prenom' => $this->annonce->proprietaire->prenom,
+                ] : null,
+            ]),
+            'emprunteur' => $this->whenLoaded('emprunteur', fn () => [
+                'id' => $this->emprunteur->id_utilisateur,
+                'prenom' => $this->emprunteur->prenom,
+                'nom' => mb_substr($this->emprunteur->nom, 0, 1).'.',
+            ]),
+        ];
+    }
+}

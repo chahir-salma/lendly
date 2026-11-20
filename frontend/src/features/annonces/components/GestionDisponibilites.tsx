@@ -4,7 +4,7 @@ import type { FormEvent } from 'react'
 import { FormError } from '../../../components/FormError'
 import { aujourdhuiIso, formaterPeriode, nombreDeJours } from '../../../lib/dates'
 import { extraireMessageErreur } from '../../../lib/erreurs'
-import { useDisponibilites, useGererDisponibilites } from '../hooks/useDisponibilites'
+import { useCalendrier, useGererDisponibilites } from '../hooks/useDisponibilites'
 import { classeChampAnnonce } from '../lib/formulaireAnnonce'
 
 interface GestionDisponibilitesProps {
@@ -13,7 +13,8 @@ interface GestionDisponibilitesProps {
 
 /** Plages de dates pendant lesquelles l'objet peut etre reserve. */
 export function GestionDisponibilites({ idAnnonce }: GestionDisponibilitesProps) {
-  const { data: disponibilites, isLoading } = useDisponibilites(idAnnonce)
+  const { data: calendrier, isLoading } = useCalendrier(idAnnonce)
+  const disponibilites = calendrier?.disponibilites
   const { ajouter, supprimer } = useGererDisponibilites(idAnnonce)
   const [dateDebut, setDateDebut] = useState('')
   const [dateFin, setDateFin] = useState('')

@@ -5,17 +5,61 @@ namespace App\Repositories;
 use App\Enums\StatutReservation;
 use App\Models\Reservation;
 use App\Repositories\Contracts\ReservationRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
 
 class ReservationRepository implements ReservationRepositoryInterface
 {
+    public function create(array $donnees): Reservation
+    {
+        return Reservation::create($donnees)->refresh();
+    }
+
     public function existeSurPeriode(int $idAnnonce, string $dateDebut, string $dateFin, array $statuts): bool
     {
         // Deux periodes [a, b] et [c, d] se chevauchent si a <= d et c <= b.
         return Reservation::query()
             ->where('id_annonce', $idAnnonce)
-            ->whereIn('statut', array_map(fn (StatutReservation $statut) => $statut->value, $statuts))
+            ->whereIn('statut', $this->valeurs($statuts))
             ->whereDate('date_debut', '<=', $dateFin)
             ->whereDate('date_fin', '>=', $dateDebut)
             ->exists();
+    }
+
+    public function existeEnAttente(int $idEmprunteur, int $idAnnonce): bool
+    {
+        return Reservation::query()
+            ->where('id_emprunteur', $idEmprunteur)
+            ->where('id_annonce', $idAnnonce)
+            ->where('statut', StatutReservation::EnAttente->value)
+            ->exists();
+    }
+
+    public function periodesAvenir(int $idAnnonce, array $statuts): Collection
+    {
+        return Reservation::query()
+            ->where('id_annonce', $idAnnonce)
+            ->whereIn('statut', $this->valeurs($statuts))
+            ->whereDate('date_fin', '>=', today())
+            ->orderBy('date_debut')
+            ->get(['date_debut', 'date_fin']);
+    }
+
+    public function parEmprunteur(int $idEmprunteur): Collection
+    {
+        return Reservation::query()
+            ->where('id_emprunteur', $idEmprunteur)
+            ->with(['annonce.photos', 'annonce.proprietaire'])
+            ->orderByDesc('date_creation')
+            ->orderByDesc('id_reservation')
+            ->get();
+    }
+
+    /**
+     * @param  StatutReservation[]  $statuts
+     * @return string[]
+     */
+    private function valeurs(array $statuts): array
+    {
+        return array_map(fn (StatutReservation $statut) => $statut->value, $statuts);
     }
 }

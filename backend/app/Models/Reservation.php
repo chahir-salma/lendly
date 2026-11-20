@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Participant;
 use App\Enums\StatutReservation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +23,9 @@ class Reservation extends Model
         'taux_commission',
         'montant_commission',
         'statut',
+        'date_reponse',
+        'date_annulation',
+        'annulee_par',
         'id_emprunteur',
         'id_annonce',
     ];
@@ -33,6 +37,12 @@ class Reservation extends Model
             'date_debut' => 'date',
             'date_fin' => 'date',
             'date_creation' => 'datetime',
+            'date_reponse' => 'datetime',
+            'date_annulation' => 'datetime',
+            'annulee_par' => Participant::class,
+            'prix_total' => 'decimal:2',
+            'taux_commission' => 'decimal:2',
+            'montant_commission' => 'decimal:2',
         ];
     }
 

@@ -7,12 +7,16 @@ use App\Repositories\CategorieRepository;
 use App\Repositories\Contracts\AnnonceRepositoryInterface;
 use App\Repositories\Contracts\CategorieRepositoryInterface;
 use App\Repositories\Contracts\DisponibiliteRepositoryInterface;
+use App\Repositories\Contracts\NotificationRepositoryInterface;
+use App\Repositories\Contracts\ParametreRepositoryInterface;
 use App\Repositories\Contracts\PhotoRepositoryInterface;
 use App\Repositories\Contracts\ReservationRepositoryInterface;
 use App\Repositories\Contracts\SecteurActiviteRepositoryInterface;
 use App\Repositories\Contracts\UtilisateurRepositoryInterface;
 use App\Repositories\Contracts\WalletRepositoryInterface;
 use App\Repositories\DisponibiliteRepository;
+use App\Repositories\NotificationRepository;
+use App\Repositories\ParametreRepository;
 use App\Repositories\PhotoRepository;
 use App\Repositories\ReservationRepository;
 use App\Repositories\SecteurActiviteRepository;
@@ -35,5 +39,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(SecteurActiviteRepositoryInterface::class, SecteurActiviteRepository::class);
         $this->app->bind(DisponibiliteRepositoryInterface::class, DisponibiliteRepository::class);
         $this->app->bind(ReservationRepositoryInterface::class, ReservationRepository::class);
+        $this->app->bind(ParametreRepositoryInterface::class, ParametreRepository::class);
+        $this->app->bind(NotificationRepositoryInterface::class, NotificationRepository::class);
     }
 }

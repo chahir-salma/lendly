@@ -8,13 +8,17 @@ use App\Http\Resources\DisponibiliteResource;
 use App\Models\Annonce;
 use App\Models\Disponibilite;
 use App\Services\DisponibiliteService;
+use App\Services\ReservationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class DisponibiliteController extends Controller
 {
-    public function __construct(private readonly DisponibiliteService $disponibiliteService) {}
+    public function __construct(
+        private readonly DisponibiliteService $disponibiliteService,
+        private readonly ReservationService $reservationService,
+    ) {}
 
     public function index(Request $request, Annonce $annonce): JsonResponse
     {
@@ -22,7 +26,14 @@ class DisponibiliteController extends Controller
 
         abort_if($annonce->statut !== StatutAnnonce::Publiee && ! $estProprietaire, 404);
 
-        return DisponibiliteResource::collection($this->disponibiliteService->lister($annonce))->response();
+        $reservees = $this->reservationService->periodesReservees($annonce)->map(fn ($periode) => [
+            'date_debut' => $periode->date_debut->toDateString(),
+            'date_fin' => $periode->date_fin->toDateString(),
+        ]);
+
+        return DisponibiliteResource::collection($this->disponibiliteService->lister($annonce))
+            ->additional(['reservees' => $reservees])
+            ->response();
     }
 
     public function store(AjouterDisponibiliteRequest $request, Annonce $annonce): JsonResponse

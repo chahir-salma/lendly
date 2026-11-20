@@ -2,7 +2,7 @@ import { ArrowLeft, CalendarClock, ImageOff, MapPin, ShieldCheck, Tag } from 'lu
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CONTENEUR } from '../../../lib/miseEnPage'
-import { formaterPrix } from '../../../lib/prix'
+import { CarteReservation } from '../components/CarteReservation'
 import { useAnnonce } from '../hooks/useAnnonce'
 
 export function DetailAnnonce() {
@@ -38,7 +38,6 @@ export function DetailAnnonce() {
     (a, b) => Number(b.est_principale) - Number(a.est_principale) || a.ordre - b.ordre,
   )
   const photoAffichee = photos[indexPhoto] ?? photos[0]
-  const estPret = annonce.type_offre === 'pret'
 
   return (
     <div className={`${CONTENEUR} pt-8 pb-20`}>
@@ -122,29 +121,7 @@ export function DetailAnnonce() {
 
         {/* Carte de reservation */}
         <aside className="h-fit rounded-3xl border border-border bg-bg p-7 shadow-soft-lg lg:sticky lg:top-24">
-          <p className="text-ink">
-            {estPret ? (
-              <span className="font-display text-3xl font-bold text-mint-ink">Gratuit</span>
-            ) : (
-              <span className="font-display text-3xl font-bold">{formaterPrix(annonce)}</span>
-            )}
-          </p>
-          <p className="mt-1 text-sm text-text-muted">
-            {estPret ? 'Prêt gratuit entre membres' : 'Prix par jour de location'}
-          </p>
-
-          <button
-            type="button"
-            disabled
-            aria-describedby="reservation-bientot"
-            className="mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-cta px-6 text-lg font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <CalendarClock size={20} aria-hidden="true" />
-            {estPret ? 'Demander à emprunter' : 'Réserver'}
-          </button>
-          <p id="reservation-bientot" className="mt-3 text-center text-sm text-text-muted">
-            La réservation en ligne arrive très bientôt.
-          </p>
+          <CarteReservation annonce={annonce} />
 
           <ul className="mt-6 space-y-3 border-t border-border pt-6 text-sm text-text">
             <li className="flex items-start gap-3">
