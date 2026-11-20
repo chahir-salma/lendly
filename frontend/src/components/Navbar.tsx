@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from 'react'
+import { createElement, useCallback, useRef, useState } from 'react'
+import { ChevronDown, Menu, Search, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCategories } from '../features/annonces/hooks/useCategories'
 import { useLogout } from '../features/auth/hooks/useLogout'
@@ -19,23 +20,6 @@ const classeLienNav =
   'rounded-lg px-3 py-2 text-sm font-semibold text-text no-underline transition hover:bg-primary-light hover:text-primary'
 const classeItemMenu =
   'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-text no-underline transition hover:bg-primary-light hover:text-primary'
-
-function Chevron({ ouvert }: { ouvert: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      width="16"
-      height="16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      aria-hidden="true"
-      className={`transition-transform ${ouvert ? 'rotate-180' : ''}`}
-    >
-      <path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
 
 export function Navbar() {
   const { utilisateur } = useAuth()
@@ -100,7 +84,7 @@ export function Navbar() {
               onClick={() => setMenuAnnoncesOuvert((ouvert) => !ouvert)}
             >
               Annonces
-              <Chevron ouvert={menuAnnoncesOuvert} />
+              <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${menuAnnoncesOuvert ? 'rotate-180' : ''}`} />
             </button>
             {menuAnnoncesOuvert && (
               <div className="absolute top-full left-0 pt-2">
@@ -114,7 +98,7 @@ export function Navbar() {
                     onClick={fermerTout}
                     className={`${classeItemMenu} font-bold text-primary`}
                   >
-                    <span aria-hidden="true">🔎</span>
+                    <Search size={18} aria-hidden="true" />
                     Toutes les annonces
                   </Link>
                   {categories && categories.length > 0 && <hr className="my-1 border-border" />}
@@ -126,7 +110,7 @@ export function Navbar() {
                       onClick={fermerTout}
                       className={classeItemMenu}
                     >
-                      <span aria-hidden="true">{iconeCategorie(categorie.slug)}</span>
+                      {createElement(iconeCategorie(categorie), { size: 18, 'aria-hidden': true, className: 'text-text-muted' })}
                       {categorie.nom}
                     </Link>
                   ))}
@@ -215,13 +199,7 @@ export function Navbar() {
             aria-controls="menu-mobile"
             onClick={() => setMenuMobileOuvert((ouvert) => !ouvert)}
           >
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              {menuMobileOuvert ? (
-                <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-              ) : (
-                <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
-              )}
-            </svg>
+            {menuMobileOuvert ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -235,7 +213,7 @@ export function Navbar() {
         >
           <p className="mb-1 px-3 text-xs font-bold tracking-wider text-text-muted uppercase">Annonces</p>
           <Link to="/annonces" onClick={fermerTout} className={`${classeItemMenu} min-h-11 font-bold text-primary`}>
-            <span aria-hidden="true">🔎</span>
+            <Search size={18} aria-hidden="true" />
             Toutes les annonces
           </Link>
           <div className="grid grid-cols-2 gap-0.5">
@@ -246,7 +224,7 @@ export function Navbar() {
                 onClick={fermerTout}
                 className={`${classeItemMenu} min-h-11`}
               >
-                <span aria-hidden="true">{iconeCategorie(categorie.slug)}</span>
+                {createElement(iconeCategorie(categorie), { size: 18, 'aria-hidden': true, className: 'text-text-muted' })}
                 {categorie.nom}
               </Link>
             ))}

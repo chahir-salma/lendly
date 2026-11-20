@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
+import { Mail, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { EMAIL_CONTACT, RESEAUX_SOCIAUX, TELEPHONE_CONTACT, lienTelephone } from '../lib/coordonnees'
 import { Logo } from './Logo'
 
-const classeLien = 'text-white/75 no-underline transition hover:text-white'
+const classeLien = 'inline-flex items-center gap-2 text-white/75 no-underline transition hover:text-white'
 
 interface IconeReseauProps {
   href: string
@@ -79,13 +80,13 @@ export function Footer() {
           <ul className="flex flex-col gap-2 text-sm">
             <li>
               <a href={lienTelephone(TELEPHONE_CONTACT)} className={classeLien}>
-                <span aria-hidden="true">📞 </span>
+                <Phone size={16} aria-hidden="true" className="text-accent" />
                 {TELEPHONE_CONTACT}
               </a>
             </li>
             <li>
               <a href={`mailto:${EMAIL_CONTACT}`} className={classeLien}>
-                <span aria-hidden="true">✉️ </span>
+                <Mail size={16} aria-hidden="true" className="text-accent" />
                 {EMAIL_CONTACT}
               </a>
             </li>
