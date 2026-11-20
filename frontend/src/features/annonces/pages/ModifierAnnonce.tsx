@@ -10,6 +10,7 @@ import { useAuth } from '../../../hooks/useAuth'
 import { extraireMessageErreur } from '../../../lib/erreurs'
 import { statutBadgeClass } from '../../../lib/pastels'
 import { ChampsAnnonce } from '../components/ChampsAnnonce'
+import { GestionDisponibilites } from '../components/GestionDisponibilites'
 import { GestionPhotos } from '../components/GestionPhotos'
 import { useAnnonce } from '../hooks/useAnnonce'
 import { useUpdateAnnonce } from '../hooks/useUpdateAnnonce'
@@ -152,15 +153,27 @@ export function ModifierAnnonce() {
             </form>
           </section>
 
-          <section
-            aria-labelledby="photos-titre"
-            className="h-fit rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8"
-          >
-            <h2 id="photos-titre" className="mb-6 text-2xl font-bold">
-              Photos
-            </h2>
-            <GestionPhotos idAnnonce={annonce.id} photos={annonce.photos} />
-          </section>
+          <div className="flex flex-col gap-8">
+            <section
+              aria-labelledby="photos-titre"
+              className="h-fit rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8"
+            >
+              <h2 id="photos-titre" className="mb-6 text-2xl font-bold">
+                Photos
+              </h2>
+              <GestionPhotos idAnnonce={annonce.id} photos={annonce.photos} />
+            </section>
+
+            <section
+              aria-labelledby="disponibilites-titre"
+              className="h-fit rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8"
+            >
+              <h2 id="disponibilites-titre" className="mb-2 text-2xl font-bold">
+                Disponibilités
+              </h2>
+              <GestionDisponibilites idAnnonce={annonce.id} />
+            </section>
+          </div>
         </div>
       </div>
     </Layout>

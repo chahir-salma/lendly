@@ -1,0 +1,39 @@
+/** Date du jour au format ISO local (AAAA-MM-JJ), sans decalage de fuseau. */
+export function aujourdhuiIso(): string {
+  const maintenant = new Date()
+  const mois = String(maintenant.getMonth() + 1).padStart(2, '0')
+  const jour = String(maintenant.getDate()).padStart(2, '0')
+
+  return `${maintenant.getFullYear()}-${mois}-${jour}`
+}
+
+/** Convertit une date ISO (AAAA-MM-JJ) en Date locale a minuit. */
+export function depuisIso(dateIso: string): Date {
+  const [annee, mois, jour] = dateIso.split('-').map(Number)
+
+  return new Date(annee, mois - 1, jour)
+}
+
+const formatCourt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
+const formatLong = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+
+/** "du 12 nov. au 20 nov. 2026" (l'annee n'est repetee que si elle change). */
+export function formaterPeriode(debutIso: string, finIso: string): string {
+  const debut = depuisIso(debutIso)
+  const fin = depuisIso(finIso)
+
+  if (debutIso === finIso) {
+    return `le ${formatLong.format(debut)}`
+  }
+
+  const formatDebut = debut.getFullYear() === fin.getFullYear() ? formatCourt : formatLong
+
+  return `du ${formatDebut.format(debut)} au ${formatLong.format(fin)}`
+}
+
+/** Nombre de jours d'une periode, premier et dernier jour inclus. */
+export function nombreDeJours(debutIso: string, finIso: string): number {
+  const millisecondesParJour = 24 * 60 * 60 * 1000
+
+  return Math.round((depuisIso(finIso).getTime() - depuisIso(debutIso).getTime()) / millisecondesParJour) + 1
+}

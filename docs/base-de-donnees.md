@@ -94,7 +94,7 @@ Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurren
 - `photo` ( **id_photo**, chemin, chemin_miniature, chemin_moyenne, ordre, est_principale, #id_annonce → annonce )
   - Fichiers dans l'espace public (Cloudflare R2 en production, disque local en développement). chemin_miniature (480 px) et chemin_moyenne (1200 px) sont générés à l'envoi ; NULL si la génération n'a pas été possible (l'original est alors utilisé).
 - `disponibilite` ( **id_disponibilite**, date_debut, date_fin, #id_annonce → annonce )
-  - Plage pendant laquelle l'article peut être réservé. date_fin >= date_debut.
+  - Plage pendant laquelle l'article peut être réservé, bornes incluses. date_fin >= date_debut, pas de plage commençant dans le passé. Les plages d'une même annonce ne se chevauchent pas. Une plage contenant une réservation acceptée ou en cours ne peut pas être supprimée. Ajouter ou retirer une plage ne repasse pas l'annonce en modération (ce n'est pas son contenu).
 - `code_qr` ( **id_qr**, code, statut, date_generation, date_association, #id_annonce (nullable, unique) → annonce, #id_admin → administrateur )
   - code UNIQUE. statut : genere, associe, desactive. id_annonce UNIQUE et NULL tant que non associé.
 - `reservation` ( **id_reservation**, date_debut, date_fin, nombre_jours, prix_total, taux_commission, montant_commission, statut, date_creation, #id_emprunteur → utilisateur, #id_annonce → annonce )
