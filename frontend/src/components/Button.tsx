@@ -11,7 +11,7 @@ const classesBase =
   'inline-flex min-h-11 items-center justify-center rounded-full px-6 font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60'
 
 const classesVariant: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-white hover:bg-primary-hover',
+  primary: 'bg-accent text-white hover:bg-accent-hover',
   secondary: 'border border-border bg-transparent text-text hover:border-primary hover:text-primary',
 }
 

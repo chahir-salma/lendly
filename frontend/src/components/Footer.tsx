@@ -18,7 +18,7 @@ export function Footer() {
             Contact
           </a>
         </nav>
-        <p>&copy; {new Date().getFullYear()} [Nom]. Tous droits reserves.</p>
+        <p>&copy; {new Date().getFullYear()} Lendly. Tous droits reserves.</p>
       </div>
     </footer>
   )

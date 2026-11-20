@@ -4,8 +4,7 @@ import { accentIconClass, categoryChipClass } from '../../../lib/pastels'
 import { useAnnonces } from '../../annonces/hooks/useAnnonces'
 import { useCategories } from '../../annonces/hooks/useCategories'
 
-// TODO: remplacer une fois le nom du site fourni
-const NOM_SITE = '[Nom]'
+const NOM_SITE = 'Lendly'
 const EMAIL_CONTACT = 'contact@example.com'
 
 const iconesParSlug: Record<string, string> = {
@@ -98,7 +97,7 @@ const questions = [
 ] as const
 
 const titreSection =
-  'relative mb-12 pb-4 text-center text-3xl font-bold sm:text-4xl after:absolute after:bottom-0 after:left-1/2 after:h-[3px] after:w-10 after:-translate-x-1/2 after:rounded-full after:bg-primary after:content-[""]'
+  'relative mb-12 pb-4 text-center text-3xl font-bold sm:text-4xl after:absolute after:bottom-0 after:left-1/2 after:h-[3px] after:w-10 after:-translate-x-1/2 after:rounded-full after:bg-accent after:content-[""]'
 
 export function Accueil() {
   const navigate = useNavigate()
@@ -146,7 +145,7 @@ export function Accueil() {
             />
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-6 font-bold text-white transition hover:bg-primary-hover"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 font-bold text-white transition hover:bg-accent-hover"
             >
               Rechercher
             </button>
@@ -254,7 +253,7 @@ export function Accueil() {
 
       {/* ---------- CTA ---------- */}
       <section className="px-4 py-20">
-        <div className="mx-auto max-w-4xl rounded-3xl bg-primary px-6 py-14 text-center">
+        <div className="mx-auto max-w-4xl rounded-3xl bg-navy px-6 py-14 text-center">
           <h2 className="mb-3 text-2xl font-bold text-white sm:text-3xl">
             Prêt à donner une seconde vie à vos objets ?
           </h2>
@@ -264,7 +263,7 @@ export function Accueil() {
           <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               to="/annonces/creer"
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-6 font-bold text-primary no-underline transition hover:bg-white/90"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 font-bold text-white no-underline transition hover:bg-accent-hover"
             >
               Publier une annonce
             </Link>

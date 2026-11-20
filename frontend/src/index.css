@@ -1,28 +1,37 @@
 @import 'tailwindcss';
 
 /*
- * Theme premium sobre : une seule couleur d'accent (le vert), fond
- * blanc/neutre, ombres discretes et neutres. Les teintes mint/peach/
- * butter/sky restent definies mais ne servent plus qu'a des usages
- * semantiques ponctuels (ex. statut "en moderation"), jamais comme
- * decor. Declare via @theme pour que Tailwind genere les utilitaires
- * correspondants (bg-primary, text-mint-ink, etc.). Le mode sombre
- * reassigne les memes variables : aucun utilitaire dark: a repeter
- * partout.
+ * Theme Lendly. Navy = couleur principale (texte, liens, icones, fonds
+ * fonces) ; corail = accent reserve aux CTA et touches ponctuelles
+ * (bg-accent). Les neutres sont teintes navy. Les teintes mint/peach/
+ * butter/sky ne servent qu'a des usages semantiques ponctuels (ex.
+ * statut "en moderation"). Declare via @theme pour que Tailwind genere
+ * les utilitaires (bg-primary, bg-accent, font-display, etc.). Le mode
+ * sombre reassigne les memes variables : aucun utilitaire dark: a
+ * repeter partout.
  */
 @theme {
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Baloo 2', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  --color-ink: #16281f;
-  --color-text: #33443a;
-  --color-text-muted: #70806f;
+  /* Couleurs de marque fixes (identiques en mode clair et sombre) */
+  --color-navy: #1e3a5f;
+  --color-coral: #f26a3d;
+
+  --color-ink: #1e3a5f;
+  --color-text: #34465c;
+  --color-text-muted: #6b7a8c;
   --color-bg: #ffffff;
-  --color-surface: #f6fbf7;
-  --color-border: #e3efe7;
+  --color-surface: #f5f7fa;
+  --color-border: #e2e7ee;
 
-  --color-primary: #1f9d6c;
-  --color-primary-hover: #187f57;
-  --color-primary-light: #e3f6ec;
+  --color-primary: #1e3a5f;
+  --color-primary-hover: #152b47;
+  --color-primary-light: #e8eef5;
+
+  --color-accent: #f26a3d;
+  --color-accent-hover: #d9552a;
+  --color-accent-light: #fdebe4;
 
   --color-mint: #dff5e8;
   --color-mint-ink: #176b47;
@@ -36,8 +45,8 @@
   --color-error: #b3261e;
   --color-error-bg: #fbeae9;
 
-  --shadow-soft: 0 1px 2px rgba(15, 23, 20, 0.04), 0 1px 3px rgba(15, 23, 20, 0.06);
-  --shadow-soft-lg: 0 12px 28px rgba(15, 23, 20, 0.08);
+  --shadow-soft: 0 1px 2px rgba(30, 58, 95, 0.04), 0 1px 3px rgba(30, 58, 95, 0.06);
+  --shadow-soft-lg: 0 12px 28px rgba(30, 58, 95, 0.1);
 
   --animate-fade-in: fade-in 0.3s ease;
 }
@@ -53,18 +62,27 @@
   }
 }
 
+/*
+ * Mode sombre : le navy #1E3A5F n'est pas lisible comme texte sur fond
+ * fonce. Il devient la teinte des fonds, et primary passe a un bleu
+ * clair derive du navy pour les liens et icones.
+ */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-ink: #eef7f1;
-    --color-text: #d9e6dd;
-    --color-text-muted: #93a699;
-    --color-bg: #11170f;
-    --color-surface: #182018;
-    --color-border: #263129;
+    --color-ink: #eef3f9;
+    --color-text: #d3dce8;
+    --color-text-muted: #91a0b3;
+    --color-bg: #0f1b2b;
+    --color-surface: #162538;
+    --color-border: #24364d;
 
-    --color-primary: #3bc78b;
-    --color-primary-hover: #4cd89b;
-    --color-primary-light: #163327;
+    --color-primary: #8fb3db;
+    --color-primary-hover: #a9c6e6;
+    --color-primary-light: #1e3a5f;
+
+    --color-accent: #f26a3d;
+    --color-accent-hover: #f5835c;
+    --color-accent-light: #3a2219;
 
     --color-mint: #163327;
     --color-mint-ink: #7fe0b2;
@@ -103,6 +121,7 @@ h1,
 h2,
 h3 {
   color: var(--color-ink);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }

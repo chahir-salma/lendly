@@ -33,9 +33,8 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-bg">
       <div className="mx-auto flex h-18 max-w-6xl items-center gap-6 px-4">
-        <Link to="/" className="inline-flex items-center gap-2 text-lg font-bold whitespace-nowrap text-ink">
-          <Logo />
-          [Nom]
+        <Link to="/" className="inline-flex items-center whitespace-nowrap no-underline" aria-label="Lendly, accueil">
+          <Logo size={30} />
         </Link>
 
         <nav className="hidden flex-1 gap-5 md:flex">
@@ -107,7 +106,7 @@ export function Navbar() {
               </Link>
               <Link
                 to="/inscription"
-                className="min-h-10 rounded-full bg-primary px-4 py-2 font-bold whitespace-nowrap text-white hover:bg-primary-hover"
+                className="min-h-10 rounded-full bg-accent px-4 py-2 font-bold whitespace-nowrap text-white hover:bg-accent-hover"
               >
                 S'inscrire
               </Link>
