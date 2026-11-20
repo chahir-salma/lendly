@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, CheckCircle2, Eye } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Eye, Info } from 'lucide-react'
 import { useEffect } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useLocation, useParams } from 'react-router-dom'
@@ -94,6 +94,14 @@ export function ModifierAnnonce() {
             <CheckCircle2 size={20} className="shrink-0" aria-hidden="true" />
             Annonce créée et envoyée à la modération. Ajoutez maintenant des photos : une annonce avec photos attire
             beaucoup plus de demandes.
+          </p>
+        )}
+
+        {annonce.statut === 'publiee' && (
+          <p className="mb-6 flex items-start gap-3 rounded-2xl bg-butter px-5 py-4 text-sm font-semibold text-butter-ink">
+            <Info size={20} className="shrink-0" aria-hidden="true" />
+            Cette annonce est en ligne. Toute modification (texte ou photos) la renverra en modération : elle sera
+            masquée jusqu’à sa nouvelle validation.
           </p>
         )}
 

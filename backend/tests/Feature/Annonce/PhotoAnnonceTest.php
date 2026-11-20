@@ -153,4 +153,18 @@ class PhotoAnnonceTest extends TestCase
         Storage::disk('public')->assertExists([$photo->chemin_miniature, $photo->chemin_moyenne]);
         $this->assertSame(480, getimagesizefromstring(Storage::disk('public')->get($photo->chemin_miniature))[0]);
     }
+
+    public function test_ajouter_une_photo_a_une_annonce_publiee_la_repasse_en_moderation(): void
+    {
+        Storage::fake('public');
+        $proprietaire = Utilisateur::factory()->create();
+        $annonce = $this->creerAnnonce($proprietaire);
+        $annonce->update(['statut' => StatutAnnonce::Publiee]);
+
+        $this->actingAs($proprietaire)->postJson("/api/v1/annonces/{$annonce->id_annonce}/photos", [
+            'photo' => UploadedFile::fake()->create('photo.jpg', 100, 'image/jpeg'),
+        ])->assertCreated();
+
+        $this->assertSame(StatutAnnonce::EnModeration, $annonce->fresh()->statut);
+    }
 }

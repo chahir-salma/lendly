@@ -77,4 +77,29 @@ class ModifierSupprimerAnnonceTest extends TestCase
         $response->assertStatus(403);
         $this->assertDatabaseHas('annonce', ['id_annonce' => $annonce->id_annonce]);
     }
+
+    public function test_modifier_une_annonce_publiee_la_repasse_en_moderation(): void
+    {
+        $proprietaire = Utilisateur::factory()->create();
+        $annonce = $this->creerAnnonce($proprietaire);
+        $annonce->update(['statut' => StatutAnnonce::Publiee]);
+
+        $response = $this->actingAs($proprietaire)->putJson("/api/v1/annonces/{$annonce->id_annonce}", [
+            'titre' => 'Perceuse sans fil',
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('data.statut', 'en_moderation');
+    }
+
+    public function test_modifier_une_annonce_refusee_ne_change_pas_son_statut(): void
+    {
+        $proprietaire = Utilisateur::factory()->create();
+        $annonce = $this->creerAnnonce($proprietaire);
+        $annonce->update(['statut' => StatutAnnonce::Refusee]);
+
+        $this->actingAs($proprietaire)->putJson("/api/v1/annonces/{$annonce->id_annonce}", ['titre' => 'Autre titre'])
+            ->assertOk()
+            ->assertJsonPath('data.statut', 'refusee');
+    }
 }

@@ -20,7 +20,9 @@ export function Accueil() {
 
       {/* Barre de categories */}
       <nav aria-label="Catégories" className="sticky top-18 z-20 border-b border-border bg-bg/95 backdrop-blur-md">
-        <ul className={`${CONTENEUR} flex gap-2 overflow-x-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
+        <ul
+          className={`${CONTENEUR} flex [scrollbar-width:none] gap-2 overflow-x-auto py-3 [&::-webkit-scrollbar]:hidden`}
+        >
           {categories?.map((categorie) => {
             const Icone = iconeCategorie(categorie)
 
@@ -46,7 +48,6 @@ export function Accueil() {
         ))}
       </div>
 
-      {/* Lien vers le fonctionnement detaille */}
       <section className={`${CONTENEUR} pb-20`}>
         <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-surface p-8 sm:flex-row sm:items-center sm:p-10">
           <div className="flex items-start gap-4">
@@ -55,7 +56,9 @@ export function Accueil() {
             </span>
             <div>
               <h2 className="text-2xl font-bold">Nouveau sur Lendly ?</h2>
-              <p className="mt-1 text-text-muted">Découvrez en 4 étapes comment prêter ou emprunter en toute confiance.</p>
+              <p className="mt-1 text-text-muted">
+                Découvrez en 4 étapes comment prêter ou emprunter en toute confiance.
+              </p>
             </div>
           </div>
           <Link
