@@ -86,8 +86,8 @@ Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurren
 
 ### Annonces et réservations
 
-- `categorie` ( **id_categorie**, nom, slug, icone )
-  - slug UNIQUE. Gérée depuis le back-office. Catégories de départ : Outillage, Beauté, Jardinage, Fête, Camping, Autre.
+- `categorie` ( **id_categorie**, nom, slug, description, icone )
+  - slug UNIQUE. Gérée depuis le back-office. Catégories de départ : Outillage, Beauté, Jardinage, Fête, Camping, Autre. description : phrase courte affichée sur l'accueil (nullable). icone : nom d'icône Lucide (ex. wrench).
 - `annonce` ( **id_annonce**, titre, description, type_offre, prix_par_jour, ville, latitude, longitude, statut, motif_refus, date_creation, date_modification, #id_proprietaire → utilisateur, #id_categorie → categorie )
   - type_offre : location ou pret (prix_par_jour = 0 pour un prêt). statut : brouillon, en_moderation, publiee, refusee, archivee.
 - `photo` ( **id_photo**, chemin, ordre, est_principale, #id_annonce → annonce )

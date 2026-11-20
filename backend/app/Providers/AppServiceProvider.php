@@ -30,6 +30,11 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($request->ip());
         });
 
+        // Formulaire de contact public : limite le spam.
+        RateLimiter::for('contact', function ($request) {
+            return Limit::perMinute(3)->by($request->ip());
+        });
+
         // L'application est API-only : le lien envoye par e-mail doit pointer
         // vers la page de reinitialisation du frontend, pas vers une route web.
         ResetPassword::createUrlUsing(function ($notifiable, string $token) {
