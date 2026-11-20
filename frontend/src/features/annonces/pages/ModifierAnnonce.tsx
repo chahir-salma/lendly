@@ -97,6 +97,17 @@ export function ModifierAnnonce() {
           </p>
         )}
 
+        {annonce.statut === 'refusee' && (
+          <p className="mb-6 flex items-start gap-3 rounded-2xl bg-error-bg px-5 py-4 text-sm font-semibold text-error">
+            <Info size={20} className="shrink-0" aria-hidden="true" />
+            <span>
+              Cette annonce a été refusée par la modération
+              {annonce.motif_refus ? ` : « ${annonce.motif_refus} »` : '.'} Corrigez-la : à la prochaine modification,
+              elle repartira en modération.
+            </span>
+          </p>
+        )}
+
         {annonce.statut === 'publiee' && (
           <p className="mb-6 flex items-start gap-3 rounded-2xl bg-butter px-5 py-4 text-sm font-semibold text-butter-ink">
             <Info size={20} className="shrink-0" aria-hidden="true" />

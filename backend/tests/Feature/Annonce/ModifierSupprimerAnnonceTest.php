@@ -92,7 +92,7 @@ class ModifierSupprimerAnnonceTest extends TestCase
         $response->assertJsonPath('data.statut', 'en_moderation');
     }
 
-    public function test_modifier_une_annonce_refusee_ne_change_pas_son_statut(): void
+    public function test_modifier_une_annonce_refusee_la_repasse_en_moderation(): void
     {
         $proprietaire = Utilisateur::factory()->create();
         $annonce = $this->creerAnnonce($proprietaire);
@@ -100,6 +100,6 @@ class ModifierSupprimerAnnonceTest extends TestCase
 
         $this->actingAs($proprietaire)->putJson("/api/v1/annonces/{$annonce->id_annonce}", ['titre' => 'Autre titre'])
             ->assertOk()
-            ->assertJsonPath('data.statut', 'refusee');
+            ->assertJsonPath('data.statut', 'en_moderation');
     }
 }

@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Collection;
 
 class AnnonceService
 {
+    /** Statuts qu'une modification renvoie en moderation (regle de gestion 7). */
+    private const STATUTS_A_REMODERER = [StatutAnnonce::Publiee, StatutAnnonce::Refusee];
+
     public function __construct(private readonly AnnonceRepositoryInterface $annonceRepository) {}
 
     /**
@@ -52,7 +55,7 @@ class AnnonceService
 
         $donnees['date_modification'] = now();
 
-        if ($annonce->statut === StatutAnnonce::Publiee) {
+        if (in_array($annonce->statut, self::STATUTS_A_REMODERER, true)) {
             $donnees['statut'] = StatutAnnonce::EnModeration;
         }
 
@@ -60,15 +63,15 @@ class AnnonceService
     }
 
     /**
-     * Regle de gestion 7 : toute modification d'une annonce publiee (y
-     * compris ses photos) la renvoie en moderation, comme une nouvelle
-     * annonce. A appeler apres chaque changement de photo.
+     * Regle de gestion 7 : toute modification d'une annonce publiee ou
+     * refusee (y compris ses photos) la renvoie en moderation, comme une
+     * nouvelle annonce. A appeler apres chaque changement de photo.
      */
     public function signalerModification(Annonce $annonce): void
     {
         $donnees = ['date_modification' => now()];
 
-        if ($annonce->statut === StatutAnnonce::Publiee) {
+        if (in_array($annonce->statut, self::STATUTS_A_REMODERER, true)) {
             $donnees['statut'] = StatutAnnonce::EnModeration;
         }
 
