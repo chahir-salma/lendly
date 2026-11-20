@@ -36,9 +36,7 @@ export function EnTeteSection({
         {titre}
       </h2>
       {description && (
-        <p className={`mt-4 text-lg leading-relaxed ${sombre ? 'text-white/75' : 'text-text-muted'}`}>
-          {description}
-        </p>
+        <p className={`mt-4 text-lg leading-relaxed ${sombre ? 'text-white/75' : 'text-text-muted'}`}>{description}</p>
       )}
     </div>
   )

@@ -59,7 +59,7 @@ export function SectionFaq() {
                   <Plus size={18} aria-hidden="true" />
                 </span>
               </summary>
-              <p className="animate-fade-in mt-4 max-w-2xl pr-14 leading-relaxed text-text-muted">{item.reponse}</p>
+              <p className="mt-4 max-w-2xl animate-fade-in pr-14 leading-relaxed text-text-muted">{item.reponse}</p>
             </details>
           ))}
         </div>

@@ -75,11 +75,15 @@ export function RangeeCategorie({ categorie }: RangeeCategorieProps) {
 
       <ul
         ref={listeRef}
-        className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-10 lg:scroll-px-10 lg:px-10 [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-5 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-10 lg:scroll-px-10 lg:px-10 [&::-webkit-scrollbar]:hidden"
       >
         {isLoading &&
           Array.from({ length: 5 }, (_, index) => (
-            <li key={index} aria-hidden="true" className="w-[72%] shrink-0 sm:w-[44%] md:w-[31%] lg:w-[23%] xl:w-[18.5%]">
+            <li
+              key={index}
+              aria-hidden="true"
+              className="w-[72%] shrink-0 sm:w-[44%] md:w-[31%] lg:w-[23%] xl:w-[18.5%]"
+            >
               <div className="aspect-[4/3] animate-pulse rounded-2xl bg-surface" />
               <div className="mt-3 h-4 w-3/4 animate-pulse rounded bg-surface" />
               <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-surface" />

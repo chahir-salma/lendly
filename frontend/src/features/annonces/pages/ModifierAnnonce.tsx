@@ -87,7 +87,10 @@ export function ModifierAnnonce() {
         </Link>
 
         {vientDEtreCreee && (
-          <p role="status" className="mb-6 flex items-start gap-3 rounded-2xl bg-mint px-5 py-4 text-sm font-semibold text-mint-ink">
+          <p
+            role="status"
+            className="mb-6 flex items-start gap-3 rounded-2xl bg-mint px-5 py-4 text-sm font-semibold text-mint-ink"
+          >
             <CheckCircle2 size={20} className="shrink-0" aria-hidden="true" />
             Annonce créée et envoyée à la modération. Ajoutez maintenant des photos : une annonce avec photos attire
             beaucoup plus de demandes.
@@ -109,7 +112,10 @@ export function ModifierAnnonce() {
         </div>
 
         <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
-          <section aria-labelledby="infos-titre" className="rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8">
+          <section
+            aria-labelledby="infos-titre"
+            className="rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8"
+          >
             <h2 id="infos-titre" className="mb-6 text-2xl font-bold">
               Informations
             </h2>
@@ -127,7 +133,10 @@ export function ModifierAnnonce() {
             </form>
           </section>
 
-          <section aria-labelledby="photos-titre" className="h-fit rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8">
+          <section
+            aria-labelledby="photos-titre"
+            className="h-fit rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8"
+          >
             <h2 id="photos-titre" className="mb-6 text-2xl font-bold">
               Photos
             </h2>

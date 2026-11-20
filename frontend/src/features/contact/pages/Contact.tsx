@@ -91,21 +91,13 @@ export function Contact() {
   } = useForm<FormulaireContact>({ resolver: zodResolver(schemaContact) })
 
   const onEnvoyer = (donnees: FormulaireContact) => {
-    mutate(
-      { ...donnees, telephone: donnees.telephone || undefined },
-      { onSuccess: () => reset() },
-    )
+    mutate({ ...donnees, telephone: donnees.telephone || undefined }, { onSuccess: () => reset() })
   }
 
   // Envoie le contenu du formulaire (meme incomplet) sur WhatsApp.
   const onEnvoyerWhatsapp = () => {
     const { nom, sujet, message } = getValues()
-    const texte = [
-      'Bonjour Lendly,',
-      sujet ? `Sujet : ${sujet}` : null,
-      message || null,
-      nom ? `— ${nom}` : null,
-    ]
+    const texte = ['Bonjour Lendly,', sujet ? `Sujet : ${sujet}` : null, message || null, nom ? `— ${nom}` : null]
       .filter(Boolean)
       .join('\n\n')
     const lien = lienWhatsapp(texte)
@@ -159,7 +151,12 @@ export function Contact() {
 
                 <div className="grid gap-5 sm:grid-cols-2">
                   <Champ id="contact-nom" label="Nom complet" erreur={errors.nom?.message}>
-                    <input id="contact-nom" autoComplete="name" className={`${classeChamp} min-h-12`} {...register('nom')} />
+                    <input
+                      id="contact-nom"
+                      autoComplete="name"
+                      className={`${classeChamp} min-h-12`}
+                      {...register('nom')}
+                    />
                   </Champ>
                   <Champ id="contact-email" label="E-mail" erreur={errors.email?.message}>
                     <input
@@ -224,7 +221,10 @@ export function Contact() {
         {/* Coordonnees */}
         <aside className="flex flex-col gap-4">
           <div className="relative isolate overflow-hidden rounded-[2rem] bg-navy p-8">
-            <div aria-hidden="true" className="absolute -top-16 -right-16 -z-10 h-56 w-56 rounded-full bg-accent/25 blur-3xl" />
+            <div
+              aria-hidden="true"
+              className="absolute -top-16 -right-16 -z-10 h-56 w-56 rounded-full bg-accent/25 blur-3xl"
+            />
             <h2 className="text-2xl font-bold text-white">Nos coordonnées</h2>
             <ul className="mt-6 space-y-5">
               <li>

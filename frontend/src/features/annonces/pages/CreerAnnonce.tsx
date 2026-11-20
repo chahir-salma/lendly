@@ -72,7 +72,10 @@ export function CreerAnnonce() {
         <p className="mt-2 mb-8 text-text-muted">
           Décrivez votre objet. Vous ajouterez les photos à l’étape suivante, puis l’annonce partira en modération.
         </p>
-        <form onSubmit={handleSubmit(onSubmit)} className="rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8"
+        >
           <FormError message={error ? extraireMessageErreur(error) : null} />
           <ChampsAnnonce register={register} errors={errors} typeOffre={typeOffre} />
           <Button type="submit" disabled={isPending}>

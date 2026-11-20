@@ -1,6 +1,17 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowRight, Check, Clock, Hand, LayoutGrid, Lock, LocateFixed, MapPin, Search, ShieldCheck } from 'lucide-react'
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  Hand,
+  LayoutGrid,
+  Lock,
+  LocateFixed,
+  MapPin,
+  Search,
+  ShieldCheck,
+} from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CONTENEUR, VILLES_SUGGEREES } from '../../../lib/miseEnPage'
 import { useCategories } from '../../annonces/hooks/useCategories'
@@ -177,7 +188,9 @@ export function HeroAccueil() {
       <div aria-hidden="true" className="absolute inset-0 -z-10" style={fondHalo} />
       <div aria-hidden="true" className="absolute inset-0 -z-10" style={fondPoints} />
 
-      <div className={`${CONTENEUR} grid items-center gap-12 pt-14 pb-16 sm:pt-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:pb-24`}>
+      <div
+        className={`${CONTENEUR} grid items-center gap-12 pt-14 pb-16 sm:pt-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:pb-24`}
+      >
         <div className="text-center lg:text-left">
           <span className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.07] px-4 py-1.5 text-sm font-semibold text-white/90">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />

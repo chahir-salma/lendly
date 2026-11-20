@@ -38,7 +38,11 @@ export function CommentCaMarche() {
                     <span className="block font-bold">{titre}</span>
                     <span className="text-sm text-white/65">{texte}</span>
                   </span>
-                  <ArrowDown size={18} className="text-white/60 transition group-hover:translate-y-0.5" aria-hidden="true" />
+                  <ArrowDown
+                    size={18}
+                    className="text-white/60 transition group-hover:translate-y-0.5"
+                    aria-hidden="true"
+                  />
                 </a>
               </li>
             ))}

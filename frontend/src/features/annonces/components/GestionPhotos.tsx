@@ -16,9 +16,7 @@ export function GestionPhotos({ idAnnonce, photos }: GestionPhotosProps) {
   const ajout = useUploadAnnoncePhoto(idAnnonce)
   const { supprimer, definirPrincipale } = useGererPhotos(idAnnonce)
 
-  const triees = [...photos].sort(
-    (a, b) => Number(b.est_principale) - Number(a.est_principale) || a.ordre - b.ordre,
-  )
+  const triees = [...photos].sort((a, b) => Number(b.est_principale) - Number(a.est_principale) || a.ordre - b.ordre)
   const erreur = ajout.error ?? supprimer.error ?? definirPrincipale.error
   const occupe = ajout.isPending || supprimer.isPending || definirPrincipale.isPending
 
@@ -87,7 +85,9 @@ export function GestionPhotos({ idAnnonce, photos }: GestionPhotosProps) {
           </label>
         </li>
       </ul>
-      <p className="mt-3 text-xs text-text-muted">Formats image, 2 Mo maximum par photo. La photo principale s’affiche en premier.</p>
+      <p className="mt-3 text-xs text-text-muted">
+        Formats image, 2 Mo maximum par photo. La photo principale s’affiche en premier.
+      </p>
     </div>
   )
 }

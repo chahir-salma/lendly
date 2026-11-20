@@ -8,9 +8,7 @@ import type {
   RechercheAnnoncesPayload,
 } from '../types/annonce'
 
-export async function rechercherAnnonces(
-  filtres: RechercheAnnoncesPayload = {},
-): Promise<ReponsePaginee<Annonce>> {
+export async function rechercherAnnonces(filtres: RechercheAnnoncesPayload = {}): Promise<ReponsePaginee<Annonce>> {
   const { data } = await api.get<ReponsePaginee<Annonce>>('/api/v1/annonces', { params: filtres })
 
   return data
@@ -58,9 +56,7 @@ export async function supprimerPhotoAnnonce(idAnnonce: number, idPhoto: number):
 }
 
 export async function definirPhotoPrincipale(idAnnonce: number, idPhoto: number): Promise<Photo> {
-  const { data } = await api.post<ReponseDonnees<Photo>>(
-    `/api/v1/annonces/${idAnnonce}/photos/${idPhoto}/principale`,
-  )
+  const { data } = await api.post<ReponseDonnees<Photo>>(`/api/v1/annonces/${idAnnonce}/photos/${idPhoto}/principale`)
 
   return data.data
 }

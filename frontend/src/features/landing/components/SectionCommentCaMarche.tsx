@@ -32,7 +32,8 @@ const parcours: Parcours[] = [
       {
         icone: FilePlus,
         titre: 'Je publie mon objet',
-        description: 'Photos, description, prix ou prêt gratuit, disponibilités : votre annonce est prête en quelques minutes.',
+        description:
+          'Photos, description, prix ou prêt gratuit, disponibilités : votre annonce est prête en quelques minutes.',
       },
       {
         icone: Inbox,
@@ -97,7 +98,10 @@ function CarteParcours({ parcours: p }: { parcours: Parcours }) {
       }`}
     >
       {sombre && (
-        <div aria-hidden="true" className="absolute -top-24 -right-24 -z-10 h-72 w-72 rounded-full bg-accent/25 blur-3xl" />
+        <div
+          aria-hidden="true"
+          className="absolute -top-24 -right-24 -z-10 h-72 w-72 rounded-full bg-accent/25 blur-3xl"
+        />
       )}
 
       <div className="flex items-center gap-4">
@@ -109,10 +113,15 @@ function CarteParcours({ parcours: p }: { parcours: Parcours }) {
           <IconeParcours size={28} strokeWidth={1.8} aria-hidden="true" />
         </span>
         <div>
-          <p className={`text-xs font-bold tracking-[0.14em] uppercase ${sombre ? 'text-white/70' : 'text-text-muted'}`}>
+          <p
+            className={`text-xs font-bold tracking-[0.14em] uppercase ${sombre ? 'text-white/70' : 'text-text-muted'}`}
+          >
             {p.surtitre}
           </p>
-          <h3 id={`${p.id}-titre`} className={`text-2xl leading-tight font-bold sm:text-3xl ${sombre ? 'text-white' : ''}`}>
+          <h3
+            id={`${p.id}-titre`}
+            className={`text-2xl leading-tight font-bold sm:text-3xl ${sombre ? 'text-white' : ''}`}
+          >
             {p.titre}
           </h3>
         </div>
@@ -174,7 +183,11 @@ function CarteParcours({ parcours: p }: { parcours: Parcours }) {
 /** Les deux parcours cote a cote, en frise verticale. */
 export function SectionCommentCaMarche() {
   return (
-    <section id="comment-ca-marche" aria-label="Les deux parcours" className="bg-bg px-4 py-16 sm:px-6 sm:py-24 lg:px-10">
+    <section
+      id="comment-ca-marche"
+      aria-label="Les deux parcours"
+      className="bg-bg px-4 py-16 sm:px-6 sm:py-24 lg:px-10"
+    >
       <div className="mx-auto grid max-w-screen-2xl gap-6 lg:grid-cols-2">
         {parcours.map((p) => (
           <CarteParcours key={p.id} parcours={p} />

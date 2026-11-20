@@ -34,7 +34,9 @@ export function DetailAnnonce() {
     )
   }
 
-  const photos = [...annonce.photos].sort((a, b) => Number(b.est_principale) - Number(a.est_principale) || a.ordre - b.ordre)
+  const photos = [...annonce.photos].sort(
+    (a, b) => Number(b.est_principale) - Number(a.est_principale) || a.ordre - b.ordre,
+  )
   const photoAffichee = photos[indexPhoto] ?? photos[0]
   const estPret = annonce.type_offre === 'pret'
 
@@ -83,7 +85,7 @@ export function DetailAnnonce() {
                   aria-label={`Photo ${index + 1}`}
                   aria-pressed={index === indexPhoto}
                   className={`shrink-0 overflow-hidden rounded-xl ring-2 transition ${
-                    index === indexPhoto ? 'ring-navy' : 'ring-transparent opacity-70 hover:opacity-100'
+                    index === indexPhoto ? 'ring-navy' : 'opacity-70 ring-transparent hover:opacity-100'
                   }`}
                 >
                   <img src={photo.url_miniature} alt="" className="h-20 w-28 object-cover" />

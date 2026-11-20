@@ -84,13 +84,17 @@ export function Navbar() {
               onClick={() => setMenuAnnoncesOuvert((ouvert) => !ouvert)}
             >
               Annonces
-              <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${menuAnnoncesOuvert ? 'rotate-180' : ''}`} />
+              <ChevronDown
+                size={16}
+                aria-hidden="true"
+                className={`transition-transform ${menuAnnoncesOuvert ? 'rotate-180' : ''}`}
+              />
             </button>
             {menuAnnoncesOuvert && (
               <div className="absolute top-full left-0 pt-2">
                 <div
                   role="menu"
-                  className="animate-fade-in flex min-w-60 flex-col gap-0.5 rounded-2xl border border-border bg-bg p-2 shadow-soft-lg"
+                  className="flex min-w-60 animate-fade-in flex-col gap-0.5 rounded-2xl border border-border bg-bg p-2 shadow-soft-lg"
                 >
                   <Link
                     to="/annonces"
@@ -110,7 +114,11 @@ export function Navbar() {
                       onClick={fermerTout}
                       className={classeItemMenu}
                     >
-                      {createElement(iconeCategorie(categorie), { size: 18, 'aria-hidden': true, className: 'text-text-muted' })}
+                      {createElement(iconeCategorie(categorie), {
+                        size: 18,
+                        'aria-hidden': true,
+                        className: 'text-text-muted',
+                      })}
                       {categorie.nom}
                     </Link>
                   ))}
@@ -209,7 +217,7 @@ export function Navbar() {
         <nav
           id="menu-mobile"
           aria-label="Navigation principale"
-          className="animate-fade-in max-h-[calc(100svh-4.5rem)] overflow-y-auto border-t border-border bg-bg px-4 pt-3 pb-6 lg:hidden"
+          className="max-h-[calc(100svh-4.5rem)] animate-fade-in overflow-y-auto border-t border-border bg-bg px-4 pt-3 pb-6 lg:hidden"
         >
           <p className="mb-1 px-3 text-xs font-bold tracking-wider text-text-muted uppercase">Annonces</p>
           <Link to="/annonces" onClick={fermerTout} className={`${classeItemMenu} min-h-11 font-bold text-primary`}>
@@ -224,7 +232,11 @@ export function Navbar() {
                 onClick={fermerTout}
                 className={`${classeItemMenu} min-h-11`}
               >
-                {createElement(iconeCategorie(categorie), { size: 18, 'aria-hidden': true, className: 'text-text-muted' })}
+                {createElement(iconeCategorie(categorie), {
+                  size: 18,
+                  'aria-hidden': true,
+                  className: 'text-text-muted',
+                })}
                 {categorie.nom}
               </Link>
             ))}

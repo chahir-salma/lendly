@@ -178,9 +178,7 @@ export function Profil() {
             })
           })}
         >
-          <FormError
-            message={changementMotDePasse.error ? extraireMessageErreur(changementMotDePasse.error) : null}
-          />
+          <FormError message={changementMotDePasse.error ? extraireMessageErreur(changementMotDePasse.error) : null} />
           <TextField
             label="Mot de passe actuel"
             type="password"

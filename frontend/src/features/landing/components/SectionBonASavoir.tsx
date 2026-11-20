@@ -12,8 +12,7 @@ const regles = [
   {
     icone: Tag,
     titre: 'Prix libre ou prêt gratuit',
-    description:
-      'Le propriétaire choisit : une location au prix par jour qu’il fixe, ou un prêt entièrement gratuit.',
+    description: 'Le propriétaire choisit : une location au prix par jour qu’il fixe, ou un prêt entièrement gratuit.',
   },
   {
     icone: UserRound,

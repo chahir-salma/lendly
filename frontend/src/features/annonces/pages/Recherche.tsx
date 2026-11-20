@@ -259,8 +259,16 @@ export function Recherche() {
   // Pastilles des filtres actifs, chacune retirable.
   const pastillesActives = [
     filtres.ville && { libelle: filtres.ville, icone: MapPin, retirer: { ville: undefined } },
-    autourDeMoi && { libelle: `Autour de moi · ${filtres.rayon_km ?? RAYON_PAR_DEFAUT} km`, icone: LocateFixed, retirer: quitterAutourDeMoi },
-    categorieActive && { libelle: categorieActive.nom, icone: iconeCategorie(categorieActive), retirer: { id_categorie: undefined } },
+    autourDeMoi && {
+      libelle: `Autour de moi · ${filtres.rayon_km ?? RAYON_PAR_DEFAUT} km`,
+      icone: LocateFixed,
+      retirer: quitterAutourDeMoi,
+    },
+    categorieActive && {
+      libelle: categorieActive.nom,
+      icone: iconeCategorie(categorieActive),
+      retirer: { id_categorie: undefined },
+    },
     secteurActif && { libelle: `Pros · ${secteurActif.nom}`, icone: Briefcase, retirer: { id_secteur: undefined } },
     filtres.type_offre && {
       libelle: filtres.type_offre === 'pret' ? 'Prêt gratuit' : 'Location',
@@ -350,7 +358,9 @@ export function Recherche() {
 
       {/* ---------- Mobile : categories defilables + filtres repliables ---------- */}
       <div className="border-b border-border lg:hidden">
-        <ul className={`${CONTENEUR} flex gap-2 overflow-x-auto py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
+        <ul
+          className={`${CONTENEUR} flex [scrollbar-width:none] gap-2 overflow-x-auto py-4 [&::-webkit-scrollbar]:hidden`}
+        >
           {[undefined, ...(categories ?? [])].map((categorie) => {
             const actif = filtres.id_categorie === categorie?.id
 
@@ -430,7 +440,10 @@ export function Recherche() {
           )}
 
           {isLoading && (
-            <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-hidden="true">
+            <ul
+              className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+              aria-hidden="true"
+            >
               {Array.from({ length: 9 }, (_, index) => (
                 <li key={index}>
                   <div className="aspect-[4/3] animate-pulse rounded-2xl bg-surface" />
@@ -493,17 +506,17 @@ export function Recherche() {
                 </span>
               ) : (
                 Array.from({ length: resultat.meta.last_page }, (_, index) => index + 1).map((numero) => (
-                <button
-                  key={numero}
-                  type="button"
-                  onClick={() => modifierFiltres({ page: numero })}
-                  aria-current={numero === resultat.meta.current_page ? 'page' : undefined}
-                  className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-sm font-bold transition ${
-                    numero === resultat.meta.current_page ? 'bg-navy text-white' : 'text-text hover:bg-surface'
-                  }`}
-                >
-                  {numero}
-                </button>
+                  <button
+                    key={numero}
+                    type="button"
+                    onClick={() => modifierFiltres({ page: numero })}
+                    aria-current={numero === resultat.meta.current_page ? 'page' : undefined}
+                    className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-sm font-bold transition ${
+                      numero === resultat.meta.current_page ? 'bg-navy text-white' : 'text-text hover:bg-surface'
+                    }`}
+                  >
+                    {numero}
+                  </button>
                 ))
               )}
               <button

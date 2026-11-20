@@ -16,7 +16,13 @@ const options = [
 ] as const
 
 /** Choix particulier / professionnel, avec le secteur d'activite pour un pro. */
-export function ChoixTypeCompte({ champType, champSecteur, typeCompte, erreurType, erreurSecteur }: ChoixTypeCompteProps) {
+export function ChoixTypeCompte({
+  champType,
+  champSecteur,
+  typeCompte,
+  erreurType,
+  erreurSecteur,
+}: ChoixTypeCompteProps) {
   const { data: secteurs } = useSecteurs()
 
   return (

@@ -8,9 +8,15 @@ interface SectionAppelActionProps {
 
 export function SectionAppelAction({ fond = 'surface' }: SectionAppelActionProps) {
   return (
-    <section aria-labelledby="cta-titre" className={`${fond === 'surface' ? 'bg-surface' : 'bg-bg'} px-4 py-20 sm:px-6 sm:py-24 lg:px-10`}>
+    <section
+      aria-labelledby="cta-titre"
+      className={`${fond === 'surface' ? 'bg-surface' : 'bg-bg'} px-4 py-20 sm:px-6 sm:py-24 lg:px-10`}
+    >
       <div className="relative isolate mx-auto max-w-screen-2xl overflow-hidden rounded-[2.5rem] bg-navy px-6 py-16 text-center sm:px-12 sm:py-20">
-        <div aria-hidden="true" className="absolute -top-32 left-1/2 -z-10 h-80 w-[36rem] -translate-x-1/2 rounded-full bg-accent/30 blur-3xl" />
+        <div
+          aria-hidden="true"
+          className="absolute -top-32 left-1/2 -z-10 h-80 w-[36rem] -translate-x-1/2 rounded-full bg-accent/30 blur-3xl"
+        />
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10"

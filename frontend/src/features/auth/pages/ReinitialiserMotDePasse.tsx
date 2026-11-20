@@ -55,10 +55,7 @@ export function ReinitialiserMotDePasse() {
   }
 
   const onSubmit = (donnees: FormulaireReinitialisation) => {
-    mutate(
-      { ...donnees, token, email },
-      { onSuccess: () => navigate('/connexion') },
-    )
+    mutate({ ...donnees, token, email }, { onSuccess: () => navigate('/connexion') })
   }
 
   return (

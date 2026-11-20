@@ -5,12 +5,14 @@ const avantages = [
   {
     icone: Lock,
     titre: 'Paiement sécurisé',
-    description: 'Les locations passent par un prestataire reconnu. Aucune donnée bancaire ne transite par nos serveurs.',
+    description:
+      'Les locations passent par un prestataire reconnu. Aucune donnée bancaire ne transite par nos serveurs.',
   },
   {
     icone: MessageCircle,
     titre: 'Messagerie intégrée',
-    description: 'Échangez avec le propriétaire ou l’emprunteur avant et pendant la location, directement sur la plateforme.',
+    description:
+      'Échangez avec le propriétaire ou l’emprunteur avant et pendant la location, directement sur la plateforme.',
   },
   {
     icone: Star,
@@ -28,7 +30,11 @@ const etapesVerification = ['CIN recto-verso', 'Selfie de contrôle', 'Validatio
 
 export function SectionAvantages() {
   return (
-    <section id="fonctionnalites" aria-labelledby="avantages-titre" className="bg-surface px-4 py-20 sm:px-6 sm:py-28 lg:px-10">
+    <section
+      id="fonctionnalites"
+      aria-labelledby="avantages-titre"
+      className="bg-surface px-4 py-20 sm:px-6 sm:py-28 lg:px-10"
+    >
       <div className="mx-auto max-w-screen-2xl">
         <EnTeteSection
           id="avantages-titre"

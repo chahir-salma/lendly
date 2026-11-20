@@ -22,14 +22,23 @@ const valeurs = [
   {
     icone: Leaf,
     titre: 'Partage',
-    texte: 'Moins d’achats inutiles, plus d’objets qui servent. Un geste simple, bon pour le portefeuille et la planète.',
+    texte:
+      'Moins d’achats inutiles, plus d’objets qui servent. Un geste simple, bon pour le portefeuille et la planète.',
   },
 ] as const
 
 const engagements = [
-  { icone: BadgeCheck, titre: 'Identité vérifiée', texte: 'CIN et selfie contrôlés par notre équipe pour chaque membre.' },
+  {
+    icone: BadgeCheck,
+    titre: 'Identité vérifiée',
+    texte: 'CIN et selfie contrôlés par notre équipe pour chaque membre.',
+  },
   { icone: Lock, titre: 'Paiement sécurisé', texte: 'Les locations passent par un prestataire de paiement reconnu.' },
-  { icone: LifeBuoy, titre: 'Accompagnement', texte: 'En cas de litige, notre équipe vous accompagne jusqu’à la résolution.' },
+  {
+    icone: LifeBuoy,
+    titre: 'Accompagnement',
+    texte: 'En cas de litige, notre équipe vous accompagne jusqu’à la résolution.',
+  },
 ] as const
 
 export function NotreHistoire() {
