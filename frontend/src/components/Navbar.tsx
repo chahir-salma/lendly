@@ -6,14 +6,14 @@ import { useLogout } from '../features/auth/hooks/useLogout'
 import { useAuth } from '../hooks/useAuth'
 import { useClicDehors } from '../hooks/useClicDehors'
 import { iconeCategorie } from '../lib/categories'
+import { CONTENEUR } from '../lib/miseEnPage'
 import { Logo } from './Logo'
 
-/** Liens vers les sections de l'accueil (Contact = pied de page, present partout). */
-const liensAncres = [
-  { libelle: 'Comment ça marche', ancre: 'comment-ca-marche' },
-  { libelle: 'À propos', ancre: 'a-propos' },
-  { libelle: 'FAQ', ancre: 'faq' },
-  { libelle: 'Contact', ancre: 'contact' },
+/** Pages de contenu du menu principal. */
+const liensPages = [
+  { libelle: 'Comment ça marche', chemin: '/comment-ca-marche' },
+  { libelle: 'Notre histoire', chemin: '/notre-histoire' },
+  { libelle: 'Contact', chemin: '/contact' },
 ] as const
 
 const classeLienNav =
@@ -63,7 +63,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-bg/90 backdrop-blur-md" ref={menuMobileRef}>
-      <div className="mx-auto flex h-18 max-w-6xl items-center gap-4 px-4">
+      <div className={`flex h-18 items-center gap-4 ${CONTENEUR}`}>
         <Link
           to="/"
           onClick={fermerTout}
@@ -119,8 +119,8 @@ export function Navbar() {
             )}
           </div>
 
-          {liensAncres.map((lien) => (
-            <Link key={lien.ancre} to={{ pathname: '/', hash: `#${lien.ancre}` }} className={classeLienNav}>
+          {liensPages.map((lien) => (
+            <Link key={lien.chemin} to={lien.chemin} className={classeLienNav}>
               {lien.libelle}
             </Link>
           ))}
@@ -232,10 +232,10 @@ export function Navbar() {
 
           <hr className="my-3 border-border" />
 
-          {liensAncres.map((lien) => (
+          {liensPages.map((lien) => (
             <Link
-              key={lien.ancre}
-              to={{ pathname: '/', hash: `#${lien.ancre}` }}
+              key={lien.chemin}
+              to={lien.chemin}
               onClick={fermerTout}
               className={`${classeItemMenu} min-h-11 font-semibold`}
             >

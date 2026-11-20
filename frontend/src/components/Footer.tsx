@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { Mail, Phone } from 'lucide-react'
+import { Mail, MessageCircle, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { EMAIL_CONTACT, RESEAUX_SOCIAUX, TELEPHONE_CONTACT, lienTelephone } from '../lib/coordonnees'
+import { CONTENEUR } from '../lib/miseEnPage'
 import { Logo } from './Logo'
 
 const classeLien = 'inline-flex items-center gap-2 text-white/75 no-underline transition hover:text-white'
@@ -40,8 +41,8 @@ function IconeReseau({ href, libelle, children }: IconeReseauProps) {
 
 export function Footer() {
   return (
-    <footer id="contact" className="mt-auto bg-navy text-white/75">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="mt-auto bg-navy text-white/75">
+      <div className={`${CONTENEUR} grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4`}>
         <div>
           <Logo size={28} className="text-white" />
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/75">
@@ -58,17 +59,17 @@ export function Footer() {
               </Link>
             </li>
             <li>
-              <Link to={{ pathname: '/', hash: '#comment-ca-marche' }} className={classeLien}>
+              <Link to="/comment-ca-marche" className={classeLien}>
                 Comment ça marche
               </Link>
             </li>
             <li>
-              <Link to={{ pathname: '/', hash: '#a-propos' }} className={classeLien}>
-                À propos
+              <Link to="/notre-histoire" className={classeLien}>
+                Notre histoire
               </Link>
             </li>
             <li>
-              <Link to={{ pathname: '/', hash: '#faq' }} className={classeLien}>
+              <Link to={{ pathname: '/comment-ca-marche', hash: '#faq' }} className={classeLien}>
                 FAQ
               </Link>
             </li>
@@ -89,6 +90,12 @@ export function Footer() {
                 <Mail size={16} aria-hidden="true" className="text-accent" />
                 {EMAIL_CONTACT}
               </a>
+            </li>
+            <li>
+              <Link to="/contact" className={`${classeLien} font-semibold text-white`}>
+                <MessageCircle size={16} aria-hidden="true" className="text-accent" />
+                Nous écrire
+              </Link>
             </li>
           </ul>
         </div>

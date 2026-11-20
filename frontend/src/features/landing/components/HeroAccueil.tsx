@@ -1,11 +1,14 @@
+import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { BadgeCheck, Bell, Check, Clock, Drill, Heart, Lock, MapPin, Search, ShieldCheck, Star, Tent } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { ArrowRight, Check, Clock, Hand, LayoutGrid, Lock, LocateFixed, MapPin, Search, ShieldCheck } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { CONTENEUR, VILLES_SUGGEREES } from '../../../lib/miseEnPage'
+import { useCategories } from '../../annonces/hooks/useCategories'
 
 const fondHalo = {
   backgroundImage: [
     'radial-gradient(55% 60% at 88% 18%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 70%)',
-    'radial-gradient(45% 55% at 0% 100%, color-mix(in srgb, #8fb3db 22%, transparent), transparent 70%)',
+    'radial-gradient(45% 55% at 0% 100%, rgba(143, 179, 219, 0.2), transparent 70%)',
   ].join(','),
 }
 
@@ -21,148 +24,197 @@ const garanties = [
   { icone: Clock, texte: 'Réponse sous 24 h' },
 ] as const
 
-/**
- * Visuel du hero : maquette d'interface (annonce, notification) purement
- * illustrative, pas de donnees reelles.
- */
-function VisuelHero() {
+const parcours = [
+  {
+    cle: 'preter',
+    icone: Hand,
+    surtitre: 'Je prête',
+    titre: 'Rentabilisez les objets qui dorment',
+    points: [
+      'Location payante ou prêt gratuit : vous choisissez',
+      'Vous acceptez ou refusez chaque demande',
+      'Des emprunteurs à l’identité vérifiée',
+    ],
+    action: 'Je prête',
+    lien: '/annonces/creer',
+  },
+  {
+    cle: 'emprunter',
+    icone: Search,
+    surtitre: 'J’emprunte',
+    titre: 'Empruntez au lieu d’acheter',
+    points: [
+      'Des objets disponibles près de chez vous',
+      'Une réponse du propriétaire sous 24 h',
+      'Un paiement sécurisé sur la plateforme',
+    ],
+    action: 'J’emprunte',
+    lien: '/annonces',
+  },
+] as const
+
+function BarreRecherche() {
+  const navigate = useNavigate()
+  const { data: categories } = useCategories()
+  const [localisationEnCours, setLocalisationEnCours] = useState(false)
+  const [erreurLocalisation, setErreurLocalisation] = useState<string | null>(null)
+
+  const onRechercher = (evenement: FormEvent<HTMLFormElement>) => {
+    evenement.preventDefault()
+    const donnees = new FormData(evenement.currentTarget)
+    const parametres = new URLSearchParams()
+    const ville = String(donnees.get('ville') ?? '').trim()
+    const categorie = String(donnees.get('id_categorie') ?? '')
+
+    if (ville) parametres.set('ville', ville)
+    if (categorie) parametres.set('id_categorie', categorie)
+
+    navigate(`/annonces${parametres.size ? `?${parametres}` : ''}`)
+  }
+
+  const rechercherAutourDeMoi = () => {
+    if (!navigator.geolocation) {
+      setErreurLocalisation('La géolocalisation n’est pas disponible sur ce navigateur.')
+      return
+    }
+
+    setErreurLocalisation(null)
+    setLocalisationEnCours(true)
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocalisationEnCours(false)
+        const parametres = new URLSearchParams({
+          latitude: position.coords.latitude.toFixed(5),
+          longitude: position.coords.longitude.toFixed(5),
+          rayon_km: '20',
+        })
+        navigate(`/annonces?${parametres}`)
+      },
+      () => {
+        setLocalisationEnCours(false)
+        setErreurLocalisation('Position introuvable. Autorisez la localisation ou saisissez une ville.')
+      },
+    )
+  }
+
   return (
-    <div aria-hidden="true" className="relative mx-auto h-[540px] w-full max-w-md select-none">
-      {/* Carte annonce principale */}
-      <div className="absolute top-12 left-1/2 w-[19rem] -translate-x-1/2 -rotate-2 rounded-[1.75rem] bg-bg p-3 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.55)]">
-        <div className="relative flex h-48 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-primary-light to-surface">
-          <div className="absolute -right-8 -bottom-10 h-36 w-36 rounded-full bg-accent/15" />
-          <Drill size={92} strokeWidth={1.4} className="relative text-primary" />
-          <span className="absolute top-3 left-3 rounded-full bg-bg/90 px-2.5 py-1 text-xs font-bold text-ink">
-            Location
-          </span>
-          <span className="absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-bg/90 text-cta">
-            <Heart size={16} fill="currentColor" />
-          </span>
-        </div>
-        <div className="px-2 pt-4 pb-2">
-          <p className="font-display text-lg leading-tight font-bold text-ink">Perceuse-visseuse 18V</p>
-          <p className="mt-1 flex items-center gap-1 text-xs text-text-muted">
-            <MapPin size={13} /> Casablanca · à 2 km
-          </p>
-          <div className="mt-3 flex items-center gap-2 border-t border-border pt-3">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-navy text-[11px] font-bold text-white">
-              KB
-            </span>
-            <span className="text-xs font-semibold text-text">Karim B.</span>
-            <BadgeCheck size={15} className="text-primary" />
-            <span className="ml-auto inline-flex items-center gap-0.5 text-xs font-semibold text-text">
-              <Star size={13} className="fill-accent text-accent" /> 4,9
-            </span>
-          </div>
-          <div className="mt-3 flex items-center justify-between">
-            <p className="text-ink">
-              <span className="font-display text-2xl font-bold">20 DH</span>
-              <span className="text-xs text-text-muted"> / jour</span>
-            </p>
-            <span className="rounded-full bg-cta px-4 py-2 text-xs font-bold text-white">Réserver</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Carte pret gratuit */}
-      <div className="absolute top-0 -right-2 flex w-52 rotate-3 items-center gap-3 rounded-2xl bg-bg p-3 shadow-soft-lg motion-safe:animate-flotter">
-        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-light text-cta">
-          <Tent size={22} />
-        </span>
-        <div>
-          <p className="text-sm leading-tight font-bold text-ink">Tente 4 places</p>
-          <span className="mt-1 inline-block rounded-full bg-mint px-2 py-0.5 text-[11px] font-bold text-mint-ink">
-            Prêt gratuit
-          </span>
-        </div>
-      </div>
-
-      {/* Notification de demande */}
-      <div
-        className="absolute bottom-0 -left-6 flex w-64 items-center gap-3 rounded-2xl bg-bg p-3.5 shadow-soft-lg motion-safe:animate-flotter"
-        style={{ animationDelay: '-3.5s' }}
+    <div className="mt-9">
+      <form
+        onSubmit={onRechercher}
+        className="grid gap-2 rounded-3xl bg-bg p-2 text-left shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] sm:grid-cols-[1.3fr_1fr_auto] sm:rounded-full"
       >
-        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-white">
-          <Bell size={18} />
-        </span>
-        <div className="min-w-0">
-          <p className="text-sm leading-tight font-bold text-ink">Nouvelle demande</p>
-          <p className="mt-0.5 text-xs text-text-muted">Sam. 12 → Dim. 13 · il y a 2 min</p>
-        </div>
-      </div>
+        <label className="flex min-h-14 items-center gap-3 rounded-full px-5 transition hover:bg-surface">
+          <MapPin size={20} className="shrink-0 text-cta" aria-hidden="true" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-xs font-bold text-ink">Où ?</span>
+            <input
+              name="ville"
+              type="text"
+              list="villes-suggerees"
+              placeholder="Casablanca, Rabat…"
+              autoComplete="address-level2"
+              className="w-full border-none bg-transparent p-0 text-sm text-text placeholder:text-text-muted focus:outline-none"
+            />
+          </span>
+        </label>
+        <datalist id="villes-suggerees">
+          {VILLES_SUGGEREES.map((ville) => (
+            <option key={ville} value={ville} />
+          ))}
+        </datalist>
 
-      {/* Pastille acceptee */}
-      <div className="absolute top-52 -left-4 inline-flex -rotate-3 items-center gap-1.5 rounded-full bg-mint px-3.5 py-2 text-xs font-bold text-mint-ink shadow-soft-lg">
-        <Check size={14} strokeWidth={3} /> Demande acceptée
+        <label className="flex min-h-14 items-center gap-3 rounded-full px-5 transition hover:bg-surface sm:border-l sm:border-border">
+          <LayoutGrid size={20} className="shrink-0 text-cta" aria-hidden="true" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-xs font-bold text-ink">Quoi ?</span>
+            <select
+              name="id_categorie"
+              defaultValue=""
+              className="w-full cursor-pointer border-none bg-transparent p-0 text-sm text-text focus:outline-none"
+            >
+              <option value="">Toutes les catégories</option>
+              {categories?.map((categorie) => (
+                <option key={categorie.id} value={categorie.id}>
+                  {categorie.nom}
+                </option>
+              ))}
+            </select>
+          </span>
+        </label>
+
+        <button
+          type="submit"
+          className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-cta px-7 font-bold text-white transition hover:bg-cta-hover"
+        >
+          <Search size={18} aria-hidden="true" />
+          Rechercher
+        </button>
+      </form>
+
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 lg:justify-start">
+        <button
+          type="button"
+          onClick={rechercherAutourDeMoi}
+          disabled={localisationEnCours}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-4 text-sm font-semibold text-white transition hover:bg-white/10 disabled:opacity-60"
+        >
+          <LocateFixed size={16} aria-hidden="true" />
+          {localisationEnCours ? 'Localisation…' : 'Autour de moi'}
+        </button>
+        {erreurLocalisation && (
+          <p role="alert" className="text-sm text-white/80">
+            {erreurLocalisation}
+          </p>
+        )}
       </div>
     </div>
   )
 }
 
 export function HeroAccueil() {
-  const navigate = useNavigate()
-
-  const onRechercher = (evenement: FormEvent<HTMLFormElement>) => {
-    evenement.preventDefault()
-    const ville = new FormData(evenement.currentTarget).get('ville')
-    const parametres = ville ? `?ville=${encodeURIComponent(String(ville))}` : ''
-    navigate(`/annonces${parametres}`)
-  }
-
   return (
     <section aria-labelledby="hero-titre" className="relative isolate overflow-hidden bg-navy">
       <div aria-hidden="true" className="absolute inset-0 -z-10" style={fondHalo} />
       <div aria-hidden="true" className="absolute inset-0 -z-10" style={fondPoints} />
 
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-16 pb-20 sm:pt-20 lg:grid-cols-[1.15fr_1fr] lg:gap-8 lg:pt-24 lg:pb-28">
+      <div className={`${CONTENEUR} grid items-center gap-12 pt-14 pb-16 sm:pt-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:pb-24`}>
         <div className="text-center lg:text-left">
-          <span className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.07] px-4 py-1.5 text-sm font-semibold text-white/90 backdrop-blur">
-            <span aria-hidden="true" className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-75 motion-safe:animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-            </span>
-            Louer · Prêter · Emprunter
+          <span className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.07] px-4 py-1.5 text-sm font-semibold text-white/90">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />
+            Louer · Prêter · Emprunter près de chez vous
           </span>
 
           <h1
             id="hero-titre"
-            className="mt-7 text-5xl leading-[1.02] font-bold tracking-tight text-white sm:text-6xl lg:text-[4.4rem]"
+            className="mt-6 text-5xl leading-[1.04] font-bold tracking-tight text-white sm:text-6xl xl:text-7xl"
           >
-            Prêtez ce qui dort,{' '}
-            <span className="text-accent">empruntez</span> ce qu’il vous faut.
+            Prêtez ce qui dort, <span className="text-accent">empruntez</span> ce qu’il vous faut.
           </h1>
 
-          <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-white/75 lg:mx-0">
+          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/75 lg:mx-0">
             Lendly met en relation particuliers et professionnels pour louer, prêter ou emprunter des objets près de
             chez vous, entre membres à l’identité vérifiée.
           </p>
 
-          <form
-            onSubmit={onRechercher}
-            className="mx-auto mt-9 flex max-w-xl flex-col gap-2 rounded-2xl bg-bg p-2 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] sm:flex-row lg:mx-0"
-          >
-            <label htmlFor="recherche-ville" className="sr-only">
-              Ville de recherche
-            </label>
-            <div className="flex flex-1 items-center gap-3 px-4">
-              <MapPin size={20} className="shrink-0 text-text-muted" aria-hidden="true" />
-              <input
-                id="recherche-ville"
-                name="ville"
-                type="text"
-                placeholder="Dans quelle ville ?"
-                className="min-h-12 w-full border-none bg-transparent text-text placeholder:text-text-muted focus:outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cta px-7 font-bold text-white transition hover:bg-cta-hover"
+          {/* Mobile et tablette : les deux actions principales tout de suite visibles */}
+          <div className="mt-8 grid grid-cols-2 gap-3 lg:hidden">
+            <Link
+              to="/annonces/creer"
+              className="inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-cta px-4 font-bold text-white no-underline shadow-soft transition hover:bg-cta-hover"
             >
-              <Search size={18} aria-hidden="true" />
-              Rechercher
-            </button>
-          </form>
+              <Hand size={20} aria-hidden="true" />
+              Je prête
+            </Link>
+            <Link
+              to="/annonces"
+              className="inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-white px-4 font-bold text-navy no-underline shadow-soft transition hover:bg-white/90"
+            >
+              <Search size={20} aria-hidden="true" />
+              J’emprunte
+            </Link>
+          </div>
+
+          <BarreRecherche />
 
           <ul className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-3 text-sm font-medium text-white/80 lg:justify-start">
             {garanties.map(({ icone: Icone, texte }) => (
@@ -174,8 +226,68 @@ export function HeroAccueil() {
           </ul>
         </div>
 
-        <div className="hidden md:block">
-          <VisuelHero />
+        {/* Les deux parcours : l'action principale du site */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          {parcours.map(({ cle, icone: Icone, surtitre, titre, points, action, lien }) => {
+            const principal = cle === 'preter'
+
+            return (
+              <article
+                key={cle}
+                className={`relative flex flex-col rounded-3xl p-6 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.5)] sm:p-7 ${
+                  principal ? 'bg-bg' : 'bg-white/[0.08] ring-1 ring-white/15 backdrop-blur'
+                }`}
+              >
+                <div className="flex items-center gap-4">
+                  <span
+                    className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
+                      principal ? 'bg-accent-light text-cta' : 'bg-white/10 text-accent'
+                    }`}
+                  >
+                    <Icone size={24} strokeWidth={1.9} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p
+                      className={`text-xs font-bold tracking-[0.14em] uppercase ${principal ? 'text-cta' : 'text-white/70'}`}
+                    >
+                      {surtitre}
+                    </p>
+                    <h2 className={`text-xl leading-tight font-bold sm:text-2xl ${principal ? '' : 'text-white'}`}>
+                      {titre}
+                    </h2>
+                  </div>
+                </div>
+
+                <ul className="mt-5 space-y-2.5">
+                  {points.map((point) => (
+                    <li
+                      key={point}
+                      className={`flex items-start gap-2.5 text-sm ${principal ? 'text-text' : 'text-white/85'}`}
+                    >
+                      <span
+                        className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                          principal ? 'bg-navy text-white' : 'bg-accent text-navy'
+                        }`}
+                      >
+                        <Check size={12} strokeWidth={3.5} aria-hidden="true" />
+                      </span>
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+
+                <Link
+                  to={lien}
+                  className={`group mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-bold no-underline transition sm:self-start ${
+                    principal ? 'bg-cta text-white hover:bg-cta-hover' : 'bg-white text-navy hover:bg-white/90'
+                  }`}
+                >
+                  {action}
+                  <ArrowRight size={18} className="transition group-hover:translate-x-1" aria-hidden="true" />
+                </Link>
+              </article>
+            )
+          })}
         </div>
       </div>
     </section>

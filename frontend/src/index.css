@@ -42,6 +42,9 @@
   --color-cta: #c94a1f;
   --color-cta-hover: #b03e18;
 
+  /* Vert WhatsApp assombri : 5.39:1 sur blanc (texte et contour) */
+  --color-whatsapp: #177a41;
+
   --color-mint: #dff5e8;
   --color-mint-ink: #176b47;
   --color-peach: #fde7d6;

@@ -32,8 +32,8 @@ const questions = [
 
 export function SectionFaq() {
   return (
-    <section id="faq" aria-labelledby="faq-titre" className="bg-bg px-4 py-20 sm:py-28">
-      <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+    <section id="faq" aria-labelledby="faq-titre" className="bg-bg px-4 py-20 sm:px-6 sm:py-28 lg:px-10">
+      <div className="mx-auto grid max-w-screen-2xl gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <EnTeteSection
             id="faq-titre"
@@ -42,7 +42,7 @@ export function SectionFaq() {
             description="Vous ne trouvez pas votre réponse ? Notre équipe vous répond."
           />
           <Link
-            to={{ hash: '#contact' }}
+            to="/contact"
             className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-primary px-6 font-bold text-primary no-underline transition hover:bg-navy hover:text-white"
           >
             <Mail size={18} aria-hidden="true" />

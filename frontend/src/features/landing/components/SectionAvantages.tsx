@@ -28,8 +28,8 @@ const etapesVerification = ['CIN recto-verso', 'Selfie de contrôle', 'Validatio
 
 export function SectionAvantages() {
   return (
-    <section id="fonctionnalites" aria-labelledby="avantages-titre" className="bg-surface px-4 py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl">
+    <section id="fonctionnalites" aria-labelledby="avantages-titre" className="bg-surface px-4 py-20 sm:px-6 sm:py-28 lg:px-10">
+      <div className="mx-auto max-w-screen-2xl">
         <EnTeteSection
           id="avantages-titre"
           surtitre="Pourquoi Lendly"

@@ -11,8 +11,8 @@ const valeurs = [
 // TODO: texte provisoire, a ajuster
 export function SectionAPropos() {
   return (
-    <section id="a-propos" aria-labelledby="a-propos-titre" className="bg-bg px-4 py-20 sm:py-28">
-      <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-2 lg:gap-20">
+    <section id="a-propos" aria-labelledby="a-propos-titre" className="bg-bg px-4 py-20 sm:px-6 sm:py-28 lg:px-10">
+      <div className="mx-auto grid max-w-screen-2xl items-center gap-14 lg:grid-cols-2 lg:gap-20">
         {/* Visuel */}
         <div className="relative isolate order-last overflow-hidden rounded-[2rem] bg-navy p-10 sm:p-12 lg:order-first">
           <div aria-hidden="true" className="absolute -top-20 -right-20 -z-10 h-72 w-72 rounded-full bg-accent/25 blur-3xl" />

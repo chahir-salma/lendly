@@ -68,8 +68,8 @@ export function SectionCommentCaMarche() {
   const [actif, setActif] = useState<CleParcours>('preter')
 
   return (
-    <section id="comment-ca-marche" aria-labelledby="etapes-titre" className="bg-bg px-4 py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl">
+    <section id="comment-ca-marche" aria-labelledby="etapes-titre" className="bg-bg px-4 py-20 sm:px-6 sm:py-28 lg:px-10">
+      <div className="mx-auto max-w-screen-2xl">
         <EnTeteSection
           id="etapes-titre"
           centre

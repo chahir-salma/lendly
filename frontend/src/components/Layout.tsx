@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { CONTENEUR } from '../lib/miseEnPage'
 
 interface LayoutProps {
   children: ReactNode
@@ -6,5 +7,5 @@ interface LayoutProps {
 }
 
 export function Layout({ children, wide }: LayoutProps) {
-  return <div className={`mx-auto w-full px-4 py-12 ${wide ? 'max-w-6xl' : 'max-w-md'}`}>{children}</div>
+  return <div className={wide ? `${CONTENEUR} py-12` : 'mx-auto w-full max-w-md px-4 py-12'}>{children}</div>
 }
