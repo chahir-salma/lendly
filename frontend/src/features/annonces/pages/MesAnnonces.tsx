@@ -24,7 +24,7 @@ export function MesAnnonces() {
         <h1 className="text-3xl font-bold">Mes annonces</h1>
         <Link
           to="/annonces/creer"
-          className="inline-flex min-h-11 w-auto items-center justify-center rounded-full bg-accent px-6 font-bold text-white no-underline transition hover:bg-accent-hover"
+          className="inline-flex min-h-11 w-auto items-center justify-center rounded-full bg-cta px-6 font-bold text-white no-underline transition hover:bg-cta-hover"
         >
           Creer une annonce
         </Link>

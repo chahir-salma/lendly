@@ -106,7 +106,7 @@ export function Navbar() {
               </Link>
               <Link
                 to="/inscription"
-                className="min-h-10 rounded-full bg-accent px-4 py-2 font-bold whitespace-nowrap text-white hover:bg-accent-hover"
+                className="min-h-10 rounded-full bg-cta px-4 py-2 font-bold whitespace-nowrap text-white hover:bg-cta-hover"
               >
                 S'inscrire
               </Link>
