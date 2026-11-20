@@ -1,22 +1,21 @@
+import { Pencil, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Button } from '../../../components/Button'
 import { Layout } from '../../../components/Layout'
 import { statutBadgeClass } from '../../../lib/pastels'
 import { formaterPrix } from '../../../lib/prix'
 import { useDeleteAnnonce } from '../hooks/useDeleteAnnonce'
 import { useMesAnnonces } from '../hooks/useMesAnnonces'
-
-const libellesStatut: Record<string, string> = {
-  brouillon: 'Brouillon',
-  en_moderation: 'En moderation',
-  publiee: 'Publiee',
-  refusee: 'Refusee',
-  archivee: 'Archivee',
-}
+import { libellesStatut } from '../lib/statuts'
 
 export function MesAnnonces() {
   const { data: annonces, isLoading } = useMesAnnonces()
   const { mutate: supprimer, isPending } = useDeleteAnnonce()
+
+  const onSupprimer = (id: number, titre: string) => {
+    if (window.confirm(`Supprimer définitivement l’annonce « ${titre} » ?`)) {
+      supprimer(id)
+    }
+  }
 
   return (
     <Layout wide>
@@ -26,7 +25,7 @@ export function MesAnnonces() {
           to="/annonces/creer"
           className="inline-flex min-h-11 w-auto items-center justify-center rounded-full bg-cta px-6 font-bold text-white no-underline transition hover:bg-cta-hover"
         >
-          Creer une annonce
+          Publier un objet
         </Link>
       </div>
 
@@ -53,7 +52,7 @@ export function MesAnnonces() {
                   </div>
                 )}
                 <span className={statutBadgeClass(annonce.statut, 'absolute top-3 left-3 shadow-soft')}>
-                  {libellesStatut[annonce.statut] ?? annonce.statut}
+                  {libellesStatut[annonce.statut]}
                 </span>
               </div>
               <div className="p-4">
@@ -61,10 +60,23 @@ export function MesAnnonces() {
                 <p className="font-bold text-primary">{formaterPrix(annonce)}</p>
               </div>
             </Link>
-            <div className="px-4 pb-4">
-              <Button type="button" variant="secondary" fullWidth={false} disabled={isPending} onClick={() => supprimer(annonce.id)}>
+            <div className="flex gap-2 px-4 pb-4">
+              <Link
+                to={`/annonces/${annonce.id}/modifier`}
+                className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-navy px-4 text-sm font-bold text-white no-underline transition hover:bg-primary-hover"
+              >
+                <Pencil size={16} aria-hidden="true" />
+                Modifier
+              </Link>
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => onSupprimer(annonce.id, annonce.titre)}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-bold text-error transition hover:border-error disabled:opacity-60"
+              >
+                <Trash2 size={16} aria-hidden="true" />
                 Supprimer
-              </Button>
+              </button>
             </div>
           </li>
         ))}

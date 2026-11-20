@@ -1,0 +1,140 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { ArrowLeft, CheckCircle2, Eye } from 'lucide-react'
+import { useEffect } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { Button } from '../../../components/Button'
+import { FormError } from '../../../components/FormError'
+import { Layout } from '../../../components/Layout'
+import { useAuth } from '../../../hooks/useAuth'
+import { extraireMessageErreur } from '../../../lib/erreurs'
+import { statutBadgeClass } from '../../../lib/pastels'
+import { ChampsAnnonce } from '../components/ChampsAnnonce'
+import { GestionPhotos } from '../components/GestionPhotos'
+import { useAnnonce } from '../hooks/useAnnonce'
+import { useUpdateAnnonce } from '../hooks/useUpdateAnnonce'
+import { libellesStatut } from '../lib/statuts'
+import { schemaAnnonce } from '../lib/formulaireAnnonce'
+import type { FormulaireAnnonce, FormulaireAnnonceSaisie } from '../lib/formulaireAnnonce'
+
+export function ModifierAnnonce() {
+  const { id } = useParams<{ id: string }>()
+  const idAnnonce = Number(id)
+  const location = useLocation()
+  const vientDEtreCreee = Boolean((location.state as { vientDEtreCreee?: boolean } | null)?.vientDEtreCreee)
+  const { utilisateur } = useAuth()
+  const { data: annonce, isLoading, isError } = useAnnonce(idAnnonce)
+  const miseAJour = useUpdateAnnonce(idAnnonce)
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors, isDirty },
+  } = useForm<FormulaireAnnonceSaisie, unknown, FormulaireAnnonce>({ resolver: zodResolver(schemaAnnonce) })
+  const typeOffre = useWatch({ control, name: 'type_offre' })
+
+  useEffect(() => {
+    if (annonce) {
+      reset({
+        titre: annonce.titre,
+        description: annonce.description,
+        type_offre: annonce.type_offre,
+        prix_par_jour: annonce.type_offre === 'location' ? Number(annonce.prix_par_jour) : undefined,
+        ville: annonce.ville ?? '',
+        id_categorie: annonce.categorie.id,
+      })
+    }
+  }, [annonce, reset])
+
+  if (isLoading) {
+    return (
+      <Layout wide>
+        <div className="mx-auto h-96 max-w-5xl animate-pulse rounded-3xl bg-surface" aria-hidden="true" />
+      </Layout>
+    )
+  }
+
+  if (isError || !annonce || (utilisateur && annonce.proprietaire && annonce.proprietaire.id !== utilisateur.id)) {
+    return (
+      <Layout wide>
+        <div className="py-16 text-center">
+          <h1 className="text-3xl font-bold">Annonce introuvable</h1>
+          <p className="mt-2 text-text-muted">Elle n’existe pas ou ne vous appartient pas.</p>
+          <Link to="/mes-annonces" className="mt-6 inline-flex font-bold text-primary">
+            Retour à mes annonces
+          </Link>
+        </div>
+      </Layout>
+    )
+  }
+
+  const onEnregistrer = (donnees: FormulaireAnnonce) => {
+    // En cas de succes, le cache est mis a jour et l'effet ci-dessus recharge le formulaire.
+    miseAJour.mutate(donnees)
+  }
+
+  return (
+    <Layout wide>
+      <div className="mx-auto max-w-5xl">
+        <Link
+          to="/mes-annonces"
+          className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-text-muted no-underline hover:text-primary"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          Mes annonces
+        </Link>
+
+        {vientDEtreCreee && (
+          <p role="status" className="mb-6 flex items-start gap-3 rounded-2xl bg-mint px-5 py-4 text-sm font-semibold text-mint-ink">
+            <CheckCircle2 size={20} className="shrink-0" aria-hidden="true" />
+            Annonce créée et envoyée à la modération. Ajoutez maintenant des photos : une annonce avec photos attire
+            beaucoup plus de demandes.
+          </p>
+        )}
+
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span className={statutBadgeClass(annonce.statut)}>{libellesStatut[annonce.statut]}</span>
+            <h1 className="mt-3 text-3xl font-bold sm:text-4xl">Modifier l’annonce</h1>
+          </div>
+          <Link
+            to={`/annonces/${annonce.id}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-primary px-5 font-bold text-primary no-underline transition hover:bg-navy hover:text-white"
+          >
+            <Eye size={18} aria-hidden="true" />
+            Voir l’annonce
+          </Link>
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+          <section aria-labelledby="infos-titre" className="rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8">
+            <h2 id="infos-titre" className="mb-6 text-2xl font-bold">
+              Informations
+            </h2>
+            <form onSubmit={handleSubmit(onEnregistrer)}>
+              <FormError message={miseAJour.error ? extraireMessageErreur(miseAJour.error) : null} />
+              <ChampsAnnonce register={register} errors={errors} typeOffre={typeOffre} />
+              {miseAJour.isSuccess && !isDirty && (
+                <p role="status" className="mb-4 text-sm font-semibold text-mint-ink">
+                  Modifications enregistrées.
+                </p>
+              )}
+              <Button type="submit" disabled={miseAJour.isPending || !isDirty}>
+                {miseAJour.isPending ? 'Enregistrement…' : 'Enregistrer les modifications'}
+              </Button>
+            </form>
+          </section>
+
+          <section aria-labelledby="photos-titre" className="h-fit rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8">
+            <h2 id="photos-titre" className="mb-6 text-2xl font-bold">
+              Photos
+            </h2>
+            <GestionPhotos idAnnonce={annonce.id} photos={annonce.photos} />
+          </section>
+        </div>
+      </div>
+    </Layout>
+  )
+}
