@@ -39,6 +39,7 @@ export interface Annonce {
 export interface RechercheAnnoncesPayload {
   id_categorie?: number
   type_offre?: TypeOffre
+  id_secteur?: number
   ville?: string
   latitude?: number
   longitude?: number

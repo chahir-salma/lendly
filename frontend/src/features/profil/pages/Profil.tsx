@@ -1,26 +1,31 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
 import type { ChangeEvent } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { Button } from '../../../components/Button'
+import { ChoixTypeCompte } from '../../../components/ChoixTypeCompte'
 import { FormError } from '../../../components/FormError'
 import { Layout } from '../../../components/Layout'
 import { TextField } from '../../../components/TextField'
 import { useLogout } from '../../auth/hooks/useLogout'
 import { extraireMessageErreur } from '../../../lib/erreurs'
+import { champsTypeCompte, verifierSecteur, versApiTypeCompte } from '../../../lib/typeCompte'
 import { useChangePassword } from '../hooks/useChangePassword'
 import { useProfil } from '../hooks/useProfil'
 import { useUpdateProfil } from '../hooks/useUpdateProfil'
 import { useUploadPhoto } from '../hooks/useUploadPhoto'
 
-const schemaInformations = z.object({
-  nom: z.string().min(1, 'Le nom est requis.'),
-  prenom: z.string().min(1, 'Le prenom est requis.'),
-  telephone: z.string().min(1, 'Le telephone est requis.'),
-  ville: z.string().optional(),
-})
+const schemaInformations = z
+  .object({
+    nom: z.string().min(1, 'Le nom est requis.'),
+    prenom: z.string().min(1, 'Le prenom est requis.'),
+    telephone: z.string().min(1, 'Le telephone est requis.'),
+    ville: z.string().optional(),
+    ...champsTypeCompte,
+  })
+  .superRefine(verifierSecteur)
 
 type FormulaireInformations = z.infer<typeof schemaInformations>
 
@@ -50,6 +55,7 @@ export function Profil() {
   const deconnexion = useLogout()
 
   const formulaireInfos = useForm<FormulaireInformations>({ resolver: zodResolver(schemaInformations) })
+  const typeCompte = useWatch({ control: formulaireInfos.control, name: 'type_compte' })
   const formulaireMotDePasse = useForm<FormulaireMotDePasse>({ resolver: zodResolver(schemaMotDePasse) })
 
   useEffect(() => {
@@ -59,6 +65,8 @@ export function Profil() {
         prenom: utilisateur.prenom,
         telephone: utilisateur.telephone ?? '',
         ville: utilisateur.ville ?? '',
+        type_compte: utilisateur.type_compte,
+        id_secteur: utilisateur.id_secteur ? String(utilisateur.id_secteur) : '',
       })
     }
     // formulaireInfos est stable (react-hook-form), seul "utilisateur" doit redeclencher le reset.
@@ -122,10 +130,19 @@ export function Profil() {
       <section className="mb-4 rounded-2xl border border-border bg-bg p-6 shadow-soft">
         <h2 className="mb-4 text-lg">Informations</h2>
         <form
-          onSubmit={formulaireInfos.handleSubmit((donnees) => miseAJour.mutate(donnees))}
+          onSubmit={formulaireInfos.handleSubmit((donnees) =>
+            miseAJour.mutate({ ...donnees, ...versApiTypeCompte(donnees) }),
+          )}
         >
           <FormError message={miseAJour.error ? extraireMessageErreur(miseAJour.error) : null} />
           <TextField label="E-mail" name="email" value={utilisateur.email} disabled readOnly />
+          <ChoixTypeCompte
+            champType={formulaireInfos.register('type_compte')}
+            champSecteur={formulaireInfos.register('id_secteur')}
+            typeCompte={typeCompte}
+            erreurType={formulaireInfos.formState.errors.type_compte?.message}
+            erreurSecteur={formulaireInfos.formState.errors.id_secteur?.message}
+          />
           <TextField
             label="Nom"
             erreur={formulaireInfos.formState.errors.nom?.message}

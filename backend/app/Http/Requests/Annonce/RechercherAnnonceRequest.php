@@ -20,6 +20,7 @@ class RechercherAnnonceRequest extends FormRequest
         return [
             'id_categorie' => ['nullable', 'integer', 'exists:categorie,id_categorie'],
             'type_offre' => ['nullable', Rule::in(['location', 'pret'])],
+            'id_secteur' => ['nullable', 'integer', 'exists:secteur_activite,id_secteur'],
             'ville' => ['nullable', 'string', 'max:255'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],

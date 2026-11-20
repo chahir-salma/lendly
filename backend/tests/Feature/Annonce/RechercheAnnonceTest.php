@@ -3,9 +3,11 @@
 namespace Tests\Feature\Annonce;
 
 use App\Enums\StatutAnnonce;
+use App\Enums\TypeCompte;
 use App\Enums\TypeOffre;
 use App\Models\Annonce;
 use App\Models\Categorie;
+use App\Models\SecteurActivite;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -118,5 +120,33 @@ class RechercheAnnonceTest extends TestCase
 
         $response->assertOk();
         $response->assertJsonCount(2, 'data');
+    }
+
+    public function test_la_recherche_filtre_par_secteur_du_proprietaire(): void
+    {
+        $categorie = Categorie::create(['nom' => 'Outillage', 'slug' => 'outillage', 'icone' => null]);
+        $btp = SecteurActivite::create(['nom' => 'BTP', 'slug' => 'btp']);
+        $professionnel = Utilisateur::factory()->create(['type_compte' => TypeCompte::Professionnel, 'id_secteur' => $btp->id_secteur]);
+        $particulier = Utilisateur::factory()->create();
+
+        $annoncePro = $this->creerAnnonce($professionnel, $categorie, ['statut' => StatutAnnonce::Publiee]);
+        $this->creerAnnonce($particulier, $categorie, ['statut' => StatutAnnonce::Publiee]);
+
+        $response = $this->getJson('/api/v1/annonces?id_secteur='.$btp->id_secteur);
+
+        $response->assertOk();
+        $response->assertJsonCount(1, 'data');
+        $response->assertJsonPath('data.0.id', $annoncePro->id_annonce);
+    }
+
+    public function test_liste_des_secteurs(): void
+    {
+        SecteurActivite::create(['nom' => 'Autre', 'slug' => 'autre']);
+        SecteurActivite::create(['nom' => 'BTP', 'slug' => 'btp']);
+
+        $this->getJson('/api/v1/secteurs')
+            ->assertOk()
+            ->assertJsonPath('data.0.slug', 'btp')
+            ->assertJsonPath('data.1.slug', 'autre');
     }
 }

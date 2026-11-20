@@ -11,7 +11,10 @@ use Illuminate\Validation\ValidationException;
 
 class ProfilService
 {
-    public function __construct(private readonly UtilisateurRepositoryInterface $utilisateurRepository) {}
+    public function __construct(
+        private readonly UtilisateurRepositoryInterface $utilisateurRepository,
+        private readonly TypeCompteService $typeCompteService,
+    ) {}
 
     public function getProfile(Utilisateur $utilisateur): Utilisateur
     {
@@ -23,7 +26,10 @@ class ProfilService
      */
     public function updateProfile(Utilisateur $utilisateur, array $donnees): Utilisateur
     {
-        return $this->utilisateurRepository->update($utilisateur, $donnees);
+        return $this->utilisateurRepository->update(
+            $utilisateur,
+            $this->typeCompteService->normaliser($donnees, $utilisateur),
+        );
     }
 
     /**

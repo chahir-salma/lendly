@@ -1,6 +1,7 @@
 import { createElement, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
+  Briefcase,
   ChevronLeft,
   ChevronRight,
   Gift,
@@ -15,10 +16,12 @@ import {
 } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { EnTetePage } from '../../../components/EnTetePage'
+import { useSecteurs } from '../../../hooks/useSecteurs'
 import { iconeCategorie } from '../../../lib/categories'
 import { CONTENEUR, VILLES_SUGGEREES } from '../../../lib/miseEnPage'
 import type { RechercheAnnoncesPayload, TypeOffre } from '../../../types/annonce'
 import type { Categorie } from '../../../types/categorie'
+import type { SecteurActivite } from '../../../types/secteur'
 import { CarteAnnonce } from '../components/CarteAnnonce'
 import { useAnnonces } from '../hooks/useAnnonces'
 import { useCategories } from '../hooks/useCategories'
@@ -44,6 +47,7 @@ function filtresDepuisUrl(parametres: URLSearchParams): RechercheAnnoncesPayload
   return {
     ville: parametres.get('ville') || undefined,
     id_categorie: nombreOuIndefini(parametres.get('id_categorie')),
+    id_secteur: nombreOuIndefini(parametres.get('id_secteur')),
     type_offre: typeOffre === 'location' || typeOffre === 'pret' ? typeOffre : undefined,
     latitude: nombreOuIndefini(parametres.get('latitude')),
     longitude: nombreOuIndefini(parametres.get('longitude')),
@@ -70,11 +74,12 @@ function classePastille(actif: boolean): string {
 interface PanneauFiltresProps {
   filtres: RechercheAnnoncesPayload
   categories: Categorie[] | undefined
+  secteurs: SecteurActivite[] | undefined
   autourDeMoi: boolean
   modifierFiltres: (modifications: Record<string, string | number | undefined>) => void
 }
 
-function PanneauFiltres({ filtres, categories, autourDeMoi, modifierFiltres }: PanneauFiltresProps) {
+function PanneauFiltres({ filtres, categories, secteurs, autourDeMoi, modifierFiltres }: PanneauFiltresProps) {
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -122,6 +127,24 @@ function PanneauFiltres({ filtres, categories, autourDeMoi, modifierFiltres }: P
         </div>
       </div>
 
+      <div>
+        <h2 className={classeTitreFiltre}>Professionnels par secteur</h2>
+        <select
+          aria-label="Secteur d'activité du professionnel"
+          value={filtres.id_secteur ?? ''}
+          onChange={(evenement) => modifierFiltres({ id_secteur: evenement.target.value || undefined })}
+          className="min-h-11 w-full rounded-xl border border-border bg-bg px-3 text-sm font-semibold text-text focus:border-primary focus:ring-4 focus:ring-primary-light focus:outline-none"
+        >
+          <option value="">Tous les annonceurs</option>
+          {secteurs?.map((secteur) => (
+            <option key={secteur.id} value={secteur.id}>
+              {secteur.nom}
+            </option>
+          ))}
+        </select>
+        <p className="mt-2 text-xs text-text-muted">Affiche les annonces des professionnels de ce secteur.</p>
+      </div>
+
       {autourDeMoi ? (
         <div>
           <h2 className={classeTitreFiltre}>Rayon autour de vous</h2>
@@ -165,12 +188,14 @@ export function Recherche() {
   const [parametres, setParametres] = useSearchParams()
   const filtres = filtresDepuisUrl(parametres)
   const { data: categories } = useCategories()
+  const { data: secteurs } = useSecteurs()
   const { data: resultat, isLoading, isFetching } = useAnnonces(filtres)
   const [localisationEnCours, setLocalisationEnCours] = useState(false)
   const [erreurLocalisation, setErreurLocalisation] = useState<string | null>(null)
 
   const autourDeMoi = filtres.latitude !== undefined && filtres.longitude !== undefined
   const categorieActive = categories?.find((categorie) => categorie.id === filtres.id_categorie)
+  const secteurActif = secteurs?.find((secteur) => secteur.id === filtres.id_secteur)
 
   /** Met a jour certains filtres dans l'URL et revient a la page 1. */
   const modifierFiltres = (modifications: Record<string, string | number | undefined>) => {
@@ -236,6 +261,7 @@ export function Recherche() {
     filtres.ville && { libelle: filtres.ville, icone: MapPin, retirer: { ville: undefined } },
     autourDeMoi && { libelle: `Autour de moi · ${filtres.rayon_km ?? RAYON_PAR_DEFAUT} km`, icone: LocateFixed, retirer: quitterAutourDeMoi },
     categorieActive && { libelle: categorieActive.nom, icone: iconeCategorie(categorieActive), retirer: { id_categorie: undefined } },
+    secteurActif && { libelle: `Pros · ${secteurActif.nom}`, icone: Briefcase, retirer: { id_secteur: undefined } },
     filtres.type_offre && {
       libelle: filtres.type_offre === 'pret' ? 'Prêt gratuit' : 'Location',
       icone: filtres.type_offre === 'pret' ? Gift : Tag,
@@ -251,6 +277,7 @@ export function Recherche() {
     <PanneauFiltres
       filtres={filtres}
       categories={categories}
+      secteurs={secteurs}
       autourDeMoi={autourDeMoi}
       modifierFiltres={modifierFiltres}
     />
