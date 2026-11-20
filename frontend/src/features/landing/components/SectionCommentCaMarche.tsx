@@ -1,7 +1,6 @@
-import { useState } from 'react'
-import { CalendarCheck, FilePlus, Inbox, KeyRound, Search, Send, ThumbsUp } from 'lucide-react'
+import { ArrowRight, CalendarCheck, FilePlus, Hand, Inbox, KeyRound, Search, Send, ThumbsUp } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { EnTeteSection } from './EnTeteSection'
+import { Link } from 'react-router-dom'
 
 interface Etape {
   icone: LucideIcon
@@ -9,9 +8,26 @@ interface Etape {
   description: string
 }
 
-const parcours: Record<'preter' | 'emprunter', { libelle: string; etapes: Etape[] }> = {
-  preter: {
-    libelle: 'Je prête',
+interface Parcours {
+  id: string
+  icone: LucideIcon
+  surtitre: string
+  titre: string
+  etapes: Etape[]
+  action: string
+  lien: string
+  sombre: boolean
+}
+
+const parcours: Parcours[] = [
+  {
+    id: 'preter',
+    icone: Hand,
+    surtitre: 'Je prête',
+    titre: 'Rentabilisez les objets qui dorment',
+    action: 'Publier un objet',
+    lien: '/annonces/creer',
+    sombre: true,
     etapes: [
       {
         icone: FilePlus,
@@ -35,8 +51,14 @@ const parcours: Record<'preter' | 'emprunter', { libelle: string; etapes: Etape[
       },
     ],
   },
-  emprunter: {
-    libelle: 'J’emprunte',
+  {
+    id: 'emprunter',
+    icone: Search,
+    surtitre: 'J’emprunte',
+    titre: 'Empruntez au lieu d’acheter',
+    action: 'Trouver un objet',
+    lien: '/annonces',
+    sombre: false,
     etapes: [
       {
         icone: Search,
@@ -60,72 +82,103 @@ const parcours: Record<'preter' | 'emprunter', { libelle: string; etapes: Etape[
       },
     ],
   },
-}
+]
 
-type CleParcours = keyof typeof parcours
-
-export function SectionCommentCaMarche() {
-  const [actif, setActif] = useState<CleParcours>('preter')
+function CarteParcours({ parcours: p }: { parcours: Parcours }) {
+  const IconeParcours = p.icone
+  const sombre = p.sombre
 
   return (
-    <section id="comment-ca-marche" aria-labelledby="etapes-titre" className="bg-bg px-4 py-20 sm:px-6 sm:py-28 lg:px-10">
-      <div className="mx-auto max-w-screen-2xl">
-        <EnTeteSection
-          id="etapes-titre"
-          centre
-          surtitre="Comment ça marche"
-          titre="Quatre étapes, c’est tout"
-          className="mb-10"
-        />
+    <article
+      id={p.id}
+      aria-labelledby={`${p.id}-titre`}
+      className={`relative isolate flex flex-col overflow-hidden rounded-[2rem] p-8 sm:p-10 ${
+        sombre ? 'bg-navy' : 'border border-border bg-bg shadow-soft'
+      }`}
+    >
+      {sombre && (
+        <div aria-hidden="true" className="absolute -top-24 -right-24 -z-10 h-72 w-72 rounded-full bg-accent/25 blur-3xl" />
+      )}
 
-        <div role="tablist" aria-label="Choisir un parcours" className="mx-auto mb-14 flex w-fit rounded-full bg-surface p-1.5">
-          {(Object.keys(parcours) as CleParcours[]).map((cle) => (
-            <button
-              key={cle}
-              type="button"
-              role="tab"
-              id={`onglet-${cle}`}
-              aria-selected={actif === cle}
-              aria-controls="panneau-etapes"
-              onClick={() => setActif(cle)}
-              className={`min-h-11 rounded-full px-6 text-sm font-bold transition ${
-                actif === cle ? 'bg-navy text-white shadow-soft' : 'text-text-muted hover:text-ink'
-              }`}
-            >
-              {parcours[cle].libelle}
-            </button>
-          ))}
-        </div>
-
-        <ol
-          id="panneau-etapes"
-          role="tabpanel"
-          aria-labelledby={`onglet-${actif}`}
-          className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6"
+      <div className="flex items-center gap-4">
+        <span
+          className={`inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${
+            sombre ? 'bg-white/10 text-accent' : 'bg-primary-light text-primary'
+          }`}
         >
-          {parcours[actif].etapes.map((etape, index) => {
-            const Icone = etape.icone
+          <IconeParcours size={28} strokeWidth={1.8} aria-hidden="true" />
+        </span>
+        <div>
+          <p className={`text-xs font-bold tracking-[0.14em] uppercase ${sombre ? 'text-white/70' : 'text-text-muted'}`}>
+            {p.surtitre}
+          </p>
+          <h3 id={`${p.id}-titre`} className={`text-2xl leading-tight font-bold sm:text-3xl ${sombre ? 'text-white' : ''}`}>
+            {p.titre}
+          </h3>
+        </div>
+      </div>
 
-            return (
-              <li key={etape.titre} className="animate-fade-in relative text-center">
-                {index < parcours[actif].etapes.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-9 left-[calc(50%+3rem)] hidden w-[calc(100%-6rem+1.5rem)] border-t-2 border-dashed border-border lg:block"
-                  />
-                )}
-                <span className="relative mx-auto mb-6 flex h-18 w-18 items-center justify-center rounded-3xl bg-primary-light text-primary">
-                  <Icone size={30} strokeWidth={1.7} aria-hidden="true" />
-                  <span className="absolute -top-2 -right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-cta font-display text-sm font-bold text-white ring-4 ring-bg">
-                    {index + 1}
-                  </span>
+      <ol className="mt-10 flex-1">
+        {p.etapes.map((etape, index) => {
+          const Icone = etape.icone
+          const derniere = index === p.etapes.length - 1
+
+          return (
+            <li key={etape.titre} className="relative flex gap-5 pb-8 last:pb-0">
+              {!derniere && (
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-12 bottom-0 left-6 w-px -translate-x-1/2 ${sombre ? 'bg-white/15' : 'bg-border'}`}
+                />
+              )}
+              <span
+                className={`relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
+                  sombre ? 'bg-white/10 text-white' : 'bg-surface text-primary'
+                }`}
+              >
+                <Icone size={22} strokeWidth={1.8} aria-hidden="true" />
+                <span
+                  className={`absolute -top-1.5 -right-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-cta font-display text-xs font-bold text-white ring-4 ${
+                    sombre ? 'ring-navy' : 'ring-bg'
+                  }`}
+                >
+                  {index + 1}
                 </span>
-                <h3 className="mb-2 text-xl leading-snug font-bold">{etape.titre}</h3>
-                <p className="mx-auto max-w-xs text-sm leading-relaxed text-text-muted">{etape.description}</p>
-              </li>
-            )
-          })}
-        </ol>
+              </span>
+              <div className="pt-1">
+                <h4 className={`font-display text-lg leading-snug font-bold ${sombre ? 'text-white' : 'text-ink'}`}>
+                  {etape.titre}
+                </h4>
+                <p className={`mt-1 text-sm leading-relaxed ${sombre ? 'text-white/70' : 'text-text-muted'}`}>
+                  {etape.description}
+                </p>
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+
+      <Link
+        to={p.lien}
+        className={`group mt-10 inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-full px-7 font-bold no-underline transition ${
+          sombre ? 'bg-cta text-white hover:bg-cta-hover' : 'bg-navy text-white hover:bg-primary-hover'
+        }`}
+      >
+        {p.action}
+        <ArrowRight size={18} className="transition group-hover:translate-x-1" aria-hidden="true" />
+      </Link>
+    </article>
+  )
+}
+
+/** Les deux parcours cote a cote, en frise verticale. */
+export function SectionCommentCaMarche() {
+  return (
+    <section id="comment-ca-marche" aria-label="Les deux parcours" className="bg-bg px-4 py-16 sm:px-6 sm:py-24 lg:px-10">
+      <div className="mx-auto grid max-w-screen-2xl gap-6 lg:grid-cols-2">
+        {parcours.map((p) => (
+          <CarteParcours key={p.id} parcours={p} />
+        ))}
       </div>
     </section>
   )

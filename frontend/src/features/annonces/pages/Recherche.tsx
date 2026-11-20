@@ -1,22 +1,36 @@
-import { useState } from 'react'
+import { createElement, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ChevronLeft, ChevronRight, LayoutGrid, LocateFixed, MapPin, Search, SearchX, X } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Gift,
+  LayoutGrid,
+  LocateFixed,
+  MapPin,
+  Search,
+  SearchX,
+  SlidersHorizontal,
+  Tag,
+  X,
+} from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
+import { EnTetePage } from '../../../components/EnTetePage'
 import { iconeCategorie } from '../../../lib/categories'
 import { CONTENEUR, VILLES_SUGGEREES } from '../../../lib/miseEnPage'
 import type { RechercheAnnoncesPayload, TypeOffre } from '../../../types/annonce'
+import type { Categorie } from '../../../types/categorie'
 import { CarteAnnonce } from '../components/CarteAnnonce'
 import { useAnnonces } from '../hooks/useAnnonces'
 import { useCategories } from '../hooks/useCategories'
 
 const PAR_PAGE = 20
-
+const RAYON_PAR_DEFAUT = 20
 const rayons = [5, 10, 20, 50, 100] as const
 
-const typesOffre: { valeur?: TypeOffre; libelle: string }[] = [
-  { libelle: 'Tout' },
-  { valeur: 'location', libelle: 'Location' },
-  { valeur: 'pret', libelle: 'Prêt gratuit' },
+const typesOffre: { valeur?: TypeOffre; libelle: string; icone: typeof LayoutGrid }[] = [
+  { libelle: 'Tout', icone: LayoutGrid },
+  { valeur: 'location', libelle: 'Location', icone: Tag },
+  { valeur: 'pret', libelle: 'Prêt gratuit', icone: Gift },
 ]
 
 function nombreOuIndefini(valeur: string | null): number | undefined {
@@ -37,6 +51,114 @@ function filtresDepuisUrl(parametres: URLSearchParams): RechercheAnnoncesPayload
     page: nombreOuIndefini(parametres.get('page')) ?? 1,
     par_page: PAR_PAGE,
   }
+}
+
+const classeTitreFiltre = 'mb-3 text-xs font-bold tracking-[0.14em] text-text-muted uppercase'
+
+function classeOption(actif: boolean): string {
+  return `flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold transition ${
+    actif ? 'bg-navy text-white' : 'text-text hover:bg-surface'
+  }`
+}
+
+function classePastille(actif: boolean): string {
+  return `min-h-9 rounded-full px-3.5 text-sm font-semibold transition ${
+    actif ? 'bg-navy text-white' : 'border border-border bg-bg text-text hover:border-primary'
+  }`
+}
+
+interface PanneauFiltresProps {
+  filtres: RechercheAnnoncesPayload
+  categories: Categorie[] | undefined
+  autourDeMoi: boolean
+  modifierFiltres: (modifications: Record<string, string | number | undefined>) => void
+}
+
+function PanneauFiltres({ filtres, categories, autourDeMoi, modifierFiltres }: PanneauFiltresProps) {
+  return (
+    <div className="flex flex-col gap-8">
+      <div>
+        <h2 className={classeTitreFiltre}>Type d’offre</h2>
+        <div className="flex flex-col gap-1">
+          {typesOffre.map(({ valeur, libelle, icone: Icone }) => (
+            <button
+              key={libelle}
+              type="button"
+              onClick={() => modifierFiltres({ type_offre: valeur })}
+              aria-pressed={filtres.type_offre === valeur}
+              className={classeOption(filtres.type_offre === valeur)}
+            >
+              <Icone size={18} aria-hidden="true" />
+              {libelle}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h2 className={classeTitreFiltre}>Catégories</h2>
+        <div className="flex flex-col gap-1">
+          <button
+            type="button"
+            onClick={() => modifierFiltres({ id_categorie: undefined })}
+            aria-pressed={filtres.id_categorie === undefined}
+            className={classeOption(filtres.id_categorie === undefined)}
+          >
+            <LayoutGrid size={18} aria-hidden="true" />
+            Toutes les catégories
+          </button>
+          {categories?.map((categorie) => (
+            <button
+              key={categorie.id}
+              type="button"
+              onClick={() => modifierFiltres({ id_categorie: categorie.id })}
+              aria-pressed={filtres.id_categorie === categorie.id}
+              className={classeOption(filtres.id_categorie === categorie.id)}
+            >
+              {createElement(iconeCategorie(categorie), { size: 18, 'aria-hidden': true })}
+              {categorie.nom}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {autourDeMoi ? (
+        <div>
+          <h2 className={classeTitreFiltre}>Rayon autour de vous</h2>
+          <div className="flex flex-wrap gap-2">
+            {rayons.map((rayon) => (
+              <button
+                key={rayon}
+                type="button"
+                onClick={() => modifierFiltres({ rayon_km: rayon })}
+                aria-pressed={(filtres.rayon_km ?? RAYON_PAR_DEFAUT) === rayon}
+                className={classePastille((filtres.rayon_km ?? RAYON_PAR_DEFAUT) === rayon)}
+              >
+                {rayon} km
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div>
+          <h2 className={classeTitreFiltre}>Villes populaires</h2>
+          <div className="flex flex-wrap gap-2">
+            {VILLES_SUGGEREES.slice(0, 6).map((ville) => (
+              <button
+                key={ville}
+                type="button"
+                onClick={() => modifierFiltres({ ville: filtres.ville === ville ? undefined : ville })}
+                aria-pressed={filtres.ville === ville}
+                className={classePastille(filtres.ville === ville)}
+              >
+                {ville}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }
 
 export function Recherche() {
@@ -69,11 +191,13 @@ export function Recherche() {
     setParametres(suivants)
   }
 
+  const quitterAutourDeMoi = { latitude: undefined, longitude: undefined, rayon_km: undefined }
+
   const onRechercherVille = (evenement: FormEvent<HTMLFormElement>) => {
     evenement.preventDefault()
     const ville = String(new FormData(evenement.currentTarget).get('ville') ?? '').trim()
     // Une ville saisie remplace la recherche "autour de moi".
-    modifierFiltres({ ville, latitude: undefined, longitude: undefined, rayon_km: undefined })
+    modifierFiltres({ ville, ...quitterAutourDeMoi })
   }
 
   const activerAutourDeMoi = () => {
@@ -91,7 +215,7 @@ export function Recherche() {
           ville: undefined,
           latitude: position.coords.latitude.toFixed(5),
           longitude: position.coords.longitude.toFixed(5),
-          rayon_km: filtres.rayon_km ?? 20,
+          rayon_km: filtres.rayon_km ?? RAYON_PAR_DEFAUT,
         })
       },
       () => {
@@ -101,241 +225,273 @@ export function Recherche() {
     )
   }
 
-  const titre = autourDeMoi
-    ? `Autour de vous · ${filtres.rayon_km ?? 20} km`
+  const lieu = autourDeMoi
+    ? `autour de vous (${filtres.rayon_km ?? RAYON_PAR_DEFAUT} km)`
     : filtres.ville
-      ? `Annonces à ${filtres.ville}`
-      : 'Toutes les annonces'
+      ? `à ${filtres.ville}`
+      : 'partout au Maroc'
 
-  const filtresActifs = Boolean(filtres.ville || filtres.id_categorie || filtres.type_offre || autourDeMoi)
+  // Pastilles des filtres actifs, chacune retirable.
+  const pastillesActives = [
+    filtres.ville && { libelle: filtres.ville, icone: MapPin, retirer: { ville: undefined } },
+    autourDeMoi && { libelle: `Autour de moi · ${filtres.rayon_km ?? RAYON_PAR_DEFAUT} km`, icone: LocateFixed, retirer: quitterAutourDeMoi },
+    categorieActive && { libelle: categorieActive.nom, icone: iconeCategorie(categorieActive), retirer: { id_categorie: undefined } },
+    filtres.type_offre && {
+      libelle: filtres.type_offre === 'pret' ? 'Prêt gratuit' : 'Location',
+      icone: filtres.type_offre === 'pret' ? Gift : Tag,
+      retirer: { type_offre: undefined },
+    },
+  ].filter((pastille) => Boolean(pastille)) as {
+    libelle: string
+    icone: typeof MapPin
+    retirer: Record<string, undefined>
+  }[]
+
+  const panneau = (
+    <PanneauFiltres
+      filtres={filtres}
+      categories={categories}
+      autourDeMoi={autourDeMoi}
+      modifierFiltres={modifierFiltres}
+    />
+  )
 
   return (
     <div className="pb-20">
-      {/* ---------- Barre de recherche ---------- */}
-      <section className="border-b border-border bg-surface">
-        <div className={`${CONTENEUR} py-8 sm:py-10`}>
-          <form
-            key={filtres.ville ?? ''}
-            onSubmit={onRechercherVille}
-            className="grid gap-2 rounded-3xl border border-border bg-bg p-2 shadow-soft sm:grid-cols-[1fr_auto_auto] sm:rounded-full"
+      {/* ---------- En-tete + recherche par lieu ---------- */}
+      <EnTetePage
+        surtitre="Annonces"
+        titre={
+          <>
+            Trouvez l’objet qu’il vous faut, <span className="text-accent">près de chez vous</span>
+          </>
+        }
+      >
+        <form
+          key={filtres.ville ?? ''}
+          onSubmit={onRechercherVille}
+          className="mt-8 grid max-w-3xl gap-2 rounded-3xl bg-bg p-2 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] sm:grid-cols-[1fr_auto_auto] sm:rounded-full"
+        >
+          <label className="flex min-h-14 items-center gap-3 rounded-full px-5">
+            <MapPin size={20} className="shrink-0 text-cta" aria-hidden="true" />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-xs font-bold text-ink">Où cherchez-vous ?</span>
+              <input
+                name="ville"
+                type="text"
+                list="villes-recherche"
+                defaultValue={filtres.ville ?? ''}
+                placeholder={autourDeMoi ? 'Autour de ma position' : 'Saisissez une ville'}
+                autoComplete="address-level2"
+                className="w-full border-none bg-transparent p-0 text-text placeholder:text-text-muted focus:outline-none"
+              />
+            </span>
+          </label>
+          <datalist id="villes-recherche">
+            {VILLES_SUGGEREES.map((ville) => (
+              <option key={ville} value={ville} />
+            ))}
+          </datalist>
+
+          <button
+            type="button"
+            onClick={autourDeMoi ? () => modifierFiltres(quitterAutourDeMoi) : activerAutourDeMoi}
+            disabled={localisationEnCours}
+            aria-pressed={autourDeMoi}
+            className={`inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition disabled:opacity-60 ${
+              autourDeMoi ? 'bg-primary-light text-primary' : 'text-ink hover:bg-surface'
+            }`}
           >
-            <label className="flex min-h-14 items-center gap-3 rounded-full px-5">
-              <MapPin size={20} className="shrink-0 text-cta" aria-hidden="true" />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-xs font-bold text-ink">Où cherchez-vous ?</span>
-                <input
-                  name="ville"
-                  type="text"
-                  list="villes-recherche"
-                  defaultValue={filtres.ville ?? ''}
-                  placeholder={autourDeMoi ? 'Autour de ma position' : 'Saisissez une ville'}
-                  autoComplete="address-level2"
-                  className="w-full border-none bg-transparent p-0 text-text placeholder:text-text-muted focus:outline-none"
-                />
-              </span>
-            </label>
-            <datalist id="villes-recherche">
-              {VILLES_SUGGEREES.map((ville) => (
-                <option key={ville} value={ville} />
-              ))}
-            </datalist>
+            <LocateFixed size={18} aria-hidden="true" />
+            {localisationEnCours ? 'Localisation…' : 'Autour de moi'}
+          </button>
 
-            <button
-              type="button"
-              onClick={autourDeMoi ? () => modifierFiltres({ latitude: undefined, longitude: undefined, rayon_km: undefined }) : activerAutourDeMoi}
-              disabled={localisationEnCours}
-              aria-pressed={autourDeMoi}
-              className={`inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition disabled:opacity-60 ${
-                autourDeMoi ? 'bg-primary-light text-primary' : 'text-ink hover:bg-surface'
-              }`}
-            >
-              <LocateFixed size={18} aria-hidden="true" />
-              {localisationEnCours ? 'Localisation…' : autourDeMoi ? 'Autour de moi ✓' : 'Autour de moi'}
-            </button>
+          <button
+            type="submit"
+            className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-cta px-8 font-bold text-white transition hover:bg-cta-hover"
+          >
+            <Search size={18} aria-hidden="true" />
+            Rechercher
+          </button>
+        </form>
+        {erreurLocalisation && (
+          <p role="alert" className="mt-3 text-sm text-white/85">
+            {erreurLocalisation}
+          </p>
+        )}
+      </EnTetePage>
 
-            <button
-              type="submit"
-              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-cta px-8 font-bold text-white transition hover:bg-cta-hover"
-            >
-              <Search size={18} aria-hidden="true" />
-              Rechercher
-            </button>
-          </form>
-
-          {erreurLocalisation && (
-            <p role="alert" className="mt-3 text-sm text-error">
-              {erreurLocalisation}
-            </p>
-          )}
-
-          {autourDeMoi && (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-sm font-semibold text-ink">Rayon :</span>
-              {rayons.map((rayon) => (
-                <button
-                  key={rayon}
-                  type="button"
-                  onClick={() => modifierFiltres({ rayon_km: rayon })}
-                  aria-pressed={(filtres.rayon_km ?? 20) === rayon}
-                  className={`min-h-9 rounded-full px-4 text-sm font-semibold transition ${
-                    (filtres.rayon_km ?? 20) === rayon
-                      ? 'bg-navy text-white'
-                      : 'border border-border bg-bg text-text hover:border-primary'
-                  }`}
-                >
-                  {rayon} km
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ---------- Categories (barre d'icones) ---------- */}
-      <nav aria-label="Catégories" className="sticky top-18 z-20 border-b border-border bg-bg/95 backdrop-blur-md">
-        <ul className={`${CONTENEUR} flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
-          {[{ id: undefined, nom: 'Tout', icone: null }, ...(categories ?? [])].map((categorie) => {
-            const actif = filtres.id_categorie === categorie.id
-            const Icone = categorie.id === undefined ? LayoutGrid : iconeCategorie(categorie)
+      {/* ---------- Mobile : categories defilables + filtres repliables ---------- */}
+      <div className="border-b border-border lg:hidden">
+        <ul className={`${CONTENEUR} flex gap-2 overflow-x-auto py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
+          {[undefined, ...(categories ?? [])].map((categorie) => {
+            const actif = filtres.id_categorie === categorie?.id
 
             return (
-              <li key={categorie.id ?? 'tout'} className="shrink-0">
+              <li key={categorie?.id ?? 'toutes'} className="shrink-0">
                 <button
                   type="button"
-                  onClick={() => modifierFiltres({ id_categorie: categorie.id })}
+                  onClick={() => modifierFiltres({ id_categorie: categorie?.id })}
                   aria-pressed={actif}
-                  className={`flex min-w-20 flex-col items-center gap-1.5 border-b-2 px-4 pt-4 pb-3 text-xs font-semibold transition ${
-                    actif
-                      ? 'border-navy text-ink'
-                      : 'border-transparent text-text-muted hover:border-border hover:text-ink'
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition ${
+                    actif ? 'bg-navy text-white' : 'border border-border text-text'
                   }`}
                 >
-                  <Icone size={24} strokeWidth={actif ? 2.2 : 1.7} aria-hidden="true" />
-                  {categorie.nom}
+                  {createElement(categorie ? iconeCategorie(categorie) : LayoutGrid, { size: 18, 'aria-hidden': true })}
+                  {categorie?.nom ?? 'Tout'}
                 </button>
               </li>
             )
           })}
         </ul>
-      </nav>
+      </div>
 
-      {/* ---------- Resultats ---------- */}
-      <section className={`${CONTENEUR} pt-8`}>
-        <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <h1 className="text-3xl font-bold sm:text-4xl">
-              {categorieActive ? `${categorieActive.nom} · ` : ''}
-              {titre}
-            </h1>
-            <p className="mt-1 text-text-muted" aria-live="polite">
-              {resultat
-                ? `${resultat.meta.total} annonce${resultat.meta.total > 1 ? 's' : ''} disponible${resultat.meta.total > 1 ? 's' : ''}`
-                : 'Recherche en cours…'}
+      <div className={`${CONTENEUR} grid gap-10 pt-8 lg:grid-cols-[280px_1fr] lg:pt-12`}>
+        {/* ---------- Filtres (bureau) ---------- */}
+        <aside aria-label="Filtres" className="hidden lg:block">
+          <div className="sticky top-24 rounded-3xl border border-border bg-bg p-6 shadow-soft">
+            <p className="mb-6 flex items-center gap-2 font-display text-xl font-bold text-ink">
+              <SlidersHorizontal size={20} aria-hidden="true" />
+              Filtres
             </p>
+            {panneau}
+          </div>
+        </aside>
+
+        {/* ---------- Resultats ---------- */}
+        <section aria-labelledby="resultats-titre">
+          <details className="mb-6 rounded-2xl border border-border lg:hidden">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-bold text-ink [&::-webkit-details-marker]:hidden">
+              <SlidersHorizontal size={18} aria-hidden="true" />
+              Filtres
+            </summary>
+            <div className="border-t border-border p-4">{panneau}</div>
+          </details>
+
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 id="resultats-titre" className="text-2xl font-bold sm:text-3xl" aria-live="polite">
+                {resultat ? `${resultat.meta.total} annonce${resultat.meta.total > 1 ? 's' : ''}` : 'Recherche…'}{' '}
+                <span className="font-sans text-lg font-semibold tracking-normal text-text-muted">{lieu}</span>
+              </h2>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div role="group" aria-label="Type d'offre" className="flex rounded-full bg-surface p-1">
-              {typesOffre.map((type) => (
+          {pastillesActives.length > 0 && (
+            <div className="mb-8 flex flex-wrap items-center gap-2">
+              {pastillesActives.map(({ libelle, icone, retirer }) => (
                 <button
-                  key={type.libelle}
+                  key={libelle}
                   type="button"
-                  onClick={() => modifierFiltres({ type_offre: type.valeur })}
-                  aria-pressed={filtres.type_offre === type.valeur}
-                  className={`min-h-10 rounded-full px-4 text-sm font-bold transition ${
-                    filtres.type_offre === type.valeur ? 'bg-navy text-white shadow-soft' : 'text-text-muted hover:text-ink'
-                  }`}
+                  onClick={() => modifierFiltres(retirer)}
+                  className="inline-flex min-h-9 items-center gap-2 rounded-full bg-primary-light pr-2.5 pl-3.5 text-sm font-semibold text-primary transition hover:bg-navy hover:text-white"
                 >
-                  {type.libelle}
+                  {createElement(icone, { size: 15, 'aria-hidden': true })}
+                  {libelle}
+                  <X size={15} aria-hidden="true" />
+                  <span className="sr-only">Retirer ce filtre</span>
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => setParametres(new URLSearchParams())}
+                className="min-h-9 px-2 text-sm font-semibold text-text-muted underline-offset-4 transition hover:text-ink hover:underline"
+              >
+                Tout effacer
+              </button>
             </div>
-            {filtresActifs && (
+          )}
+
+          {isLoading && (
+            <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-hidden="true">
+              {Array.from({ length: 9 }, (_, index) => (
+                <li key={index}>
+                  <div className="aspect-[4/3] animate-pulse rounded-2xl bg-surface" />
+                  <div className="mt-3 h-4 w-3/4 animate-pulse rounded bg-surface" />
+                  <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-surface" />
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {resultat && resultat.data.length === 0 && (
+            <div className="flex flex-col items-center rounded-3xl border border-dashed border-border bg-surface/50 px-6 py-20 text-center">
+              <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary-light text-primary">
+                <SearchX size={30} aria-hidden="true" />
+              </span>
+              <h3 className="mt-5 text-2xl font-bold">Aucune annonce trouvée</h3>
+              <p className="mt-2 max-w-md text-text-muted">
+                Essayez une autre ville, élargissez le rayon ou retirez un filtre.
+              </p>
+              {pastillesActives.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setParametres(new URLSearchParams())}
+                  className="mt-6 inline-flex min-h-12 items-center rounded-full bg-navy px-6 font-bold text-white transition hover:bg-primary-hover"
+                >
+                  Voir toutes les annonces
+                </button>
+              )}
+            </div>
+          )}
+
+          {resultat && resultat.data.length > 0 && (
+            <ul
+              className={`grid grid-cols-1 gap-x-6 gap-y-10 transition-opacity sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 ${
+                isFetching ? 'opacity-60' : ''
+              }`}
+            >
+              {resultat.data.map((annonce) => (
+                <li key={annonce.id}>
+                  <CarteAnnonce annonce={annonce} />
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {resultat && resultat.meta.last_page > 1 && (
+            <nav aria-label="Pagination" className="mt-14 flex items-center justify-center gap-2">
               <button
                 type="button"
-                onClick={() => setParametres(new URLSearchParams())}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-text-muted transition hover:text-ink"
+                disabled={resultat.meta.current_page <= 1}
+                onClick={() => modifierFiltres({ page: resultat.meta.current_page - 1 })}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border transition hover:border-primary disabled:opacity-40"
               >
-                <X size={16} aria-hidden="true" />
-                Effacer les filtres
+                <ChevronLeft size={18} aria-hidden="true" />
+                <span className="sr-only">Page précédente</span>
               </button>
-            )}
-          </div>
-        </div>
-
-        {isLoading && (
-          <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5" aria-hidden="true">
-            {Array.from({ length: 10 }, (_, index) => (
-              <li key={index}>
-                <div className="aspect-[4/3] animate-pulse rounded-2xl bg-surface" />
-                <div className="mt-3 h-4 w-3/4 animate-pulse rounded bg-surface" />
-                <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-surface" />
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {resultat && resultat.data.length === 0 && (
-          <div className="flex flex-col items-center rounded-3xl border border-dashed border-border px-6 py-20 text-center">
-            <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary-light text-primary">
-              <SearchX size={30} aria-hidden="true" />
-            </span>
-            <h2 className="mt-5 text-2xl font-bold">Aucune annonce trouvée</h2>
-            <p className="mt-2 max-w-md text-text-muted">
-              Essayez une autre ville, élargissez le rayon ou retirez un filtre.
-            </p>
-            {filtresActifs && (
+              {resultat.meta.last_page > 7 ? (
+                <span className="px-3 text-sm font-semibold text-ink">
+                  Page {resultat.meta.current_page} sur {resultat.meta.last_page}
+                </span>
+              ) : (
+                Array.from({ length: resultat.meta.last_page }, (_, index) => index + 1).map((numero) => (
+                <button
+                  key={numero}
+                  type="button"
+                  onClick={() => modifierFiltres({ page: numero })}
+                  aria-current={numero === resultat.meta.current_page ? 'page' : undefined}
+                  className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-sm font-bold transition ${
+                    numero === resultat.meta.current_page ? 'bg-navy text-white' : 'text-text hover:bg-surface'
+                  }`}
+                >
+                  {numero}
+                </button>
+                ))
+              )}
               <button
                 type="button"
-                onClick={() => setParametres(new URLSearchParams())}
-                className="mt-6 inline-flex min-h-12 items-center rounded-full bg-navy px-6 font-bold text-white transition hover:bg-primary-hover"
+                disabled={resultat.meta.current_page >= resultat.meta.last_page}
+                onClick={() => modifierFiltres({ page: resultat.meta.current_page + 1 })}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border transition hover:border-primary disabled:opacity-40"
               >
-                Voir toutes les annonces
+                <ChevronRight size={18} aria-hidden="true" />
+                <span className="sr-only">Page suivante</span>
               </button>
-            )}
-          </div>
-        )}
-
-        {resultat && resultat.data.length > 0 && (
-          <ul
-            className={`grid grid-cols-1 gap-x-6 gap-y-10 transition-opacity sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 ${
-              isFetching ? 'opacity-60' : ''
-            }`}
-          >
-            {resultat.data.map((annonce) => (
-              <li key={annonce.id}>
-                <CarteAnnonce annonce={annonce} />
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {resultat && resultat.meta.last_page > 1 && (
-          <nav aria-label="Pagination" className="mt-14 flex items-center justify-center gap-4">
-            <button
-              type="button"
-              disabled={resultat.meta.current_page <= 1}
-              onClick={() => modifierFiltres({ page: resultat.meta.current_page - 1 })}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border transition hover:border-primary disabled:opacity-40"
-            >
-              <ChevronLeft size={18} aria-hidden="true" />
-              <span className="sr-only">Page précédente</span>
-            </button>
-            <span className="text-sm font-semibold text-ink">
-              Page {resultat.meta.current_page} sur {resultat.meta.last_page}
-            </span>
-            <button
-              type="button"
-              disabled={resultat.meta.current_page >= resultat.meta.last_page}
-              onClick={() => modifierFiltres({ page: resultat.meta.current_page + 1 })}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border transition hover:border-primary disabled:opacity-40"
-            >
-              <ChevronRight size={18} aria-hidden="true" />
-              <span className="sr-only">Page suivante</span>
-            </button>
-          </nav>
-        )}
-      </section>
+            </nav>
+          )}
+        </section>
+      </div>
     </div>
   )
 }
