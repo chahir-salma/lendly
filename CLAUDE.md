@@ -8,7 +8,7 @@ Ce fichier est lu automatiquement au début de chaque session. La documentation 
 ## Documentation à lire
 
 - `docs/cahier-des-charges.md` : périmètre fonctionnel du MVP, livrables, sécurité, planning
-- `docs/base-de-donnees.md` : règles de gestion, associations (MCD) et MLD de 23 tables. **Source de vérité pour la base de données**
+- `docs/base-de-donnees.md` : règles de gestion, associations (MCD) et MLD de 24 tables. **Source de vérité pour la base de données**
 
 ## Manière de travailler
 
@@ -24,7 +24,7 @@ Ce fichier est lu automatiquement au début de chaque session. La documentation 
 - **Backend** (`backend/`) : Laravel (dernière version stable), API REST versionnée (`/api/v1`), Sanctum, MySQL 8, Redis (cache, files d'attente), Laravel Reverb (messagerie en temps réel)
 - **Back-office** `/admin` : Filament, dans le projet Laravel, sur un guard séparé (table `administrateur`)
 - **Frontend** (`frontend/`) : React + Vite + TypeScript, projet séparé, mobile-first et responsive, consomme l'API. Appels API centralisés dans un module dédié
-- **Fichiers** : S3 ou compatible (Cloudflare R2, Scaleway...) : espace public pour les photos d'annonces, espace **privé** pour les documents KYC
+- **Fichiers** : Cloudflare R2 (driver S3 de Laravel). Bucket public pour les photos (disque choisi par `PHOTOS_DISK` : `public` en local, `r2` en production ; accès via `App\Support\Stockage`), bucket **privé** pour les documents KYC (étape 7)
 - L'API est conçue pour qu'un client mobile puisse s'y brancher plus tard : aucune logique métier dans les contrôleurs ni dans le front
 
 ## Design
@@ -34,7 +34,7 @@ Il n'y a pas de maquettes : je décris le design écran par écran pendant le d�
 Charte Lendly :
 
 - **Navy `#1E3A5F`** : couleur principale (texte, liens, icônes, fonds foncés), tokens `primary`, `ink` et `navy`
-- **Corail `#F26A3D`** : accent uniquement, réservé au bouton principal (CTA) et à quelques touches ponctuelles, token `accent`
+- **Corail `#F26A3D`** : accent uniquement. Token `accent` pour les touches décoratives sans texte ; token `cta` (`#C94A1F`, contraste AA avec le blanc) pour les boutons principaux
 - **Polices** : Baloo 2 pour le logo et les titres (`font-display`), Plus Jakarta Sans pour le corps de texte
 - **Logo** : `frontend/src/components/Logo.tsx` (icône + « lendly » en code). Sources dans `frontend/src/assets/brand/` (icône navy et blanche)
 
@@ -67,24 +67,43 @@ Chaque dossier a ses propres dépendances (`composer` dans `backend/`, `npm` dan
 
 ## Feuille de route
 
-1. Cadrage : cahier des charges et base de données (fait). Le design sera décrit pendant le développement
-2. **Initialisation et authentification** : projets `backend/` et `frontend/`, migrations du MLD, inscription, connexion, profil utilisateur (prochaine étape)
-3. Annonces : création, photos sur S3, catégories, recherche filtrée avec distance
-4. Réservation : disponibilités, demande, acceptation ou refus, annulation
+1. Cadrage : cahier des charges et base de données (fait)
+2. Initialisation et authentification : projets, migrations, inscription (particulier / professionnel), connexion, profil (fait)
+3. Annonces : création, modification, photos (R2 + miniatures), catégories, recherche filtrée (catégorie, type, ville, distance, secteur) (fait ; reste à brancher les clés R2 quand le bucket sera créé)
+4. **Réservation** : disponibilités, demande, acceptation ou refus sous 24 h, expiration, annulation (prochaine étape)
 5. Messagerie temps réel et notifications (site et e-mail)
 6. Paiement, wallet et commissions
 7. KYC et back-office (utilisateurs, modération, KYC)
 8. Avis, badges, litiges, support, codes QR
-9. Landing page et pages légales
+9. Landing page et pages légales (accueil, Comment ça marche, Notre histoire et Contact faits ; pages légales à faire)
 10. Recette, sécurité, mise en production
 
 ## Décisions ouvertes (demander avant de trancher)
 
 - Front : React classique (Vite) ou Next.js, selon l'importance du référencement (SEO) des annonces publiques
-- Prestataire de paiement compatible avec le Maroc (CMI, Payzone...) et taux de commission
+- Prestataire de paiement compatible avec le Maroc (CMI, Payzone...)
 - Règles réglementaires du wallet (registre interne, sans retrait dans le MVP) et déclaration CNDP (loi 09-08)
 - Liste définitive des secteurs d'activité (liste provisoire dans `SecteurActiviteSeeder`, à confirmer avec le client)
 
+## Décisions prises
+
+- **Vérification d'identité** : obligatoire pour prêter **et** pour emprunter (aucun échange avant `statut_kyc = verifie`). Déjà appliquée à la publication d'annonce (`AnnoncePolicy::create`).
+- **Commission** : 15 % au lancement, prélevée sur le propriétaire (déduite de son versement). Taux stocké dans la table `parametre` (clé `taux_commission`), jamais codé en dur.
+- **Annulation** : voir la règle de gestion 10 de `docs/base-de-donnees.md` (gratuite avant acceptation ; après acceptation, litige si moins de 24 h avant la remise ou si c'est le propriétaire qui annule).
+- **Stockage** : Cloudflare R2 plutôt qu'AWS S3.
+
 ## Commandes
 
-À compléter au fur et à mesure de l'initialisation (lancer l'API, le front, les tests, le lint, les migrations).
+Backend (depuis `backend/`) :
+
+- `php artisan serve` : lancer l'API (http://localhost:8000)
+- `php artisan migrate` / `php artisan migrate:fresh --seed` : migrations / base de démo complète
+- `php artisan test` : tests ; `vendor/bin/pint` : formatage PHP
+- `php artisan annonce:publier {id}` : publier une annonce (provisoire, en attendant le back-office)
+- `php artisan utilisateur:verifier {email}` : marquer un utilisateur comme vérifié (provisoire, en attendant le KYC)
+- `php artisan photos:generer-variantes` : générer les miniatures manquantes (extension PHP GD requise)
+
+Frontend (depuis `frontend/`) :
+
+- `npm run dev` : lancer le site (http://localhost:5173)
+- `npm run build` : typecheck + build ; `npm run lint` : ESLint ; `npm run format` : Prettier

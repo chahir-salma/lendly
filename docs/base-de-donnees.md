@@ -13,17 +13,18 @@ Source de vérité pour les migrations, les modèles Eloquent et les relations. 
 7. Une annonce n'est visible publiquement qu'après modération par un administrateur (statut publiée).
 8. Une réservation lie un emprunteur à une annonce sur une période comprise dans une plage de disponibilité, sans chevaucher une autre réservation acceptée. Un propriétaire ne peut pas réserver sa propre annonce.
 9. Le propriétaire a 24 h après la création d'une demande de réservation pour l'accepter ou la refuser. Sans réponse dans ce délai, la demande passe au statut expirée : ce n'est pas un refus. L'emprunteur est notifié et peut refaire une demande.
-10. Le prix total est égal au prix par jour multiplié par le nombre de jours. Le taux et le montant de la commission sont figés dans la réservation au moment où elle est créée.
-11. Une réservation peut avoir plusieurs tentatives de paiement. Le résultat est confirmé par le prestataire de paiement (webhook).
-12. Le wallet est un registre interne : un solde et un historique de mouvements (crédit ou débit). Chaque mouvement garde le solde après opération et peut référencer une réservation.
-13. Pour la vérification d'identité, l'utilisateur envoie sa CIN (recto et verso) et un selfie ; son statut passe de non vérifié à en attente. Un administrateur vérifie le dossier ou le déclare à compléter (avec un motif : pièces manquantes ou illisibles). Il n'y a pas de refus définitif : un dossier à compléter peut être déposé à nouveau et repasse en attente.
-14. Une conversation relie un utilisateur intéressé au propriétaire d'une annonce. Il n'en existe qu'une par couple (annonce, utilisateur), et elle contient les messages.
-15. Un avis (note de 1 à 5) n'est possible qu'après une réservation terminée. Chaque participant en laisse au plus un par réservation, à l'autre participant.
-16. Un litige concerne une réservation. Il est ouvert par un participant et pris en charge par un administrateur.
-17. Un badge est attribué à un utilisateur selon une règle définie. On garde la date d'obtention.
-18. Un code QR est généré par un administrateur puis associé à une annonce : une annonce a au plus un code QR, et un code QR est associé à au plus une annonce.
-19. Un administrateur a un seul rôle, qui définit ses permissions. Ses actions sensibles sont journalisées, y compris la consultation des documents KYC.
-20. Un ticket de support est créé par un utilisateur et traité par un administrateur. Chaque utilisateur reçoit ses propres notifications.
+10. Annulation : tant que le propriétaire n'a pas accepté, l'emprunteur peut annuler gratuitement, et le propriétaire ne peut que refuser (pas d'« annulation » de sa part). Après acceptation, l'emprunteur peut encore annuler ; à moins de 24 h de la date de remise prévue, il n'y a pas de remboursement automatique et la réservation part en litige (traité manuellement par un administrateur pour le MVP). Une annulation par le propriétaire après acceptation part elle aussi en litige.
+11. Le prix total est égal au prix par jour multiplié par le nombre de jours. La commission de la plateforme est prélevée sur le propriétaire : l'emprunteur paie le prix total, le propriétaire perçoit le prix total moins la commission. Le taux (15 % au lancement) est lu dans la table `parametre` ; le taux et le montant de la commission sont figés dans la réservation au moment où elle est créée.
+12. Une réservation peut avoir plusieurs tentatives de paiement. Le résultat est confirmé par le prestataire de paiement (webhook).
+13. Le wallet est un registre interne : un solde et un historique de mouvements (crédit ou débit). Chaque mouvement garde le solde après opération et peut référencer une réservation.
+14. Aucun échange avant vérification : tant que son statut de vérification n'est pas « vérifié », un utilisateur ne peut ni prêter (publier une annonce) ni emprunter (demander une réservation). Pour la vérification d'identité, l'utilisateur envoie sa CIN (recto et verso) et un selfie ; son statut passe de non vérifié à en attente. Un administrateur vérifie le dossier ou le déclare à compléter (avec un motif : pièces manquantes ou illisibles). Il n'y a pas de refus définitif : un dossier à compléter peut être déposé à nouveau et repasse en attente.
+15. Une conversation relie un utilisateur intéressé au propriétaire d'une annonce. Il n'en existe qu'une par couple (annonce, utilisateur), et elle contient les messages.
+16. Un avis (note de 1 à 5) n'est possible qu'après une réservation terminée. Chaque participant en laisse au plus un par réservation, à l'autre participant.
+17. Un litige concerne une réservation. Il est ouvert par un participant et pris en charge par un administrateur.
+18. Un badge est attribué à un utilisateur selon une règle définie. On garde la date d'obtention.
+19. Un code QR est généré par un administrateur puis associé à une annonce : une annonce a au plus un code QR, et un code QR est associé à au plus une annonce.
+20. Un administrateur a un seul rôle, qui définit ses permissions. Ses actions sensibles sont journalisées, y compris la consultation des documents KYC.
+21. Un ticket de support est créé par un utilisateur et traité par un administrateur. Chaque utilisateur reçoit ses propres notifications.
 
 ## Associations et cardinalités (MCD)
 
@@ -63,7 +64,7 @@ Source de vérité pour les migrations, les modèles Eloquent et les relations. 
 
 Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurrences de l'autre entité lui sont liées.
 
-## MLD : 23 tables
+## MLD : 24 tables
 
 ### Comptes, vérification et administration
 
@@ -97,7 +98,7 @@ Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurren
 - `code_qr` ( **id_qr**, code, statut, date_generation, date_association, #id_annonce (nullable, unique) → annonce, #id_admin → administrateur )
   - code UNIQUE. statut : genere, associe, desactive. id_annonce UNIQUE et NULL tant que non associé.
 - `reservation` ( **id_reservation**, date_debut, date_fin, nombre_jours, prix_total, taux_commission, montant_commission, statut, date_creation, #id_emprunteur → utilisateur, #id_annonce → annonce )
-  - statut : en_attente, acceptee, refusee, expiree, annulee, en_cours, terminee. Le propriétaire est celui de l'annonce. Une demande en_attente sans réponse 24 h après date_creation passe à expiree (tâche planifiée) et l'emprunteur est notifié.
+  - statut : en_attente, acceptee, refusee, expiree, annulee, en_cours, terminee. Le propriétaire est celui de l'annonce. Une demande en_attente sans réponse 24 h après date_creation passe à expiree (tâche planifiée) et l'emprunteur est notifié. taux_commission est copié depuis `parametre` à la création ; montant_commission = prix_total × taux / 100 (déduit du versement au propriétaire).
 
 ### Paiement et wallet
 
@@ -123,6 +124,8 @@ Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurren
   - note entre 1 et 5. UNIQUE (id_reservation, id_auteur) : au plus un avis par participant et par réservation.
 - `litige` ( **id_litige**, motif, description, statut, resolution, date_ouverture, date_cloture, #id_reservation → reservation, #id_demandeur → utilisateur, #id_admin (nullable) → administrateur )
   - statut : ouvert, en_cours, resolu, clos. id_admin NULL tant que non pris en charge.
+- `parametre` ( **id_parametre**, cle, valeur, description )
+  - cle UNIQUE. Paramètres métier modifiables depuis le back-office, jamais codés en dur. Clé de départ : `taux_commission` = 15 (en %).
 - `ticket_support` ( **id_ticket**, sujet, message, statut, reponse, date_creation, date_reponse, #id_utilisateur → utilisateur, #id_admin (nullable) → administrateur )
   - statut : ouvert, en_cours, ferme. id_admin NULL tant que non traité.
 
