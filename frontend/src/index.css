@@ -23,8 +23,8 @@
   --color-text: #34465c;
   --color-text-muted: #6b7a8c;
   --color-bg: #ffffff;
-  --color-surface: #f5f7fa;
-  --color-border: #e2e7ee;
+  --color-surface: #eef2f8;
+  --color-border: #dde4ee;
 
   --color-primary: #1e3a5f;
   --color-primary-hover: #152b47;
@@ -114,6 +114,15 @@
  * les utilitaires Tailwind (ex. text-white sur un lien ou un titre).
  */
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Les ancres (#a-propos...) ne passent pas sous la navbar collante */
+  [id] {
+    scroll-margin-top: 5.5rem;
+  }
+
   body {
     color-scheme: light dark;
     color: var(--color-text);

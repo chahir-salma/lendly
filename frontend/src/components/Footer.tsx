@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { EMAIL_CONTACT, RESEAUX_SOCIAUX, TELEPHONE_CONTACT, lienTelephone } from '../lib/coordonnees'
 import { Logo } from './Logo'
 
-const classeLien = 'text-text-muted no-underline transition hover:text-primary'
+const classeLien = 'text-white/75 no-underline transition hover:text-white'
 
 interface IconeReseauProps {
   href: string
@@ -18,7 +18,7 @@ function IconeReseau({ href, libelle, children }: IconeReseauProps) {
       aria-label={libelle}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-primary transition hover:border-primary hover:bg-primary-light"
+      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition hover:border-white/40 hover:bg-white/10"
     >
       <svg
         viewBox="0 0 24 24"
@@ -39,17 +39,17 @@ function IconeReseau({ href, libelle, children }: IconeReseauProps) {
 
 export function Footer() {
   return (
-    <footer id="contact" className="mt-auto border-t border-border bg-surface">
+    <footer id="contact" className="mt-auto bg-navy text-white/75">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Logo size={28} />
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-text-muted">
+          <Logo size={28} className="text-white" />
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/75">
             Louez, prêtez et empruntez des objets entre particuliers et professionnels vérifiés.
           </p>
         </div>
 
         <nav aria-label="Liens du pied de page">
-          <h2 className="mb-3 text-base">Découvrir</h2>
+          <h2 className="mb-3 text-base text-white">Découvrir</h2>
           <ul className="flex flex-col gap-2 text-sm">
             <li>
               <Link to="/annonces" className={classeLien}>
@@ -57,25 +57,25 @@ export function Footer() {
               </Link>
             </li>
             <li>
-              <a href="/#comment-ca-marche" className={classeLien}>
+              <Link to={{ pathname: '/', hash: '#comment-ca-marche' }} className={classeLien}>
                 Comment ça marche
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="/#a-propos" className={classeLien}>
+              <Link to={{ pathname: '/', hash: '#a-propos' }} className={classeLien}>
                 À propos
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="/#faq" className={classeLien}>
+              <Link to={{ pathname: '/', hash: '#faq' }} className={classeLien}>
                 FAQ
-              </a>
+              </Link>
             </li>
           </ul>
         </nav>
 
         <div>
-          <h2 className="mb-3 text-base">Contact</h2>
+          <h2 className="mb-3 text-base text-white">Contact</h2>
           <ul className="flex flex-col gap-2 text-sm">
             <li>
               <a href={lienTelephone(TELEPHONE_CONTACT)} className={classeLien}>
@@ -93,7 +93,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h2 className="mb-3 text-base">Suivez-nous</h2>
+          <h2 className="mb-3 text-base text-white">Suivez-nous</h2>
           <div className="flex gap-2">
             <IconeReseau href={RESEAUX_SOCIAUX.facebook} libelle="Lendly sur Facebook">
               <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
@@ -112,7 +112,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-border px-4 py-5 text-center text-sm text-text-muted">
+      <div className="border-t border-white/10 px-4 py-5 text-center text-sm text-white/60">
         &copy; {new Date().getFullYear()} Lendly. Tous droits réservés.
       </div>
     </footer>
