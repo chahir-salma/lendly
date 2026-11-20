@@ -17,6 +17,7 @@ class AuthService
     public function __construct(
         private readonly UtilisateurRepositoryInterface $utilisateurRepository,
         private readonly WalletRepositoryInterface $walletRepository,
+        private readonly TypeCompteService $typeCompteService,
     ) {}
 
     /**
@@ -27,8 +28,12 @@ class AuthService
      */
     public function register(array $donnees): Utilisateur
     {
+        $donnees = $this->typeCompteService->normaliser($donnees);
+
         return DB::transaction(function () use ($donnees) {
             $utilisateur = $this->utilisateurRepository->create([
+                'type_compte' => $donnees['type_compte'],
+                'id_secteur' => $donnees['id_secteur'],
                 'nom' => $donnees['nom'],
                 'prenom' => $donnees['prenom'],
                 'email' => $donnees['email'],

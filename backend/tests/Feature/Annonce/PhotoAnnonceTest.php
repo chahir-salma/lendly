@@ -115,4 +115,56 @@ class PhotoAnnonceTest extends TestCase
 
         $response->assertStatus(403);
     }
+
+    public function test_les_urls_des_variantes_retombent_sur_l_original_sans_variante(): void
+    {
+        Storage::fake('public');
+        $proprietaire = Utilisateur::factory()->create();
+        $annonce = $this->creerAnnonce($proprietaire);
+
+        // Fichier qui n'est pas une vraie image : aucune variante possible.
+        $response = $this->actingAs($proprietaire)->postJson("/api/v1/annonces/{$annonce->id_annonce}/photos", [
+            'photo' => UploadedFile::fake()->create('photo.jpg', 100, 'image/jpeg'),
+        ]);
+
+        $response->assertCreated();
+        $url = $response->json('data.url');
+        $response->assertJsonPath('data.url_miniature', $url);
+        $response->assertJsonPath('data.url_moyenne', $url);
+    }
+
+    public function test_les_variantes_sont_generees_avec_gd(): void
+    {
+        if (! extension_loaded('gd')) {
+            $this->markTestSkipped('Extension GD absente.');
+        }
+
+        Storage::fake('public');
+        $proprietaire = Utilisateur::factory()->create();
+        $annonce = $this->creerAnnonce($proprietaire);
+
+        $response = $this->actingAs($proprietaire)->postJson("/api/v1/annonces/{$annonce->id_annonce}/photos", [
+            'photo' => UploadedFile::fake()->image('photo.jpg', 2000, 1500),
+        ]);
+
+        $response->assertCreated();
+        $photo = $annonce->photos()->first();
+        $this->assertNotNull($photo->chemin_miniature);
+        Storage::disk('public')->assertExists([$photo->chemin_miniature, $photo->chemin_moyenne]);
+        $this->assertSame(480, getimagesizefromstring(Storage::disk('public')->get($photo->chemin_miniature))[0]);
+    }
+
+    public function test_ajouter_une_photo_a_une_annonce_publiee_la_repasse_en_moderation(): void
+    {
+        Storage::fake('public');
+        $proprietaire = Utilisateur::factory()->create();
+        $annonce = $this->creerAnnonce($proprietaire);
+        $annonce->update(['statut' => StatutAnnonce::Publiee]);
+
+        $this->actingAs($proprietaire)->postJson("/api/v1/annonces/{$annonce->id_annonce}/photos", [
+            'photo' => UploadedFile::fake()->create('photo.jpg', 100, 'image/jpeg'),
+        ])->assertCreated();
+
+        $this->assertSame(StatutAnnonce::EnModeration, $annonce->fresh()->statut);
+    }
 }

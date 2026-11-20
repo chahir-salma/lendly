@@ -1,3 +1,5 @@
+import type { TypeCompte } from './utilisateur'
+
 export interface InscriptionPayload {
   nom: string
   prenom: string
@@ -5,6 +7,8 @@ export interface InscriptionPayload {
   telephone: string
   mot_de_passe: string
   mot_de_passe_confirmation: string
+  type_compte: TypeCompte
+  id_secteur: number | null
 }
 
 export interface ConnexionPayload {

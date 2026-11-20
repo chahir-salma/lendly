@@ -15,6 +15,8 @@ class Photo extends Model
 
     protected $fillable = [
         'chemin',
+        'chemin_miniature',
+        'chemin_moyenne',
         'ordre',
         'est_principale',
         'id_annonce',

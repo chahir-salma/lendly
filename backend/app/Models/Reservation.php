@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatutReservation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -28,6 +29,7 @@ class Reservation extends Model
     protected function casts(): array
     {
         return [
+            'statut' => StatutReservation::class,
             'date_debut' => 'date',
             'date_fin' => 'date',
             'date_creation' => 'datetime',

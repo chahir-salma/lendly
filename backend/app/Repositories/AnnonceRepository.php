@@ -47,6 +47,11 @@ class AnnonceRepository implements AnnonceRepositoryInterface
             $base->where('type_offre', $filtres['type_offre']);
         }
 
+        // Secteur d'activite du proprietaire (comptes professionnels).
+        if (! empty($filtres['id_secteur'])) {
+            $base->whereHas('proprietaire', fn ($proprietaire) => $proprietaire->where('id_secteur', $filtres['id_secteur']));
+        }
+
         if (! empty($filtres['ville'])) {
             $base->where('ville', 'like', '%'.$filtres['ville'].'%');
         }

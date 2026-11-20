@@ -4,12 +4,16 @@ import { ProtectedRoute } from '../context/ProtectedRoute'
 import { CreerAnnonce } from '../features/annonces/pages/CreerAnnonce'
 import { DetailAnnonce } from '../features/annonces/pages/DetailAnnonce'
 import { MesAnnonces } from '../features/annonces/pages/MesAnnonces'
+import { ModifierAnnonce } from '../features/annonces/pages/ModifierAnnonce'
 import { Recherche } from '../features/annonces/pages/Recherche'
 import { Connexion } from '../features/auth/pages/Connexion'
 import { Inscription } from '../features/auth/pages/Inscription'
 import { MotDePasseOublie } from '../features/auth/pages/MotDePasseOublie'
 import { ReinitialiserMotDePasse } from '../features/auth/pages/ReinitialiserMotDePasse'
+import { Contact } from '../features/contact/pages/Contact'
 import { Accueil } from '../features/landing/pages/Accueil'
+import { CommentCaMarche } from '../features/landing/pages/CommentCaMarche'
+import { NotreHistoire } from '../features/landing/pages/NotreHistoire'
 import { Profil } from '../features/profil/pages/Profil'
 
 export const router = createBrowserRouter([
@@ -19,6 +23,18 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <Accueil />,
+      },
+      {
+        path: '/comment-ca-marche',
+        element: <CommentCaMarche />,
+      },
+      {
+        path: '/notre-histoire',
+        element: <NotreHistoire />,
+      },
+      {
+        path: '/contact',
+        element: <Contact />,
       },
       {
         path: '/inscription',
@@ -54,6 +70,10 @@ export const router = createBrowserRouter([
           {
             path: '/annonces/creer',
             element: <CreerAnnonce />,
+          },
+          {
+            path: '/annonces/:id/modifier',
+            element: <ModifierAnnonce />,
           },
           {
             path: '/mes-annonces',

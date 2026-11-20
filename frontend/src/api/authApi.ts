@@ -26,16 +26,12 @@ export async function deconnecter(): Promise<void> {
   await api.post('/api/v1/logout')
 }
 
-export async function demanderReinitialisationMotDePasse(
-  payload: MotDePasseOubliePayload,
-): Promise<void> {
+export async function demanderReinitialisationMotDePasse(payload: MotDePasseOubliePayload): Promise<void> {
   await obtenirCookieCsrf()
   await api.post('/api/v1/forgot-password', payload)
 }
 
-export async function reinitialiserMotDePasse(
-  payload: ReinitialiserMotDePassePayload,
-): Promise<void> {
+export async function reinitialiserMotDePasse(payload: ReinitialiserMotDePassePayload): Promise<void> {
   await obtenirCookieCsrf()
   await api.post('/api/v1/reset-password', payload)
 }

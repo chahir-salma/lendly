@@ -1,8 +1,12 @@
+import type { TypeCompte } from './utilisateur'
+
 export interface MiseAJourProfilPayload {
   nom?: string
   prenom?: string
   telephone?: string
   ville?: string | null
+  type_compte?: TypeCompte
+  id_secteur?: number | null
 }
 
 export interface ChangerMotDePassePayload {

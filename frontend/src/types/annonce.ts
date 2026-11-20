@@ -7,6 +7,10 @@ export type StatutAnnonce = 'brouillon' | 'en_moderation' | 'publiee' | 'refusee
 export interface Photo {
   id: number
   url: string
+  /** Variante 480 px (l'original si elle n'existe pas). */
+  url_miniature: string
+  /** Variante 1200 px (l'original si elle n'existe pas). */
+  url_moyenne: string
   ordre: number
   est_principale: boolean
 }
@@ -39,6 +43,7 @@ export interface Annonce {
 export interface RechercheAnnoncesPayload {
   id_categorie?: number
   type_offre?: TypeOffre
+  id_secteur?: number
   ville?: string
   latitude?: number
   longitude?: number

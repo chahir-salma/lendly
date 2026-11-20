@@ -1,149 +1,88 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
-import type { ChangeEvent } from 'react'
-import { useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
-import { z } from 'zod'
+import { useForm, useWatch } from 'react-hook-form'
+import { ShieldCheck } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '../../../components/Button'
 import { FormError } from '../../../components/FormError'
 import { Layout } from '../../../components/Layout'
-import { TextField } from '../../../components/TextField'
+import { useAuth } from '../../../hooks/useAuth'
 import { extraireMessageErreur } from '../../../lib/erreurs'
-import type { Annonce } from '../../../types/annonce'
-import { useCategories } from '../hooks/useCategories'
+import type { StatutKyc } from '../../../types/utilisateur'
+import { ChampsAnnonce } from '../components/ChampsAnnonce'
 import { useCreateAnnonce } from '../hooks/useCreateAnnonce'
-import { useUploadAnnoncePhoto } from '../hooks/useUploadAnnoncePhoto'
+import { schemaAnnonce } from '../lib/formulaireAnnonce'
+import type { FormulaireAnnonce, FormulaireAnnonceSaisie } from '../lib/formulaireAnnonce'
 
-const schemaAnnonce = z.object({
-  titre: z.string().min(1, 'Le titre est requis.'),
-  description: z.string().min(1, 'La description est requise.'),
-  type_offre: z.enum(['location', 'pret']),
-  prix_par_jour: z.coerce.number().min(0).optional(),
-  ville: z.string().optional(),
-  id_categorie: z.coerce.number().min(1, 'La categorie est requise.'),
-})
-
-type FormulaireAnnonceSaisie = z.input<typeof schemaAnnonce>
-type FormulaireAnnonce = z.output<typeof schemaAnnonce>
+const messagesVerification: Record<Exclude<StatutKyc, 'verifie'>, string> = {
+  non_verifie:
+    'Pour la sécurité de tous, chaque membre doit faire vérifier son identité (CIN et selfie) avant de prêter ou d’emprunter. L’envoi des pièces sera bientôt disponible depuis votre profil.',
+  en_attente: 'Votre dossier est en cours de vérification par notre équipe. Vous pourrez publier dès sa validation.',
+  a_completer:
+    'Votre dossier de vérification est à compléter : une pièce manque ou est illisible. Renvoyez-la depuis votre profil pour pouvoir publier.',
+}
 
 export function CreerAnnonce() {
   const navigate = useNavigate()
-  const { data: categories } = useCategories()
+  const { utilisateur } = useAuth()
   const { mutate: creer, isPending, error } = useCreateAnnonce()
-  const [annonceCreee, setAnnonceCreee] = useState<Annonce | null>(null)
-  const uploadPhoto = useUploadAnnoncePhoto(annonceCreee?.id ?? 0)
 
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors },
   } = useForm<FormulaireAnnonceSaisie, unknown, FormulaireAnnonce>({
     resolver: zodResolver(schemaAnnonce),
     defaultValues: { type_offre: 'location' },
   })
+  const typeOffre = useWatch({ control, name: 'type_offre' })
 
-  const typeOffre = watch('type_offre')
-
-  const onSubmit = (donnees: FormulaireAnnonce) => {
-    creer(donnees, { onSuccess: (annonce) => setAnnonceCreee(annonce) })
-  }
-
-  const onAjouterPhoto = (evenement: ChangeEvent<HTMLInputElement>) => {
-    const fichier = evenement.target.files?.[0]
-    if (fichier) {
-      uploadPhoto.mutate(fichier)
-    }
-  }
-
-  if (annonceCreee) {
+  // Preter exige une identite verifiee (le serveur refuse aussi la creation).
+  if (utilisateur && utilisateur.statut_kyc !== 'verifie') {
     return (
-      <Layout>
-        <h1 className="text-2xl">Annonce creee</h1>
-        <p className="mb-4">Votre annonce « {annonceCreee.titre} » a ete envoyee a la moderation.</p>
-        <div className="mb-4 flex flex-col gap-1 text-left">
-          <label htmlFor="photo" className="text-sm font-semibold text-text">
-            Ajouter une photo
-          </label>
-          <input id="photo" type="file" accept="image/*" onChange={onAjouterPhoto} />
+      <Layout wide>
+        <div className="mx-auto max-w-2xl rounded-3xl border border-border bg-bg p-8 text-center shadow-soft sm:p-12">
+          <span className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary-light text-primary">
+            <ShieldCheck size={30} aria-hidden="true" />
+          </span>
+          <h1 className="mt-6 text-3xl font-bold">Vérification d’identité requise</h1>
+          <p className="mt-3 text-text-muted">{messagesVerification[utilisateur.statut_kyc]}</p>
+          <Link
+            to="/annonces"
+            className="mt-8 inline-flex min-h-12 items-center rounded-full bg-navy px-6 font-bold text-white no-underline transition hover:bg-primary-hover"
+          >
+            Parcourir les annonces
+          </Link>
         </div>
-        <FormError message={uploadPhoto.error ? extraireMessageErreur(uploadPhoto.error) : null} />
-        <Button type="button" onClick={() => navigate('/mes-annonces')}>
-          Voir mes annonces
-        </Button>
       </Layout>
     )
   }
 
+  // Une fois creee, l'annonce s'ouvre en modification pour ajouter les photos.
+  const onSubmit = (donnees: FormulaireAnnonce) => {
+    creer(donnees, {
+      onSuccess: (annonce) => navigate(`/annonces/${annonce.id}/modifier`, { state: { vientDEtreCreee: true } }),
+    })
+  }
+
   return (
-    <Layout>
-      <h1 className="mb-6 text-2xl">Creer une annonce</h1>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <FormError message={error ? extraireMessageErreur(error) : null} />
-        <TextField label="Titre" erreur={errors.titre?.message} {...register('titre')} />
-
-        <div className="mb-4 flex flex-col gap-1 text-left">
-          <label htmlFor="description" className="text-sm font-semibold text-text">
-            Description
-          </label>
-          <textarea
-            id="description"
-            className="min-h-28 rounded-xl border border-border bg-bg px-3 py-2 text-text transition focus:border-primary focus:ring-4 focus:ring-primary-light focus:outline-none"
-            {...register('description')}
-          />
-          {errors.description && <p className="text-xs text-error">{errors.description.message}</p>}
-        </div>
-
-        <div className="mb-4 flex flex-col gap-1 text-left">
-          <label htmlFor="type_offre" className="text-sm font-semibold text-text">
-            Type d'offre
-          </label>
-          <select
-            id="type_offre"
-            className="min-h-11 rounded-xl border border-border bg-bg px-3 text-text focus:border-primary focus:ring-4 focus:ring-primary-light focus:outline-none"
-            {...register('type_offre')}
-          >
-            <option value="location">Location</option>
-            <option value="pret">Pret (gratuit)</option>
-          </select>
-        </div>
-
-        {typeOffre === 'location' && (
-          <TextField
-            label="Prix par jour"
-            type="number"
-            step="0.01"
-            erreur={errors.prix_par_jour?.message}
-            {...register('prix_par_jour')}
-          />
-        )}
-
-        <TextField label="Ville" erreur={errors.ville?.message} {...register('ville')} />
-
-        <div className="mb-4 flex flex-col gap-1 text-left">
-          <label htmlFor="id_categorie" className="text-sm font-semibold text-text">
-            Categorie
-          </label>
-          <select
-            id="id_categorie"
-            className="min-h-11 rounded-xl border border-border bg-bg px-3 text-text focus:border-primary focus:ring-4 focus:ring-primary-light focus:outline-none"
-            defaultValue=""
-            {...register('id_categorie')}
-          >
-            <option value="">Choisir...</option>
-            {categories?.map((categorie) => (
-              <option key={categorie.id} value={categorie.id}>
-                {categorie.nom}
-              </option>
-            ))}
-          </select>
-          {errors.id_categorie && <p className="text-xs text-error">{errors.id_categorie.message}</p>}
-        </div>
-
-        <Button type="submit" disabled={isPending}>
-          {isPending ? 'Creation...' : "Creer l'annonce"}
-        </Button>
-      </form>
+    <Layout wide>
+      <div className="mx-auto max-w-3xl">
+        <h1 className="text-3xl font-bold sm:text-4xl">Publier un objet</h1>
+        <p className="mt-2 mb-8 text-text-muted">
+          Décrivez votre objet. Vous ajouterez les photos à l’étape suivante, puis l’annonce partira en modération.
+        </p>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8"
+        >
+          <FormError message={error ? extraireMessageErreur(error) : null} />
+          <ChampsAnnonce register={register} errors={errors} typeOffre={typeOffre} />
+          <Button type="submit" disabled={isPending}>
+            {isPending ? 'Création…' : 'Continuer : ajouter des photos'}
+          </Button>
+        </form>
+      </div>
     </Layout>
   )
 }

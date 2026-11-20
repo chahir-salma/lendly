@@ -4,14 +4,17 @@ namespace App\Services;
 
 use App\Models\Utilisateur;
 use App\Repositories\Contracts\UtilisateurRepositoryInterface;
+use App\Support\Stockage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class ProfilService
 {
-    public function __construct(private readonly UtilisateurRepositoryInterface $utilisateurRepository) {}
+    public function __construct(
+        private readonly UtilisateurRepositoryInterface $utilisateurRepository,
+        private readonly TypeCompteService $typeCompteService,
+    ) {}
 
     public function getProfile(Utilisateur $utilisateur): Utilisateur
     {
@@ -23,7 +26,10 @@ class ProfilService
      */
     public function updateProfile(Utilisateur $utilisateur, array $donnees): Utilisateur
     {
-        return $this->utilisateurRepository->update($utilisateur, $donnees);
+        return $this->utilisateurRepository->update(
+            $utilisateur,
+            $this->typeCompteService->normaliser($donnees, $utilisateur),
+        );
     }
 
     /**
@@ -48,14 +54,14 @@ class ProfilService
     {
         $ancienChemin = $utilisateur->photo_profil;
 
-        $chemin = $photo->store('photos-profil', 'public');
+        $chemin = $photo->store('photos-profil', Stockage::nomDisquePhotos());
 
         $utilisateur = $this->utilisateurRepository->update($utilisateur, [
             'photo_profil' => $chemin,
         ]);
 
         if ($ancienChemin) {
-            Storage::disk('public')->delete($ancienChemin);
+            Stockage::photos()->delete($ancienChemin);
         }
 
         return $utilisateur;

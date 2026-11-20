@@ -4,13 +4,17 @@ use App\Http\Controllers\AnnonceController;
 use App\Http\Controllers\AnnoncePhotoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategorieController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\SecteurActiviteController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::get('categories', [CategorieController::class, 'index']);
+    Route::get('secteurs', [SecteurActiviteController::class, 'index']);
     Route::get('annonces', [AnnonceController::class, 'index']);
     Route::get('annonces/{annonce}', [AnnonceController::class, 'show']);
+    Route::post('contact', [ContactController::class, 'store'])->middleware('throttle:contact');
 
     Route::post('register', [AuthController::class, 'register'])->middleware('throttle:register');
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');

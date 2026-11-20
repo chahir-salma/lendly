@@ -52,7 +52,27 @@ class AnnonceService
 
         $donnees['date_modification'] = now();
 
+        if ($annonce->statut === StatutAnnonce::Publiee) {
+            $donnees['statut'] = StatutAnnonce::EnModeration;
+        }
+
         return $this->annonceRepository->update($annonce, $donnees);
+    }
+
+    /**
+     * Regle de gestion 7 : toute modification d'une annonce publiee (y
+     * compris ses photos) la renvoie en moderation, comme une nouvelle
+     * annonce. A appeler apres chaque changement de photo.
+     */
+    public function signalerModification(Annonce $annonce): void
+    {
+        $donnees = ['date_modification' => now()];
+
+        if ($annonce->statut === StatutAnnonce::Publiee) {
+            $donnees['statut'] = StatutAnnonce::EnModeration;
+        }
+
+        $this->annonceRepository->update($annonce, $donnees);
     }
 
     public function supprimer(Annonce $annonce): void

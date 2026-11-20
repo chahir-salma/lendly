@@ -18,7 +18,7 @@ class CreerAnnonceTest extends TestCase
 
     public function test_creation_annonce_location_par_un_utilisateur_authentifie(): void
     {
-        $utilisateur = Utilisateur::factory()->create();
+        $utilisateur = Utilisateur::factory()->verifie()->create();
         $categorie = $this->creerCategorie();
 
         $response = $this->actingAs($utilisateur)->postJson('/api/v1/annonces', [
@@ -36,7 +36,7 @@ class CreerAnnonceTest extends TestCase
 
     public function test_creation_annonce_pret_force_le_prix_a_zero(): void
     {
-        $utilisateur = Utilisateur::factory()->create();
+        $utilisateur = Utilisateur::factory()->verifie()->create();
         $categorie = $this->creerCategorie();
 
         $response = $this->actingAs($utilisateur)->postJson('/api/v1/annonces', [
@@ -68,7 +68,7 @@ class CreerAnnonceTest extends TestCase
 
     public function test_categorie_manquante_est_rejetee(): void
     {
-        $utilisateur = Utilisateur::factory()->create();
+        $utilisateur = Utilisateur::factory()->verifie()->create();
 
         $response = $this->actingAs($utilisateur)->postJson('/api/v1/annonces', [
             'titre' => 'Test',
@@ -79,5 +79,22 @@ class CreerAnnonceTest extends TestCase
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors('id_categorie');
+    }
+
+    public function test_creation_refusee_sans_identite_verifiee(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $categorie = $this->creerCategorie();
+
+        $response = $this->actingAs($utilisateur)->postJson('/api/v1/annonces', [
+            'titre' => 'Perceuse Bosch',
+            'description' => 'Perceuse sans fil',
+            'type_offre' => 'location',
+            'prix_par_jour' => 15,
+            'id_categorie' => $categorie->id_categorie,
+        ]);
+
+        $response->assertForbidden();
+        $this->assertDatabaseCount('annonce', 0);
     }
 }

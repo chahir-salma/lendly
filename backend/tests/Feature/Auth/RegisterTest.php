@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\SecteurActivite;
 use App\Models\Utilisateur;
 use App\Models\Wallet;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,6 +21,7 @@ class RegisterTest extends TestCase
             'telephone' => '0600000000',
             'mot_de_passe' => 'Password123',
             'mot_de_passe_confirmation' => 'Password123',
+            'type_compte' => 'particulier',
         ], $surcharges);
     }
 
@@ -80,5 +82,48 @@ class RegisterTest extends TestCase
         ]));
 
         $response->assertStatus(429);
+    }
+
+    public function test_inscription_d_un_professionnel_avec_son_secteur(): void
+    {
+        $secteur = SecteurActivite::create(['nom' => 'BTP', 'slug' => 'btp']);
+
+        $response = $this->postJson('/api/v1/register', $this->donneesValides([
+            'type_compte' => 'professionnel',
+            'id_secteur' => $secteur->id_secteur,
+        ]));
+
+        $response->assertCreated();
+        $response->assertJsonPath('data.type_compte', 'professionnel');
+        $response->assertJsonPath('data.id_secteur', $secteur->id_secteur);
+    }
+
+    public function test_un_professionnel_sans_secteur_est_rejete(): void
+    {
+        $response = $this->postJson('/api/v1/register', $this->donneesValides(['type_compte' => 'professionnel']));
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('id_secteur');
+    }
+
+    public function test_un_particulier_n_a_pas_de_secteur(): void
+    {
+        $secteur = SecteurActivite::create(['nom' => 'BTP', 'slug' => 'btp']);
+
+        $response = $this->postJson('/api/v1/register', $this->donneesValides([
+            'type_compte' => 'particulier',
+            'id_secteur' => $secteur->id_secteur,
+        ]));
+
+        $response->assertCreated();
+        $response->assertJsonPath('data.id_secteur', null);
+    }
+
+    public function test_type_de_compte_obligatoire(): void
+    {
+        $response = $this->postJson('/api/v1/register', $this->donneesValides(['type_compte' => null]));
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('type_compte');
     }
 }

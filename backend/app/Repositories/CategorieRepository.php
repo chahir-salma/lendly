@@ -10,7 +10,11 @@ class CategorieRepository implements CategorieRepositoryInterface
 {
     public function all(): Collection
     {
-        return Categorie::orderBy('nom')->get();
+        // Ordre alphabetique, avec la categorie fourre-tout "autre" en dernier.
+        return Categorie::query()
+            ->orderByRaw("CASE WHEN slug = 'autre' THEN 1 ELSE 0 END")
+            ->orderBy('nom')
+            ->get();
     }
 
     public function findById(int $idCategorie): ?Categorie

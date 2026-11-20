@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Profil;
 
+use App\Models\SecteurActivite;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -108,5 +109,29 @@ class ProfilTest extends TestCase
         ]);
 
         Storage::disk('public')->assertMissing($ancienChemin);
+    }
+
+    public function test_passage_en_compte_professionnel_puis_retour_en_particulier(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $secteur = SecteurActivite::create(['nom' => 'BTP', 'slug' => 'btp']);
+
+        $this->actingAs($utilisateur)->putJson('/api/v1/profil', [
+            'type_compte' => 'professionnel',
+            'id_secteur' => $secteur->id_secteur,
+        ])->assertOk()->assertJsonPath('data.type_compte', 'professionnel');
+
+        $this->actingAs($utilisateur)->putJson('/api/v1/profil', ['type_compte' => 'particulier'])
+            ->assertOk()
+            ->assertJsonPath('data.id_secteur', null);
+    }
+
+    public function test_passage_en_professionnel_sans_secteur_est_rejete(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+
+        $this->actingAs($utilisateur)->putJson('/api/v1/profil', ['type_compte' => 'professionnel'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('id_secteur');
     }
 }

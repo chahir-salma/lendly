@@ -9,9 +9,9 @@ use App\Models\Categorie;
 use App\Models\Photo;
 use App\Models\Utilisateur;
 use App\Models\Wallet;
+use App\Support\Stockage;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -26,7 +26,7 @@ class AnnonceSeeder extends Seeder
 {
     public function run(): void
     {
-        $proprietaires = Utilisateur::factory()->count(6)->create();
+        $proprietaires = Utilisateur::factory()->count(6)->verifie()->create();
 
         foreach ($proprietaires as $proprietaire) {
             Wallet::firstOrCreate(['id_utilisateur' => $proprietaire->id_utilisateur], ['solde' => 0]);
@@ -47,35 +47,34 @@ class AnnonceSeeder extends Seeder
                 ['titre' => 'Betonniere electrique', 'description' => 'Betonniere 140L, ideale pour les petits travaux de maconnerie.', 'type_offre' => 'location', 'prix' => 50, 'mot_cle' => 'cement-mixer'],
                 ['titre' => 'Echelle telescopique', 'description' => 'Echelle aluminium 3,8m, pliable et compacte.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'ladder'],
             ],
-            'electromenager' => [
-                ['titre' => 'Machine a coudre Singer', 'description' => 'Machine a coudre mecanique, ideale pour debuter.', 'type_offre' => 'location', 'prix' => 15, 'mot_cle' => 'sewing-machine'],
-                ['titre' => 'Nettoyeur vapeur', 'description' => 'Nettoyeur vapeur multi-surfaces avec accessoires.', 'type_offre' => 'location', 'prix' => 25, 'mot_cle' => 'steam-cleaner'],
+            'beaute' => [
+                ['titre' => 'Fer a lisser vapeur', 'description' => 'Lisseur vapeur professionnel, plaques ceramique.', 'type_offre' => 'location', 'prix' => 15, 'mot_cle' => 'hair-straightener'],
+                ['titre' => 'Lampe UV manucure', 'description' => 'Lampe LED/UV pour vernis semi-permanent.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'nail-lamp'],
             ],
-            'electronique' => [
-                ['titre' => 'Appareil photo Canon EOS', 'description' => 'Reflex avec objectif 18-55mm, parfait pour un evenement.', 'type_offre' => 'location', 'prix' => 100, 'mot_cle' => 'dslr-camera'],
+            'jardinage' => [
+                ['titre' => 'Tondeuse a gazon', 'description' => 'Tondeuse thermique, coupe 46 cm, bac de ramassage.', 'type_offre' => 'location', 'prix' => 40, 'mot_cle' => 'lawn-mower'],
+                ['titre' => 'Taille-haie electrique', 'description' => 'Taille-haie 600W, lame de 55 cm.', 'type_offre' => 'location', 'prix' => 25, 'mot_cle' => 'hedge-trimmer'],
+                ['titre' => 'Brouette', 'description' => 'Brouette 100L, roue gonflable.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'wheelbarrow'],
+            ],
+            'fete' => [
+                ['titre' => 'Materiel de sonorisation', 'description' => 'Enceintes et micro pour un petit evenement.', 'type_offre' => 'location', 'prix' => 90, 'mot_cle' => 'pa-speakers'],
+                ['titre' => 'Table pliante et chaises', 'description' => 'Lot de 6 chaises et une table, ideal reception.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'folding-table'],
                 ['titre' => 'Projecteur video portable', 'description' => 'Videoprojecteur HD avec enceinte integree.', 'type_offre' => 'location', 'prix' => 60, 'mot_cle' => 'projector'],
                 ['titre' => 'Enceinte Bluetooth JBL', 'description' => 'Pretee pour vos soirees, autonomie 12h.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'bluetooth-speaker'],
-            ],
-            'sport-loisirs' => [
-                ['titre' => 'Velo tout terrain', 'description' => 'VTT taille M, freins a disque, bien entretenu.', 'type_offre' => 'location', 'prix' => 30, 'mot_cle' => 'mountain-bike'],
-                ['titre' => 'Tente de camping 4 places', 'description' => 'Tente impermeable, montage facile.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'camping-tent'],
-                ['titre' => 'Planche de surf', 'description' => 'Planche 6,2 pieds, adaptee aux debutants.', 'type_offre' => 'location', 'prix' => 40, 'mot_cle' => 'surfboard'],
-            ],
-            'mode' => [
                 ['titre' => 'Robe de ceremonie', 'description' => 'Robe longue, taille 38, portee une seule fois.', 'type_offre' => 'location', 'prix' => 80, 'mot_cle' => 'evening-dress'],
                 ['titre' => 'Costume homme', 'description' => 'Costume trois pieces, taille 50.', 'type_offre' => 'location', 'prix' => 60, 'mot_cle' => 'mens-suit'],
             ],
-            'puericulture' => [
-                ['titre' => 'Poussette double', 'description' => 'Poussette compacte et pliable, pour jumeaux ou rapproches.', 'type_offre' => 'location', 'prix' => 35, 'mot_cle' => 'double-stroller'],
-                ['titre' => 'Lit parapluie', 'description' => 'Lit de voyage avec matelas, pret pour un week-end.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'travel-crib'],
-            ],
-            'vehicules' => [
-                ['titre' => 'Scooter electrique', 'description' => 'Scooter equivalent 125cc, ideal pour la ville.', 'type_offre' => 'location', 'prix' => 150, 'mot_cle' => 'electric-scooter'],
-                ['titre' => 'Remorque utilitaire', 'description' => 'Remorque freinee 750kg, attelage standard.', 'type_offre' => 'location', 'prix' => 70, 'mot_cle' => 'utility-trailer'],
+            'camping' => [
+                ['titre' => 'Tente de camping 4 places', 'description' => 'Tente impermeable, montage facile.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'camping-tent'],
+                ['titre' => 'Glaciere electrique', 'description' => 'Glaciere 12V/230V, 25 litres.', 'type_offre' => 'location', 'prix' => 15, 'mot_cle' => 'cooler-box'],
+                ['titre' => 'Rechaud a gaz', 'description' => 'Rechaud deux feux avec cartouche.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'camping-stove'],
             ],
             'autre' => [
-                ['titre' => 'Materiel de sonorisation', 'description' => 'Enceintes et micro pour un petit evenement.', 'type_offre' => 'location', 'prix' => 90, 'mot_cle' => 'pa-speakers'],
-                ['titre' => 'Table pliante et chaises', 'description' => 'Lot de 6 chaises et une table, ideal reception.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'folding-table'],
+                ['titre' => 'Appareil photo Canon EOS', 'description' => 'Reflex avec objectif 18-55mm, parfait pour un evenement.', 'type_offre' => 'location', 'prix' => 100, 'mot_cle' => 'dslr-camera'],
+                ['titre' => 'Velo tout terrain', 'description' => 'VTT taille M, freins a disque, bien entretenu.', 'type_offre' => 'location', 'prix' => 30, 'mot_cle' => 'mountain-bike'],
+                ['titre' => 'Poussette double', 'description' => 'Poussette compacte et pliable, pour jumeaux ou rapproches.', 'type_offre' => 'location', 'prix' => 35, 'mot_cle' => 'double-stroller'],
+                ['titre' => 'Machine a coudre Singer', 'description' => 'Machine a coudre mecanique, ideale pour debuter.', 'type_offre' => 'location', 'prix' => 15, 'mot_cle' => 'sewing-machine'],
+                ['titre' => 'Remorque utilitaire', 'description' => 'Remorque freinee 750kg, attelage standard.', 'type_offre' => 'location', 'prix' => 70, 'mot_cle' => 'utility-trailer'],
             ],
         ];
 
@@ -139,7 +138,7 @@ class AnnonceSeeder extends Seeder
             }
 
             $nomFichier = 'photos-annonces/'.Str::uuid().'.jpg';
-            Storage::disk('public')->put($nomFichier, $reponse->body());
+            Stockage::photos()->put($nomFichier, $reponse->body());
 
             return $nomFichier;
         } catch (\Throwable) {
