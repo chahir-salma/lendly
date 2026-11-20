@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\StatutCompte;
 use App\Enums\StatutKyc;
+use App\Enums\TypeCompte;
 use App\Models\Utilisateur;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -27,6 +28,7 @@ class UtilisateurFactory extends Factory
             'telephone' => fake()->phoneNumber(),
             'mot_de_passe' => Hash::make('Password123'),
             'ville' => fake()->city(),
+            'type_compte' => TypeCompte::Particulier,
             'statut_compte' => StatutCompte::Actif,
             'statut_kyc' => StatutKyc::NonVerifie,
         ];

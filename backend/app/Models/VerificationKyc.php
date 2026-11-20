@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatutKyc;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -18,7 +19,7 @@ class VerificationKyc extends Model
         'chemin_cin_verso',
         'chemin_selfie',
         'statut',
-        'motif_refus',
+        'motif_a_completer',
         'date_decision',
         'id_utilisateur',
         'id_admin',
@@ -27,6 +28,7 @@ class VerificationKyc extends Model
     protected function casts(): array
     {
         return [
+            'statut' => StatutKyc::class,
             'date_soumission' => 'datetime',
             'date_decision' => 'datetime',
         ];

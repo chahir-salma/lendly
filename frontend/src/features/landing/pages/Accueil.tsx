@@ -9,12 +9,10 @@ const EMAIL_CONTACT = 'contact@example.com'
 
 const iconesParSlug: Record<string, string> = {
   outillage: '🛠️',
-  electromenager: '🧺',
-  electronique: '📷',
-  'sport-loisirs': '🚲',
-  mode: '👗',
-  puericulture: '🍼',
-  vehicules: '🚗',
+  beaute: '💅',
+  jardinage: '🌱',
+  fete: '🎉',
+  camping: '⛺',
   autre: '📦',
 }
 

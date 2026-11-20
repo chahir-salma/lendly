@@ -1,0 +1,137 @@
+# Base de données : règles de gestion, associations et MLD
+
+Source de vérité pour les migrations, les modèles Eloquent et les relations. SGBD : MySQL 8. Notation : **clé primaire** en gras, `#clé_étrangère` précédée d'un dièse.
+
+## Règles de gestion
+
+1. Un utilisateur a un seul compte (e-mail unique) et un seul wallet, créé à l'inscription.
+2. Un utilisateur peut publier plusieurs annonces (propriétaire) et réserver les annonces des autres (emprunteur). Ce rôle n'est pas stocké : il se choisit à l'usage, via les actions « Je prête » / « J'emprunte » de l'interface. Dans le code, on parle de propriétaire et d'emprunteur (dans l'interface : offreur et demandeur).
+3. Le type de compte (particulier ou professionnel) est indépendant du rôle. Un professionnel a un et un seul secteur d'activité (BTP, événementiel…) ; un particulier n'en a pas. Le secteur sert de filtre de recherche, en plus de la catégorie de l'annonce.
+4. Les catégories et les secteurs d'activité sont des données gérées depuis le back-office, jamais codées en dur.
+5. Une annonce appartient à un seul propriétaire et à une seule catégorie. Elle a une ou plusieurs photos (dont une principale) et des plages de disponibilité.
+6. Une annonce est de type location (prix par jour) ou prêt (gratuit). Emprunter, c'est réserver une annonce de type prêt.
+7. Une annonce n'est visible publiquement qu'après modération par un administrateur (statut publiée).
+8. Une réservation lie un emprunteur à une annonce sur une période comprise dans une plage de disponibilité, sans chevaucher une autre réservation acceptée. Un propriétaire ne peut pas réserver sa propre annonce.
+9. Le propriétaire a 24 h après la création d'une demande de réservation pour l'accepter ou la refuser. Sans réponse dans ce délai, la demande passe au statut expirée : ce n'est pas un refus. L'emprunteur est notifié et peut refaire une demande.
+10. Le prix total est égal au prix par jour multiplié par le nombre de jours. Le taux et le montant de la commission sont figés dans la réservation au moment où elle est créée.
+11. Une réservation peut avoir plusieurs tentatives de paiement. Le résultat est confirmé par le prestataire de paiement (webhook).
+12. Le wallet est un registre interne : un solde et un historique de mouvements (crédit ou débit). Chaque mouvement garde le solde après opération et peut référencer une réservation.
+13. Pour la vérification d'identité, l'utilisateur envoie sa CIN (recto et verso) et un selfie ; son statut passe de non vérifié à en attente. Un administrateur vérifie le dossier ou le déclare à compléter (avec un motif : pièces manquantes ou illisibles). Il n'y a pas de refus définitif : un dossier à compléter peut être déposé à nouveau et repasse en attente.
+14. Une conversation relie un utilisateur intéressé au propriétaire d'une annonce. Il n'en existe qu'une par couple (annonce, utilisateur), et elle contient les messages.
+15. Un avis (note de 1 à 5) n'est possible qu'après une réservation terminée. Chaque participant en laisse au plus un par réservation, à l'autre participant.
+16. Un litige concerne une réservation. Il est ouvert par un participant et pris en charge par un administrateur.
+17. Un badge est attribué à un utilisateur selon une règle définie. On garde la date d'obtention.
+18. Un code QR est généré par un administrateur puis associé à une annonce : une annonce a au plus un code QR, et un code QR est associé à au plus une annonce.
+19. Un administrateur a un seul rôle, qui définit ses permissions. Ses actions sensibles sont journalisées, y compris la consultation des documents KYC.
+20. Un ticket de support est créé par un utilisateur et traité par un administrateur. Chaque utilisateur reçoit ses propres notifications.
+
+## Associations et cardinalités (MCD)
+
+| Association | Entité A | Card. A | Entité B | Card. B |
+|---|---|---|---|---|
+| SOUMETTRE | UTILISATEUR | 0,n | VERIFICATION_KYC | 1,1 |
+| VERIFIER | ADMINISTRATEUR | 0,n | VERIFICATION_KYC | 0,1 |
+| AVOIR_ROLE | ROLE | 0,n | ADMINISTRATEUR | 1,1 |
+| OBTENIR (date_obtention) | UTILISATEUR | 0,n | BADGE | 0,n |
+| JOURNALISER | ADMINISTRATEUR | 0,n | JOURNAL_ADMIN | 1,1 |
+| EXERCER | SECTEUR_ACTIVITE | 0,n | UTILISATEUR | 0,1 |
+| PUBLIER | UTILISATEUR | 0,n | ANNONCE | 1,1 |
+| CLASSER | CATEGORIE | 0,n | ANNONCE | 1,1 |
+| ILLUSTRER | ANNONCE | 0,n | PHOTO | 1,1 |
+| DEFINIR | ANNONCE | 0,n | DISPONIBILITE | 1,1 |
+| EFFECTUER | UTILISATEUR | 0,n | RESERVATION | 1,1 |
+| PORTER_SUR | ANNONCE | 0,n | RESERVATION | 1,1 |
+| ASSOCIER | ANNONCE | 0,1 | CODE_QR | 0,1 |
+| GENERER | ADMINISTRATEUR | 0,n | CODE_QR | 1,1 |
+| REGLER | RESERVATION | 0,n | PAIEMENT | 1,1 |
+| DETENIR | UTILISATEUR | 1,1 | WALLET | 1,1 |
+| ENREGISTRER | WALLET | 0,n | MOUVEMENT_WALLET | 1,1 |
+| ORIGINE | RESERVATION | 0,n | MOUVEMENT_WALLET | 0,1 |
+| INITIER | UTILISATEUR | 0,n | CONVERSATION | 1,1 |
+| A_PROPOS_DE | ANNONCE | 0,n | CONVERSATION | 1,1 |
+| CONTENIR | CONVERSATION | 0,n | MESSAGE | 1,1 |
+| ECRIRE | UTILISATEUR | 0,n | MESSAGE | 1,1 |
+| RECEVOIR | UTILISATEUR | 0,n | NOTIFICATION | 1,1 |
+| REDIGER | UTILISATEUR | 0,n | AVIS | 1,1 |
+| ETRE_NOTE | UTILISATEUR | 0,n | AVIS | 1,1 |
+| EVALUER | RESERVATION | 0,2 | AVIS | 1,1 |
+| CONCERNER | RESERVATION | 0,n | LITIGE | 1,1 |
+| OUVRIR | UTILISATEUR | 0,n | LITIGE | 1,1 |
+| TRAITER | ADMINISTRATEUR | 0,n | LITIGE | 0,1 |
+| CREER_TICKET | UTILISATEUR | 0,n | TICKET_SUPPORT | 1,1 |
+| REPONDRE | ADMINISTRATEUR | 0,n | TICKET_SUPPORT | 0,1 |
+
+Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurrences de l'autre entité lui sont liées.
+
+## MLD : 23 tables
+
+### Comptes, vérification et administration
+
+- `utilisateur` ( **id_utilisateur**, nom, prenom, email, telephone, mot_de_passe, photo_profil, ville, type_compte, statut_compte, statut_kyc, date_inscription, #id_secteur (nullable) → secteur_activite )
+  - email UNIQUE. type_compte : particulier (par défaut), professionnel. id_secteur obligatoire si professionnel, NULL si particulier. statut_compte : actif, bloque, en_attente. statut_kyc : non_verifie (état initial), en_attente, verifie, a_completer.
+- `secteur_activite` ( **id_secteur**, nom, slug )
+  - slug UNIQUE. Géré depuis le back-office. Liste provisoire : BTP, Événementiel, Beauté & bien-être, Jardinage & extérieur, Restauration, Autre.
+- `verification_kyc` ( **id_kyc**, chemin_cin_recto, chemin_cin_verso, chemin_selfie, statut, motif_a_completer, date_soumission, date_decision, #id_utilisateur → utilisateur, #id_admin (nullable) → administrateur )
+  - Fichiers dans l'espace S3 privé. statut : en_attente, verifie, a_completer (mêmes valeurs que utilisateur.statut_kyc ; non_verifie ne s'applique qu'à l'utilisateur). Un nouveau dépôt crée une nouvelle ligne en_attente. id_admin reste NULL tant que non traité.
+- `badge` ( **id_badge**, nom, description, icone, regle )
+  - regle : code de la règle d'attribution (ex. 10_locations).
+- `utilisateur_badge` ( **#id_utilisateur**, **#id_badge**, date_obtention )
+  - Table issue de l'association OBTENIR (n-n). Clé primaire composée.
+- `role` ( **id_role**, nom, description )
+  - nom UNIQUE (ex. super_admin, moderateur, support).
+- `administrateur` ( **id_admin**, nom, email, mot_de_passe, actif, date_creation, #id_role → role )
+  - email UNIQUE. Compte séparé des utilisateurs (accès /admin uniquement).
+- `journal_admin` ( **id_journal**, action, cible_type, cible_id, details, adresse_ip, date_action, #id_admin → administrateur )
+  - Traçabilité des actions d'administration (y compris consultation des documents KYC).
+
+### Annonces et réservations
+
+- `categorie` ( **id_categorie**, nom, slug, icone )
+  - slug UNIQUE. Gérée depuis le back-office. Catégories de départ : Outillage, Beauté, Jardinage, Fête, Camping, Autre.
+- `annonce` ( **id_annonce**, titre, description, type_offre, prix_par_jour, ville, latitude, longitude, statut, motif_refus, date_creation, date_modification, #id_proprietaire → utilisateur, #id_categorie → categorie )
+  - type_offre : location ou pret (prix_par_jour = 0 pour un prêt). statut : brouillon, en_moderation, publiee, refusee, archivee.
+- `photo` ( **id_photo**, chemin, ordre, est_principale, #id_annonce → annonce )
+  - Fichiers dans l'espace S3 public (miniature et version moyenne générées).
+- `disponibilite` ( **id_disponibilite**, date_debut, date_fin, #id_annonce → annonce )
+  - Plage pendant laquelle l'article peut être réservé. date_fin >= date_debut.
+- `code_qr` ( **id_qr**, code, statut, date_generation, date_association, #id_annonce (nullable, unique) → annonce, #id_admin → administrateur )
+  - code UNIQUE. statut : genere, associe, desactive. id_annonce UNIQUE et NULL tant que non associé.
+- `reservation` ( **id_reservation**, date_debut, date_fin, nombre_jours, prix_total, taux_commission, montant_commission, statut, date_creation, #id_emprunteur → utilisateur, #id_annonce → annonce )
+  - statut : en_attente, acceptee, refusee, expiree, annulee, en_cours, terminee. Le propriétaire est celui de l'annonce. Une demande en_attente sans réponse 24 h après date_creation passe à expiree (tâche planifiée) et l'emprunteur est notifié.
+
+### Paiement et wallet
+
+- `paiement` ( **id_paiement**, montant, statut, reference_passerelle, date_paiement, #id_reservation → reservation )
+  - statut : initie, reussi, echoue, rembourse. Mis à jour par les webhooks du prestataire de paiement.
+- `wallet` ( **id_wallet**, solde, date_maj, #id_utilisateur (unique) → utilisateur )
+  - id_utilisateur UNIQUE (un wallet par utilisateur).
+- `mouvement_wallet` ( **id_mouvement**, type, montant, libelle, solde_apres, date_mouvement, #id_wallet → wallet, #id_reservation (nullable) → reservation )
+  - type : credit ou debit. id_reservation NULL si le mouvement n'est pas lié à une réservation.
+
+### Messagerie et notifications
+
+- `conversation` ( **id_conversation**, date_creation, #id_initiateur → utilisateur, #id_annonce → annonce )
+  - UNIQUE (id_annonce, id_initiateur). L'interlocuteur est le propriétaire de l'annonce.
+- `message` ( **id_message**, contenu, date_envoi, lu_le, #id_conversation → conversation, #id_expediteur → utilisateur )
+  - lu_le NULL tant que le message n'est pas lu.
+- `notification` ( **id_notification**, type, titre, contenu, lue, date_creation, #id_utilisateur → utilisateur )
+  - Affichée dans le site (cloche) et envoyée par e-mail.
+
+### Avis, litiges et support
+
+- `avis` ( **id_avis**, note, commentaire, date_creation, #id_auteur → utilisateur, #id_destinataire → utilisateur, #id_reservation → reservation )
+  - note entre 1 et 5. UNIQUE (id_reservation, id_auteur) : au plus un avis par participant et par réservation.
+- `litige` ( **id_litige**, motif, description, statut, resolution, date_ouverture, date_cloture, #id_reservation → reservation, #id_demandeur → utilisateur, #id_admin (nullable) → administrateur )
+  - statut : ouvert, en_cours, resolu, clos. id_admin NULL tant que non pris en charge.
+- `ticket_support` ( **id_ticket**, sujet, message, statut, reponse, date_creation, date_reponse, #id_utilisateur → utilisateur, #id_admin (nullable) → administrateur )
+  - statut : ouvert, en_cours, ferme. id_admin NULL tant que non traité.
+
+## Conventions pour l'implémentation
+
+- Les noms de tables et de colonnes ci-dessus sont ceux à utiliser dans les migrations (français, snake_case, singulier).
+- Chaque modèle Eloquent définit `$table` et `$primaryKey`, et `$timestamps = false` (les dates sont des colonnes explicites).
+- Le modèle `Utilisateur` remplace `User` : e-mail `email`, mot de passe `mot_de_passe` (surcharger `getAuthPassword()`).
+- Les statuts sont des enums PHP (backed enums) castés dans les modèles ; les valeurs possibles sont dans les remarques de chaque table.
+- Le délai de réponse du propriétaire (24 h) est un paramètre de configuration, pas une constante dans le code.
+- Ajouter des index sur toutes les clés étrangères, sur `annonce(statut, id_categorie)` et un index spatial ou (latitude, longitude) pour la recherche par distance.
+- Contraintes d'unicité : voir les remarques (UNIQUE) de chaque table.

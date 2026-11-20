@@ -21,6 +21,8 @@ class UtilisateurResource extends JsonResource
             'telephone' => $this->telephone,
             'ville' => $this->ville,
             'photo_profil' => $this->photo_profil ? Storage::disk('public')->url($this->photo_profil) : null,
+            'type_compte' => $this->type_compte,
+            'id_secteur' => $this->id_secteur,
             'statut_compte' => $this->statut_compte,
             'statut_kyc' => $this->statut_kyc,
             'date_inscription' => $this->date_inscription,

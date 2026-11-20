@@ -4,9 +4,11 @@ namespace App\Models;
 
 use App\Enums\StatutCompte;
 use App\Enums\StatutKyc;
+use App\Enums\TypeCompte;
 use Illuminate\Auth\Passwords\CanResetPassword;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -31,6 +33,8 @@ class Utilisateur extends Authenticatable implements CanResetPasswordContract
         'mot_de_passe',
         'photo_profil',
         'ville',
+        'type_compte',
+        'id_secteur',
         'statut_compte',
         'statut_kyc',
     ];
@@ -43,6 +47,7 @@ class Utilisateur extends Authenticatable implements CanResetPasswordContract
     protected function casts(): array
     {
         return [
+            'type_compte' => TypeCompte::class,
             'statut_compte' => StatutCompte::class,
             'statut_kyc' => StatutKyc::class,
             'date_inscription' => 'datetime',
@@ -65,5 +70,13 @@ class Utilisateur extends Authenticatable implements CanResetPasswordContract
     public function wallet(): HasOne
     {
         return $this->hasOne(Wallet::class, 'id_utilisateur', 'id_utilisateur');
+    }
+
+    /**
+     * Secteur d'activite, renseigne uniquement pour un compte professionnel.
+     */
+    public function secteur(): BelongsTo
+    {
+        return $this->belongsTo(SecteurActivite::class, 'id_secteur', 'id_secteur');
     }
 }
