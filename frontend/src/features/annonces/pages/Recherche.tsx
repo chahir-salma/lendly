@@ -14,13 +14,27 @@ function classeFiltre(actif: boolean): string {
     : 'block w-full rounded-lg px-2 py-2 text-left text-sm text-text hover:bg-surface'
 }
 
-export function Recherche() {
-  const [parametres] = useSearchParams()
-  const [filtres, setFiltres] = useState<RechercheAnnoncesPayload>({
+function filtresDepuisUrl(parametres: URLSearchParams): RechercheAnnoncesPayload {
+  return {
     ville: parametres.get('ville') ?? undefined,
     id_categorie: parametres.get('id_categorie') ? Number(parametres.get('id_categorie')) : undefined,
-  })
+  }
+}
+
+export function Recherche() {
+  const [parametres] = useSearchParams()
+  const [filtres, setFiltres] = useState<RechercheAnnoncesPayload>(() => filtresDepuisUrl(parametres))
   const [page, setPage] = useState(1)
+
+  // L'URL peut changer sans remonter la page (ex. categorie choisie dans
+  // le menu de la navbar depuis /annonces) : on resynchronise les filtres.
+  const cleUrl = parametres.toString()
+  const [cleUrlPrecedente, setCleUrlPrecedente] = useState(cleUrl)
+  if (cleUrl !== cleUrlPrecedente) {
+    setCleUrlPrecedente(cleUrl)
+    setFiltres(filtresDepuisUrl(parametres))
+    setPage(1)
+  }
   const { data: categories } = useCategories()
   const { data: resultat, isLoading } = useAnnonces({ ...filtres, page })
 
