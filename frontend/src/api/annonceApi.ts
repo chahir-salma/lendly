@@ -60,3 +60,14 @@ export async function definirPhotoPrincipale(idAnnonce: number, idPhoto: number)
 
   return data.data
 }
+
+export interface SuggestionsAnnonce {
+  proprietaire: Annonce[]
+  similaires: Annonce[]
+}
+
+export async function obtenirSuggestions(idAnnonce: number): Promise<SuggestionsAnnonce> {
+  const { data } = await api.get<SuggestionsAnnonce>(`/api/v1/annonces/${idAnnonce}/suggestions`)
+
+  return data
+}

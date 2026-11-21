@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { Button } from '../../../components/Button'
 import { FormError } from '../../../components/FormError'
 import { Layout } from '../../../components/Layout'
 import { TextField } from '../../../components/TextField'
 import { extraireMessageErreur } from '../../../lib/erreurs'
+import { redirectionSure } from '../../../lib/reservation'
 import { useLogin } from '../hooks/useLogin'
 
 const schemaConnexion = z.object({
@@ -18,6 +19,9 @@ type FormulaireConnexion = z.infer<typeof schemaConnexion>
 
 export function Connexion() {
   const navigate = useNavigate()
+  const [parametres] = useSearchParams()
+  // Retour sur la page d'origine apres connexion (ex. annonce a reserver).
+  const redirection = redirectionSure(parametres.get('redirection'))
   const { mutate, isPending, error } = useLogin()
   const {
     register,
@@ -26,7 +30,7 @@ export function Connexion() {
   } = useForm<FormulaireConnexion>({ resolver: zodResolver(schemaConnexion) })
 
   const onSubmit = (donnees: FormulaireConnexion) => {
-    mutate(donnees, { onSuccess: () => navigate('/profil') })
+    mutate(donnees, { onSuccess: () => navigate(redirection ?? '/profil') })
   }
 
   return (

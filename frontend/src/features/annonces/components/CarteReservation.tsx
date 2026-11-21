@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarClock, CheckCircle2, Pencil, ShieldCheck, X } from 'lucide-react'
+import { CalendarCheck, CalendarClock, CalendarX, CheckCircle2, Pencil, ShieldCheck, X } from 'lucide-react'
 import { useState } from 'react'
 import { DayPicker } from 'react-day-picker'
 import type { DateRange } from 'react-day-picker'
@@ -9,6 +9,7 @@ import { FormError } from '../../../components/FormError'
 import { useAuth } from '../../../hooks/useAuth'
 import { aujourdhuiIso, depuisIso, formaterPeriode, nombreDeJours, versIso } from '../../../lib/dates'
 import { extraireMessageErreur } from '../../../lib/erreurs'
+import { lienReserver } from '../../../lib/reservation'
 import { formaterMontant } from '../../../lib/prix'
 import type { Annonce } from '../../../types/annonce'
 import { useDemanderReservation } from '../../reservations/hooks/useReservations'
@@ -39,6 +40,7 @@ export function CarteReservation({ annonce }: CarteReservationProps) {
   const aujourdhui = depuisIso(aujourdhuiIso())
   const horsPlage = (jour: Date) => !plages.some((plage) => jour >= plage.from && jour <= plage.to)
 
+  const sansDates = Boolean(calendrier && plages.length === 0)
   const debutIso = periode?.from ? versIso(periode.from) : null
   const finIso = periode?.from ? versIso(periode.to ?? periode.from) : null
   const jours = debutIso && finIso ? nombreDeJours(debutIso, finIso) : 0
@@ -89,8 +91,9 @@ export function CarteReservation({ annonce }: CarteReservationProps) {
         {isLoading && <div className="h-72 animate-pulse rounded-2xl bg-surface" aria-hidden="true" />}
 
         {calendrier && plages.length === 0 && (
-          <p className="rounded-2xl bg-surface px-4 py-5 text-center text-sm text-text-muted">
-            Aucune disponibilité pour le moment. Revenez bientôt !
+          <p className="flex items-start gap-3 rounded-2xl bg-surface px-4 py-4 text-sm font-semibold text-ink">
+            <CalendarX size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+            Le propriétaire n’a pas encore ouvert de dates.
           </p>
         )}
 
@@ -140,7 +143,7 @@ export function CarteReservation({ annonce }: CarteReservationProps) {
       <div className="mt-4">
         {!utilisateur && (
           <Link
-            to="/connexion"
+            to={lienReserver(annonce.id, utilisateur)}
             className="inline-flex min-h-13 w-full items-center justify-center rounded-full bg-cta px-6 text-lg font-bold text-white no-underline transition hover:bg-cta-hover"
           >
             Se connecter pour réserver
@@ -169,18 +172,19 @@ export function CarteReservation({ annonce }: CarteReservationProps) {
           <button
             type="button"
             onClick={onDemander}
-            disabled={!debutIso || demande.isPending}
-            className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-cta px-6 text-lg font-bold text-white transition hover:bg-cta-hover disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={!debutIso || demande.isPending || sansDates}
+            className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full border-2 border-transparent bg-cta px-6 text-lg font-bold text-white transition hover:bg-cta-hover disabled:cursor-not-allowed disabled:border-border disabled:bg-surface disabled:text-ink"
           >
             <CalendarClock size={20} aria-hidden="true" />
-            {demande.isPending ? 'Envoi…' : 'Demander à réserver'}
+            {demande.isPending ? 'Envoi…' : sansDates ? 'Aucune date disponible' : 'Demander à réserver'}
           </button>
         )}
 
         {utilisateur && !estProprietaire && utilisateur.statut_kyc === 'verifie' && (
           <p className="mt-3 text-center text-xs text-text-muted">
-            {debutIso ? 'Aucun paiement maintenant.' : 'Sélectionnez une date de début puis une date de fin.'} Le
-            propriétaire a 24 h pour répondre.
+            {sansDates
+              ? 'Revenez bientôt : le propriétaire ajoutera ses disponibilités.'
+              : `${debutIso ? 'Aucun paiement maintenant.' : 'Sélectionnez une date de début puis une date de fin.'} Le propriétaire a 24 h pour répondre.`}
           </p>
         )}
       </div>

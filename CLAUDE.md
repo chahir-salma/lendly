@@ -98,7 +98,7 @@ Chaque dossier a ses propres dépendances (`composer` dans `backend/`, `npm` dan
 Backend (depuis `backend/`) :
 
 - `php artisan serve` : lancer l'API (http://localhost:8000)
-- `php artisan migrate` / `php artisan migrate:fresh --seed` : migrations / base de démo complète
+- `php artisan migrate` / `php artisan migrate:fresh --seed` : migrations / base de démo complète (comptes de démo vérifiés, mot de passe `Password123` : `proprietaire.demo@lendly.test` et `emprunteur.demo@lendly.test`, avec une demande en attente)
 - `php artisan test` : tests ; `vendor/bin/pint` : formatage PHP
 - `php artisan annonce:publier {id}` : publier une annonce (provisoire, en attendant le back-office)
 - `php artisan utilisateur:verifier {email}` : marquer un utilisateur comme vérifié (provisoire, en attendant le KYC)

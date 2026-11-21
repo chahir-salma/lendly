@@ -1,14 +1,109 @@
-import { ArrowLeft, CalendarClock, ImageOff, MapPin, ShieldCheck, Tag } from 'lucide-react'
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, CalendarCheck, CalendarClock, MapPin, Pencil, ShieldCheck } from 'lucide-react'
+import { createElement, useEffect } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { useAuth } from '../../../hooks/useAuth'
+import { iconeCategorie } from '../../../lib/categories'
 import { CONTENEUR } from '../../../lib/miseEnPage'
+import { formaterMontant } from '../../../lib/prix'
+import { lienReserver } from '../../../lib/reservation'
+import type { Annonce } from '../../../types/annonce'
+import { BlocProprietaire } from '../components/BlocProprietaire'
+import { CarteAnnonce } from '../components/CarteAnnonce'
 import { CarteReservation } from '../components/CarteReservation'
+import { GaleriePhotos } from '../components/GaleriePhotos'
+import { SectionLocalisation } from '../components/SectionLocalisation'
 import { useAnnonce } from '../hooks/useAnnonce'
+import { useSuggestions } from '../hooks/useSuggestions'
+
+function allerAuCalendrier() {
+  document.getElementById('reserver')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+/** Barre fixe en bas d'ecran sur mobile : prix + acces au calendrier. */
+function BarreReservationMobile({ annonce, estProprietaire }: { annonce: Annonce; estProprietaire: boolean }) {
+  const { utilisateur } = useAuth()
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 px-4 py-3 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur lg:hidden">
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-text-muted">
+          <span className="font-display text-xl font-bold text-ink">{formaterMontant(annonce.prix_par_jour)}</span>
+          <span className="text-sm"> / jour</span>
+        </p>
+        {estProprietaire ? (
+          <Link
+            to={`/annonces/${annonce.id}/modifier`}
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-primary px-5 font-bold text-primary no-underline"
+          >
+            <Pencil size={17} aria-hidden="true" />
+            Modifier
+          </Link>
+        ) : utilisateur ? (
+          <button
+            type="button"
+            onClick={allerAuCalendrier}
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-cta px-6 font-bold text-white transition hover:bg-cta-hover"
+          >
+            <CalendarCheck size={18} aria-hidden="true" />
+            Réserver
+          </button>
+        ) : (
+          <Link
+            to={lienReserver(annonce.id, utilisateur)}
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-cta px-6 font-bold text-white no-underline transition hover:bg-cta-hover"
+          >
+            <CalendarCheck size={18} aria-hidden="true" />
+            Réserver
+          </Link>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function Suggestions({ idAnnonce, prenomProprietaire }: { idAnnonce: number; prenomProprietaire?: string }) {
+  const { data } = useSuggestions(idAnnonce)
+
+  if (!data || (data.proprietaire.length === 0 && data.similaires.length === 0)) {
+    return null
+  }
+
+  const sections = [
+    { titre: `Autres annonces de ${prenomProprietaire ?? 'ce propriétaire'}`, annonces: data.proprietaire },
+    { titre: 'Annonces similaires', annonces: data.similaires },
+  ].filter((section) => section.annonces.length > 0)
+
+  return (
+    <div className="mt-20 flex flex-col gap-14 border-t border-border pt-14">
+      {sections.map((section) => (
+        <section key={section.titre}>
+          <h2 className="mb-6 text-2xl font-bold sm:text-3xl">{section.titre}</h2>
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {section.annonces.map((annonce) => (
+              <li key={annonce.id}>
+                <CarteAnnonce annonce={annonce} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
 
 export function DetailAnnonce() {
   const { id } = useParams<{ id: string }>()
+  const location = useLocation()
+  const { utilisateur } = useAuth()
   const { data: annonce, isLoading, isError } = useAnnonce(Number(id))
-  const [indexPhoto, setIndexPhoto] = useState(0)
+
+  // Arrivee depuis le bouton "Reserver" d'une carte : on amene au calendrier
+  // une fois l'annonce chargee.
+  useEffect(() => {
+    if (annonce && location.hash === '#reserver') {
+      window.setTimeout(allerAuCalendrier, 150)
+    }
+  }, [annonce, location.hash])
 
   if (isLoading) {
     return (
@@ -34,13 +129,10 @@ export function DetailAnnonce() {
     )
   }
 
-  const photos = [...annonce.photos].sort(
-    (a, b) => Number(b.est_principale) - Number(a.est_principale) || a.ordre - b.ordre,
-  )
-  const photoAffichee = photos[indexPhoto] ?? photos[0]
+  const estProprietaire = Boolean(utilisateur && annonce.proprietaire?.id === utilisateur.id)
 
   return (
-    <div className={`${CONTENEUR} pt-8 pb-20`}>
+    <div className={`${CONTENEUR} pt-8 pb-32 lg:pb-20`}>
       <Link
         to="/annonces"
         className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-text-muted no-underline hover:text-primary"
@@ -50,10 +142,13 @@ export function DetailAnnonce() {
       </Link>
 
       <div className="mb-6">
-        <p className="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-text-muted">
-          <Tag size={15} aria-hidden="true" />
+        <Link
+          to={`/annonces?id_categorie=${annonce.categorie.id}`}
+          className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary-light px-3 py-1 text-sm font-bold text-primary no-underline"
+        >
+          {createElement(iconeCategorie(annonce.categorie), { size: 15, 'aria-hidden': true })}
           {annonce.categorie.nom}
-        </p>
+        </Link>
         <h1 className="text-3xl leading-tight font-bold sm:text-5xl">{annonce.titre}</h1>
         <p className="mt-3 inline-flex items-center gap-2 text-base font-semibold text-ink">
           <MapPin size={18} className="text-cta" aria-hidden="true" />
@@ -62,65 +157,25 @@ export function DetailAnnonce() {
       </div>
 
       <div className="grid gap-10 lg:grid-cols-[1fr_380px] xl:gap-14">
-        <div>
-          {/* Galerie */}
-          <div className="overflow-hidden rounded-3xl bg-surface">
-            {photoAffichee ? (
-              <img src={photoAffichee.url_moyenne} alt={annonce.titre} className="aspect-[16/10] w-full object-cover" />
-            ) : (
-              <div className="flex aspect-[16/10] flex-col items-center justify-center gap-2 text-text-muted">
-                <ImageOff size={40} strokeWidth={1.5} aria-hidden="true" />
-                Pas de photo
-              </div>
-            )}
-          </div>
-          {photos.length > 1 && (
-            <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
-              {photos.map((photo, index) => (
-                <button
-                  key={photo.id}
-                  type="button"
-                  onClick={() => setIndexPhoto(index)}
-                  aria-label={`Photo ${index + 1}`}
-                  aria-pressed={index === indexPhoto}
-                  className={`shrink-0 overflow-hidden rounded-xl ring-2 transition ${
-                    index === indexPhoto ? 'ring-navy' : 'opacity-70 ring-transparent hover:opacity-100'
-                  }`}
-                >
-                  <img src={photo.url_miniature} alt="" className="h-20 w-28 object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
+        <div className="flex min-w-0 flex-col gap-10">
+          <GaleriePhotos photos={annonce.photos} titre={annonce.titre} />
 
-          {/* Proprietaire */}
-          {annonce.proprietaire && (
-            <div className="mt-10 flex items-center gap-4 border-y border-border py-6">
-              <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-navy text-lg font-bold text-white">
-                {annonce.proprietaire.prenom[0]}
-                {annonce.proprietaire.nom[0]}
-              </span>
-              <div>
-                <p className="font-bold text-ink">
-                  Proposé par {annonce.proprietaire.prenom} {annonce.proprietaire.nom[0]}.
-                </p>
-                <p className="text-sm text-text-muted">Membre Lendly</p>
-              </div>
-            </div>
-          )}
+          {annonce.proprietaire && <BlocProprietaire proprietaire={annonce.proprietaire} />}
 
-          <h2 className="mt-10 mb-3 text-2xl font-bold">Description</h2>
-          <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line text-text">{annonce.description}</p>
+          <section aria-labelledby="description-titre">
+            <h2 id="description-titre" className="mb-3 text-2xl font-bold">
+              Description
+            </h2>
+            <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line text-text">{annonce.description}</p>
+          </section>
 
-          <h2 className="mt-10 mb-3 text-2xl font-bold">Localisation</h2>
-          <p className="inline-flex items-center gap-2 rounded-2xl bg-surface px-5 py-4 text-ink">
-            <MapPin size={20} className="text-cta" aria-hidden="true" />
-            <span className="font-bold">{annonce.ville ?? 'Ville non précisée'}</span>
-          </p>
+          <SectionLocalisation ville={annonce.ville} latitude={annonce.latitude} longitude={annonce.longitude} />
         </div>
 
-        {/* Carte de reservation */}
-        <aside className="h-fit rounded-3xl border border-border bg-bg p-7 shadow-soft-lg lg:sticky lg:top-24">
+        <aside
+          id="reserver"
+          className="h-fit scroll-mt-24 rounded-3xl border border-border bg-bg p-7 shadow-soft-lg lg:sticky lg:top-24"
+        >
           <CarteReservation annonce={annonce} />
 
           <ul className="mt-6 space-y-3 border-t border-border pt-6 text-sm text-text">
@@ -135,6 +190,10 @@ export function DetailAnnonce() {
           </ul>
         </aside>
       </div>
+
+      <Suggestions idAnnonce={annonce.id} prenomProprietaire={annonce.proprietaire?.prenom} />
+
+      <BarreReservationMobile annonce={annonce} estProprietaire={estProprietaire} />
     </div>
   )
 }

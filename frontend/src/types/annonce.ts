@@ -15,8 +15,15 @@ export interface Photo {
 
 export interface ProprietaireAnnonce {
   id: number
-  nom: string
   prenom: string
+  /** Initiale du nom (ex. "B."). */
+  nom: string
+  ville: string | null
+  verifie: boolean
+  membre_depuis: string | null
+  /** Renseignes sur la page de detail uniquement. */
+  nombre_avis?: number | null
+  note_moyenne?: number | null
 }
 
 export interface Annonce {
@@ -46,7 +53,10 @@ export interface RechercheAnnoncesPayload {
   rayon_km?: number
   par_page?: number
   page?: number
+  tri?: TriAnnonces
 }
+
+export type TriAnnonces = 'recentes' | 'prix_croissant' | 'prix_decroissant'
 
 export interface CreerAnnoncePayload {
   titre: string

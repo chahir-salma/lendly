@@ -17,6 +17,7 @@ Route::prefix('v1')->group(function () {
     Route::get('annonces', [AnnonceController::class, 'index']);
     Route::get('annonces/{annonce}', [AnnonceController::class, 'show']);
     Route::get('annonces/{annonce}/disponibilites', [DisponibiliteController::class, 'index']);
+    Route::get('annonces/{annonce}/suggestions', [AnnonceController::class, 'suggestions']);
     Route::post('contact', [ContactController::class, 'store'])->middleware('throttle:contact');
 
     Route::post('register', [AuthController::class, 'register'])->middleware('throttle:register');

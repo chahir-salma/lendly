@@ -53,6 +53,20 @@ class AnnonceService
      * refusee (y compris ses photos) la renvoie en moderation, comme une
      * nouvelle annonce. A appeler apres chaque changement de photo.
      */
+    /**
+     * Pour la page de detail : autres annonces du proprietaire et annonces
+     * similaires (meme categorie, autres proprietaires).
+     *
+     * @return array{proprietaire: Collection, similaires: Collection}
+     */
+    public function suggestions(Annonce $annonce): array
+    {
+        return [
+            'proprietaire' => $this->annonceRepository->publieesDuProprietaire($annonce->id_proprietaire, $annonce->id_annonce, 4),
+            'similaires' => $this->annonceRepository->publieesDeLaCategorie($annonce->id_categorie, $annonce->id_proprietaire, 4),
+        ];
+    }
+
     public function signalerModification(Annonce $annonce): void
     {
         $donnees = ['date_modification' => now()];

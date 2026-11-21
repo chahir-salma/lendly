@@ -91,7 +91,7 @@ export function RangeeCategorie({ categorie }: RangeeCategorieProps) {
           ))}
         {resultat?.data.map((annonce) => (
           <li key={annonce.id} className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-[31%] lg:w-[23%] xl:w-[18.5%]">
-            <CarteAnnonce annonce={annonce} sansCategorie />
+            <CarteAnnonce annonce={annonce} />
           </li>
         ))}
       </ul>

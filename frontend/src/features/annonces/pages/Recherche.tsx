@@ -1,6 +1,7 @@
 import { createElement, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
+  ArrowDownUp,
   Briefcase,
   ChevronLeft,
   ChevronRight,
@@ -17,14 +18,19 @@ import { EnTetePage } from '../../../components/EnTetePage'
 import { useSecteurs } from '../../../hooks/useSecteurs'
 import { iconeCategorie } from '../../../lib/categories'
 import { CONTENEUR, VILLES_SUGGEREES } from '../../../lib/miseEnPage'
-import type { RechercheAnnoncesPayload } from '../../../types/annonce'
-import type { Categorie } from '../../../types/categorie'
+import type { RechercheAnnoncesPayload, TriAnnonces } from '../../../types/annonce'
 import type { SecteurActivite } from '../../../types/secteur'
 import { CarteAnnonce } from '../components/CarteAnnonce'
 import { useAnnonces } from '../hooks/useAnnonces'
 import { useCategories } from '../hooks/useCategories'
 
 const PAR_PAGE = 20
+
+const optionsTri: { valeur: TriAnnonces; libelle: string }[] = [
+  { valeur: 'recentes', libelle: 'Plus récentes' },
+  { valeur: 'prix_croissant', libelle: 'Prix croissant' },
+  { valeur: 'prix_decroissant', libelle: 'Prix décroissant' },
+]
 const RAYON_PAR_DEFAUT = 20
 const rayons = [5, 10, 20, 50, 100] as const
 
@@ -42,17 +48,14 @@ function filtresDepuisUrl(parametres: URLSearchParams): RechercheAnnoncesPayload
     longitude: nombreOuIndefini(parametres.get('longitude')),
     rayon_km: nombreOuIndefini(parametres.get('rayon_km')),
     page: nombreOuIndefini(parametres.get('page')) ?? 1,
+    tri: optionsTri.some((option) => option.valeur === parametres.get('tri'))
+      ? (parametres.get('tri') as TriAnnonces)
+      : undefined,
     par_page: PAR_PAGE,
   }
 }
 
 const classeTitreFiltre = 'mb-3 text-xs font-bold tracking-[0.14em] text-text-muted uppercase'
-
-function classeOption(actif: boolean): string {
-  return `flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold transition ${
-    actif ? 'bg-navy text-white' : 'text-text hover:bg-surface'
-  }`
-}
 
 function classePastille(actif: boolean): string {
   return `min-h-9 rounded-full px-3.5 text-sm font-semibold transition ${
@@ -62,42 +65,14 @@ function classePastille(actif: boolean): string {
 
 interface PanneauFiltresProps {
   filtres: RechercheAnnoncesPayload
-  categories: Categorie[] | undefined
   secteurs: SecteurActivite[] | undefined
   autourDeMoi: boolean
   modifierFiltres: (modifications: Record<string, string | number | undefined>) => void
 }
 
-function PanneauFiltres({ filtres, categories, secteurs, autourDeMoi, modifierFiltres }: PanneauFiltresProps) {
+function PanneauFiltres({ filtres, secteurs, autourDeMoi, modifierFiltres }: PanneauFiltresProps) {
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <h2 className={classeTitreFiltre}>Catégories</h2>
-        <div className="flex flex-col gap-1">
-          <button
-            type="button"
-            onClick={() => modifierFiltres({ id_categorie: undefined })}
-            aria-pressed={filtres.id_categorie === undefined}
-            className={classeOption(filtres.id_categorie === undefined)}
-          >
-            <LayoutGrid size={18} aria-hidden="true" />
-            Toutes les catégories
-          </button>
-          {categories?.map((categorie) => (
-            <button
-              key={categorie.id}
-              type="button"
-              onClick={() => modifierFiltres({ id_categorie: categorie.id })}
-              aria-pressed={filtres.id_categorie === categorie.id}
-              className={classeOption(filtres.id_categorie === categorie.id)}
-            >
-              {createElement(iconeCategorie(categorie), { size: 18, 'aria-hidden': true })}
-              {categorie.nom}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <div>
         <h2 className={classeTitreFiltre}>Professionnels par secteur</h2>
         <select
@@ -248,19 +223,14 @@ export function Recherche() {
   }[]
 
   const panneau = (
-    <PanneauFiltres
-      filtres={filtres}
-      categories={categories}
-      secteurs={secteurs}
-      autourDeMoi={autourDeMoi}
-      modifierFiltres={modifierFiltres}
-    />
+    <PanneauFiltres filtres={filtres} secteurs={secteurs} autourDeMoi={autourDeMoi} modifierFiltres={modifierFiltres} />
   )
 
   return (
     <div className="pb-20">
       {/* ---------- En-tete + recherche par lieu ---------- */}
       <EnTetePage
+        compact
         surtitre="Annonces"
         titre={
           <>
@@ -271,7 +241,7 @@ export function Recherche() {
         <form
           key={filtres.ville ?? ''}
           onSubmit={onRechercherVille}
-          className="mt-8 grid max-w-3xl gap-2 rounded-3xl bg-bg p-2 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] sm:grid-cols-[1fr_auto_auto] sm:rounded-full"
+          className="mt-6 grid max-w-3xl gap-2 rounded-3xl bg-bg p-2 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] sm:grid-cols-[1fr_auto_auto] sm:rounded-full"
         >
           <label className="flex min-h-14 items-center gap-3 rounded-full px-5">
             <MapPin size={20} className="shrink-0 text-cta" aria-hidden="true" />
@@ -320,12 +290,10 @@ export function Recherche() {
             {erreurLocalisation}
           </p>
         )}
-      </EnTetePage>
 
-      {/* ---------- Mobile : categories defilables + filtres repliables ---------- */}
-      <div className="border-b border-border lg:hidden">
         <ul
-          className={`${CONTENEUR} flex [scrollbar-width:none] gap-2 overflow-x-auto py-4 [&::-webkit-scrollbar]:hidden`}
+          aria-label="Catégories"
+          className="-mx-4 mt-6 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
         >
           {[undefined, ...(categories ?? [])].map((categorie) => {
             const actif = filtres.id_categorie === categorie?.id
@@ -336,18 +304,20 @@ export function Recherche() {
                   type="button"
                   onClick={() => modifierFiltres({ id_categorie: categorie?.id })}
                   aria-pressed={actif}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition ${
-                    actif ? 'bg-navy text-white' : 'border border-border text-text'
+                  className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition ${
+                    actif
+                      ? 'bg-white text-navy'
+                      : 'border border-white/20 bg-white/[0.08] text-white hover:border-white/40 hover:bg-white/15'
                   }`}
                 >
-                  {createElement(categorie ? iconeCategorie(categorie) : LayoutGrid, { size: 18, 'aria-hidden': true })}
-                  {categorie?.nom ?? 'Tout'}
+                  {createElement(categorie ? iconeCategorie(categorie) : LayoutGrid, { size: 16, 'aria-hidden': true })}
+                  {categorie?.nom ?? 'Toutes'}
                 </button>
               </li>
             )
           })}
         </ul>
-      </div>
+      </EnTetePage>
 
       <div className={`${CONTENEUR} grid gap-10 pt-8 lg:grid-cols-[280px_1fr] lg:pt-12`}>
         {/* ---------- Filtres (bureau) ---------- */}
@@ -378,6 +348,22 @@ export function Recherche() {
                 <span className="font-sans text-lg font-semibold tracking-normal text-text-muted">{lieu}</span>
               </h2>
             </div>
+            <label className="flex items-center gap-2 text-sm font-semibold text-text">
+              <ArrowDownUp size={16} className="text-text-muted" aria-hidden="true" />
+              Trier par
+              <select
+                value={filtres.tri ?? (autourDeMoi ? '' : 'recentes')}
+                onChange={(evenement) => modifierFiltres({ tri: evenement.target.value || undefined })}
+                className="min-h-11 rounded-full border border-border bg-bg px-4 font-semibold text-ink focus:border-primary focus:ring-4 focus:ring-primary-light focus:outline-none"
+              >
+                {autourDeMoi && <option value="">Les plus proches</option>}
+                {optionsTri.map((option) => (
+                  <option key={option.valeur} value={option.valeur}>
+                    {option.libelle}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
 
           {pastillesActives.length > 0 && (
@@ -449,7 +435,7 @@ export function Recherche() {
             >
               {resultat.data.map((annonce) => (
                 <li key={annonce.id}>
-                  <CarteAnnonce annonce={annonce} />
+                  <CarteAnnonce annonce={annonce} avecReservation />
                 </li>
               ))}
             </ul>
