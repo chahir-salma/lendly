@@ -50,6 +50,18 @@ class ReservationController extends Controller
         return (new ReservationResource($reservation->load(['annonce.photos', 'emprunteur'])))->response();
     }
 
+    public function annuler(Request $request, Reservation $reservation): JsonResponse
+    {
+        Gate::authorize('annuler', $reservation);
+
+        $resultat = $this->reservationService->annuler($reservation, $request->user());
+        $reservation = $resultat['reservation']->load(['annonce.photos', 'annonce.proprietaire', 'emprunteur'])->loadExists('litiges');
+
+        return (new ReservationResource($reservation))
+            ->additional(['consequence' => $resultat['consequence']])
+            ->response();
+    }
+
     public function mesReservations(Request $request): JsonResponse
     {
         return ReservationResource::collection($this->reservationService->mesReservations($request->user()))->response();

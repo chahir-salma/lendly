@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
+use App\Enums\Participant;
+use App\Enums\StatutLitige;
 use App\Enums\StatutReservation;
 use App\Models\Annonce;
 use App\Models\Reservation;
 use App\Models\Utilisateur;
 use App\Repositories\Contracts\AnnonceRepositoryInterface;
 use App\Repositories\Contracts\DisponibiliteRepositoryInterface;
+use App\Repositories\Contracts\LitigeRepositoryInterface;
 use App\Repositories\Contracts\ReservationRepositoryInterface;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -27,6 +30,7 @@ class ReservationService
         private readonly DisponibiliteRepositoryInterface $disponibiliteRepository,
         private readonly ParametreService $parametreService,
         private readonly NotificationService $notificationService,
+        private readonly LitigeRepositoryInterface $litigeRepository,
     ) {}
 
     /**
@@ -233,6 +237,80 @@ class ReservationService
             'demarrees' => $this->reservationRepository->basculerStatut(StatutReservation::Acceptee, StatutReservation::EnCours, 'date_debut', '<=', $aujourdhui),
             'terminees' => $this->reservationRepository->basculerStatut(StatutReservation::EnCours, StatutReservation::Terminee, 'date_fin', '<', $aujourdhui),
         ];
+    }
+
+    /**
+     * Annulation (regle de gestion 10).
+     * - Emprunteur, avant acceptation : annulation gratuite.
+     * - Proprietaire, avant acceptation : c'est un refus.
+     * - Emprunteur, apres acceptation : remboursement automatique si
+     *   l'annulation a lieu avant la veille de la remise a 00:00 (plus de
+     *   24 h avant le jour de remise), sinon litige.
+     * - Proprietaire, apres acceptation : litige.
+     *
+     * @return array{reservation: Reservation, consequence: string}
+     *                                                              consequence : gratuite, refus, remboursement ou litige
+     *
+     * @throws ValidationException si la reservation ne peut plus etre annulee
+     */
+    public function annuler(Reservation $reservation, Utilisateur $auteur): array
+    {
+        $parEmprunteur = $auteur->id_utilisateur === $reservation->id_emprunteur;
+
+        if (! $parEmprunteur && $reservation->statut === StatutReservation::EnAttente) {
+            return ['reservation' => $this->refuser($reservation), 'consequence' => 'refus'];
+        }
+
+        return DB::transaction(function () use ($reservation, $parEmprunteur) {
+            $reservation = $this->reservationRepository->verrouiller($reservation);
+
+            if (! in_array($reservation->statut, [StatutReservation::EnAttente, StatutReservation::Acceptee], true)) {
+                throw ValidationException::withMessages([
+                    'reservation' => ['Cette réservation ne peut plus être annulée.'],
+                ]);
+            }
+
+            $etaitAcceptee = $reservation->statut === StatutReservation::Acceptee;
+            // Seuil : 24 h avant le jour de remise a 00:00, soit la veille a 00:00.
+            $seuil = $reservation->date_debut->copy()->startOfDay()->subDay();
+
+            $consequence = match (true) {
+                ! $etaitAcceptee => 'gratuite',
+                $parEmprunteur && now()->lt($seuil) => 'remboursement',
+                default => 'litige',
+            };
+
+            $reservation = $this->reservationRepository->update($reservation, [
+                'statut' => StatutReservation::Annulee,
+                'date_annulation' => now(),
+                'annulee_par' => $parEmprunteur ? Participant::Emprunteur : Participant::Proprietaire,
+            ]);
+
+            if ($consequence === 'litige') {
+                $this->litigeRepository->create([
+                    'motif' => $parEmprunteur
+                        ? 'Annulation par l’emprunteur moins de 24 h avant la remise'
+                        : 'Annulation par le propriétaire après acceptation',
+                    'description' => 'Litige ouvert automatiquement à l’annulation (règle de gestion 10).',
+                    'statut' => StatutLitige::Ouvert,
+                    'id_reservation' => $reservation->id_reservation,
+                    'id_demandeur' => $parEmprunteur ? $reservation->id_emprunteur : $reservation->annonce->id_proprietaire,
+                ]);
+            }
+
+            $titre = $reservation->annonce->titre;
+            $periode = "du {$reservation->date_debut->format('d/m/Y')} au {$reservation->date_fin->format('d/m/Y')}";
+            $suite = $consequence === 'litige' ? ' Un litige a été ouvert : notre équipe va vous contacter.' : '';
+
+            $this->notificationService->notifier(
+                $parEmprunteur ? $reservation->annonce->id_proprietaire : $reservation->id_emprunteur,
+                'reservation_annulee',
+                'Réservation annulée',
+                ($parEmprunteur ? 'L’emprunteur' : 'Le propriétaire')." a annulé la réservation de « {$titre} » {$periode}.".$suite,
+            );
+
+            return ['reservation' => $reservation, 'consequence' => $consequence];
+        });
     }
 
     /** Reservations recues sur les annonces du proprietaire connecte. */

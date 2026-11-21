@@ -1,14 +1,24 @@
-import { CalendarRange, Clock, ImageOff, MapPin, Search } from 'lucide-react'
+import { CalendarRange, Clock, ImageOff, MapPin, Search, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Layout } from '../../../components/Layout'
 import { formaterDateHeure, formaterPeriode } from '../../../lib/dates'
+import { extraireMessageErreur } from '../../../lib/erreurs'
 import { formaterMontant } from '../../../lib/prix'
 import type { Reservation } from '../../../types/reservation'
-import { useMesReservations } from '../hooks/useReservations'
+import { useAnnulerReservation, useMesReservations } from '../hooks/useReservations'
+import { annulable, messageConfirmationAnnulation, resumeAnnulation } from '../lib/annulation'
 import { classeStatutReservation, libellesStatutReservation } from '../lib/statuts'
 
 function LigneReservation({ reservation }: { reservation: Reservation }) {
   const annonce = reservation.annonce
+  const annulation = useAnnulerReservation()
+  const resume = resumeAnnulation(reservation, 'emprunteur')
+
+  const onAnnuler = () => {
+    if (window.confirm(messageConfirmationAnnulation(reservation, 'emprunteur'))) {
+      annulation.mutate(reservation.id)
+    }
+  }
 
   return (
     <li className="flex flex-col gap-4 rounded-3xl border border-border bg-bg p-4 shadow-soft sm:flex-row sm:items-center sm:p-5">
@@ -60,6 +70,12 @@ function LigneReservation({ reservation }: { reservation: Reservation }) {
             {formaterDateHeure(reservation.date_limite_reponse)}
           </p>
         )}
+        {resume && <p className="mt-2 text-sm font-semibold text-text-muted">{resume}</p>}
+        {annulation.error && (
+          <p role="alert" className="mt-2 text-sm font-semibold text-error">
+            {extraireMessageErreur(annulation.error)}
+          </p>
+        )}
         {reservation.statut === 'expiree' && annonce && (
           <p className="mt-2 text-sm text-text-muted">
             Le propriétaire n’a pas répondu à temps. Ce n’est pas un refus :{' '}
@@ -70,9 +86,20 @@ function LigneReservation({ reservation }: { reservation: Reservation }) {
         )}
       </div>
 
-      <p className="shrink-0 text-right font-display text-2xl font-bold text-ink sm:pl-4">
-        {formaterMontant(reservation.prix_total)}
-      </p>
+      <div className="flex shrink-0 flex-col items-end gap-3 sm:pl-4">
+        <p className="font-display text-2xl font-bold text-ink">{formaterMontant(reservation.prix_total)}</p>
+        {annulable(reservation) && (
+          <button
+            type="button"
+            onClick={onAnnuler}
+            disabled={annulation.isPending}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-bold text-text transition hover:border-error hover:text-error disabled:opacity-60"
+          >
+            <X size={15} aria-hidden="true" />
+            {reservation.statut === 'en_attente' ? 'Annuler la demande' : 'Annuler la réservation'}
+          </button>
+        )}
+      </div>
     </li>
   )
 }

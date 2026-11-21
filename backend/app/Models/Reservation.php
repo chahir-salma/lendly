@@ -6,6 +6,7 @@ use App\Enums\Participant;
 use App\Enums\StatutReservation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Reservation extends Model
 {
@@ -44,6 +45,11 @@ class Reservation extends Model
             'taux_commission' => 'decimal:2',
             'montant_commission' => 'decimal:2',
         ];
+    }
+
+    public function litiges(): HasMany
+    {
+        return $this->hasMany(Litige::class, 'id_reservation', 'id_reservation');
     }
 
     public function emprunteur(): BelongsTo

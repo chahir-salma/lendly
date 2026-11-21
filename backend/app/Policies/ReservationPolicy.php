@@ -27,6 +27,13 @@ class ReservationPolicy
         return Response::allow();
     }
 
+    /** Annuler : l'emprunteur ou le proprietaire de l'annonce. */
+    public function annuler(Utilisateur $utilisateur, Reservation $reservation): bool
+    {
+        return $utilisateur->id_utilisateur === $reservation->id_emprunteur
+            || $utilisateur->id_utilisateur === $reservation->annonce->id_proprietaire;
+    }
+
     /** Accepter ou refuser : uniquement le proprietaire de l'annonce. */
     public function repondre(Utilisateur $utilisateur, Reservation $reservation): bool
     {

@@ -70,10 +70,10 @@ Chaque dossier a ses propres dépendances (`composer` dans `backend/`, `npm` dan
 1. Cadrage : cahier des charges et base de données (fait)
 2. Initialisation et authentification : projets, migrations, inscription (particulier / professionnel), connexion, profil (fait)
 3. Annonces : création, modification, photos (R2 + miniatures), catégories, recherche filtrée (catégorie, type, ville, distance, secteur) (fait ; reste à brancher les clés R2 quand le bucket sera créé)
-4. **Réservation** : disponibilités, demande, acceptation ou refus sous 24 h, expiration, annulation (prochaine étape)
-5. Messagerie temps réel et notifications (site et e-mail)
+4. Réservation : disponibilités, demande, acceptation ou refus sous 24 h, expiration, annulation (fait)
+5. **Messagerie temps réel et notifications (site et e-mail)** (prochaine étape ; les notifications sont déjà enregistrées en base)
 6. Paiement, wallet et commissions
-7. KYC et back-office (utilisateurs, modération, KYC)
+7. KYC et back-office (utilisateurs, modération, KYC) (dépôt du dossier par l'utilisateur fait ; restent la validation et la consultation par l'administration, avec journal)
 8. Avis, badges, litiges, support, codes QR
 9. Landing page et pages légales (accueil, Comment ça marche, Notre histoire et Contact faits ; pages légales à faire)
 10. Recette, sécurité, mise en production

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\Participant;
 use App\Enums\StatutReservation;
 use App\Support\Stockage;
 use Illuminate\Http\Request;
@@ -35,6 +36,13 @@ class ReservationResource extends JsonResource
             'date_reponse' => $this->date_reponse,
             'date_annulation' => $this->date_annulation,
             'annulee_par' => $this->annulee_par,
+            // Annulation apres acceptation : litige ouvert, ou remboursement
+            // automatique (effectue a l'etape 6, paiement).
+            'litige_ouvert' => (bool) ($this->litiges_exists ?? false),
+            'remboursement_automatique' => $this->statut === StatutReservation::Annulee
+                && $this->annulee_par === Participant::Emprunteur
+                && $this->date_reponse !== null
+                && ! ($this->litiges_exists ?? false),
             'annonce' => $this->whenLoaded('annonce', fn () => [
                 'id' => $this->annonce->id_annonce,
                 'titre' => $this->annonce->titre,

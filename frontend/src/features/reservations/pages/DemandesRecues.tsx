@@ -7,7 +7,8 @@ import { formaterPeriode } from '../../../lib/dates'
 import { extraireMessageErreur } from '../../../lib/erreurs'
 import { formaterMontant } from '../../../lib/prix'
 import type { Reservation } from '../../../types/reservation'
-import { useDemandesRecues, useRepondreReservation } from '../hooks/useReservations'
+import { useAnnulerReservation, useDemandesRecues, useRepondreReservation } from '../hooks/useReservations'
+import { messageConfirmationAnnulation, resumeAnnulation } from '../lib/annulation'
 import { classeStatutReservation, libellesStatutReservation } from '../lib/statuts'
 
 /** "13 h 20" ou "45 min" a partir d'une duree en millisecondes. */
@@ -25,6 +26,8 @@ interface CarteDemandeProps {
 
 function CarteDemande({ reservation, maintenant }: CarteDemandeProps) {
   const { accepter, refuser } = useRepondreReservation()
+  const annulation = useAnnulerReservation()
+  const resume = resumeAnnulation(reservation, 'proprietaire')
   const annonce = reservation.annonce
   const enAttente = reservation.statut === 'en_attente'
   const resteMs = reservation.date_limite_reponse ? new Date(reservation.date_limite_reponse).getTime() - maintenant : 0
@@ -104,6 +107,31 @@ function CarteDemande({ reservation, maintenant }: CarteDemandeProps) {
           </div>
         </dl>
       </div>
+
+      {resume && <p className="mt-4 text-sm font-semibold text-text-muted">{resume}</p>}
+
+      {reservation.statut === 'acceptee' && (
+        <div className="mt-5 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-end">
+          {annulation.error && (
+            <p role="alert" className="text-sm font-semibold text-error">
+              {extraireMessageErreur(annulation.error)}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm(messageConfirmationAnnulation(reservation, 'proprietaire'))) {
+                annulation.mutate(reservation.id)
+              }
+            }}
+            disabled={annulation.isPending}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-border px-6 font-bold text-text transition hover:border-error hover:text-error disabled:opacity-50"
+          >
+            <X size={18} aria-hidden="true" />
+            Annuler la réservation
+          </button>
+        </div>
+      )}
 
       {enAttente && (
         <div className="mt-5 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-end">

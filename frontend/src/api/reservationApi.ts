@@ -1,6 +1,6 @@
 import { api } from '../lib/axios'
 import type { ReponseDonnees } from '../types/api'
-import type { DemanderReservationPayload, Reservation } from '../types/reservation'
+import type { ConsequenceAnnulation, DemanderReservationPayload, Reservation } from '../types/reservation'
 
 export async function demanderReservation(
   idAnnonce: number,
@@ -33,4 +33,14 @@ export async function refuserReservation(idReservation: number): Promise<Reserva
   const { data } = await api.post<ReponseDonnees<Reservation>>(`/api/v1/reservations/${idReservation}/refuser`)
 
   return data.data
+}
+
+export async function annulerReservation(
+  idReservation: number,
+): Promise<{ reservation: Reservation; consequence: ConsequenceAnnulation }> {
+  const { data } = await api.post<ReponseDonnees<Reservation> & { consequence: ConsequenceAnnulation }>(
+    `/api/v1/reservations/${idReservation}/annuler`,
+  )
+
+  return { reservation: data.data, consequence: data.consequence }
 }

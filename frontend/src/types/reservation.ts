@@ -17,6 +17,10 @@ export interface Reservation {
   date_reponse: string | null
   date_annulation: string | null
   annulee_par: Participant | null
+  /** Annulation apres acceptation ayant ouvert un litige. */
+  litige_ouvert: boolean
+  /** Annulation par l'emprunteur plus de 24 h avant la remise (remboursement a l'etape 6). */
+  remboursement_automatique: boolean
   annonce?: {
     id: number
     titre: string
@@ -26,6 +30,8 @@ export interface Reservation {
   }
   emprunteur?: { id: number; prenom: string; nom: string }
 }
+
+export type ConsequenceAnnulation = 'gratuite' | 'refus' | 'remboursement' | 'litige'
 
 export interface DemanderReservationPayload {
   date_debut: string

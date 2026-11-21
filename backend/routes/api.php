@@ -45,6 +45,7 @@ Route::prefix('v1')->group(function () {
         Route::get('demandes-recues', [ReservationController::class, 'demandesRecues']);
         Route::post('reservations/{reservation}/accepter', [ReservationController::class, 'accepter']);
         Route::post('reservations/{reservation}/refuser', [ReservationController::class, 'refuser']);
+        Route::post('reservations/{reservation}/annuler', [ReservationController::class, 'annuler']);
 
         Route::post('annonces/{annonce}/disponibilites', [DisponibiliteController::class, 'store']);
         Route::delete('annonces/{annonce}/disponibilites/{disponibilite}', [DisponibiliteController::class, 'destroy']);

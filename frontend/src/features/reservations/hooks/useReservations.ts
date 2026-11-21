@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   accepterReservation,
+  annulerReservation,
   demanderReservation,
   obtenirDemandesRecues,
   obtenirMesReservations,
@@ -48,4 +49,18 @@ export function useRepondreReservation() {
   const refuser = useMutation({ mutationFn: refuserReservation, onSettled: rafraichir })
 
   return { accepter, refuser }
+}
+
+/** Annulation par l'emprunteur ou le proprietaire (regle de gestion 10). */
+export function useAnnulerReservation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: annulerReservation,
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: CLE_MES_RESERVATIONS })
+      queryClient.invalidateQueries({ queryKey: CLE_DEMANDES_RECUES })
+      queryClient.invalidateQueries({ queryKey: ['disponibilites'] })
+    },
+  })
 }

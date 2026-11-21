@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatutLitige;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -27,6 +28,7 @@ class Litige extends Model
     protected function casts(): array
     {
         return [
+            'statut' => StatutLitige::class,
             'date_ouverture' => 'datetime',
             'date_cloture' => 'datetime',
         ];

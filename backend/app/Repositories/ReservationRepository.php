@@ -59,6 +59,7 @@ class ReservationRepository implements ReservationRepositoryInterface
         return Reservation::query()
             ->whereHas('annonce', fn ($annonce) => $annonce->where('id_proprietaire', $idProprietaire))
             ->with(['annonce.photos', 'emprunteur'])
+            ->withExists('litiges')
             ->orderByDesc('date_creation')
             ->orderByDesc('id_reservation')
             ->get();
@@ -99,6 +100,7 @@ class ReservationRepository implements ReservationRepositoryInterface
         return Reservation::query()
             ->where('id_emprunteur', $idEmprunteur)
             ->with(['annonce.photos', 'annonce.proprietaire'])
+            ->withExists('litiges')
             ->orderByDesc('date_creation')
             ->orderByDesc('id_reservation')
             ->get();
