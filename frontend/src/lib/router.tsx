@@ -17,6 +17,7 @@ import { NotreHistoire } from '../features/landing/pages/NotreHistoire'
 import { Profil } from '../features/profil/pages/Profil'
 import { DemandesRecues } from '../features/reservations/pages/DemandesRecues'
 import { MesReservations } from '../features/reservations/pages/MesReservations'
+import { Verification } from '../features/verification/pages/Verification'
 
 export const router = createBrowserRouter([
   {
@@ -76,6 +77,10 @@ export const router = createBrowserRouter([
           {
             path: '/annonces/:id/modifier',
             element: <ModifierAnnonce />,
+          },
+          {
+            path: '/verification',
+            element: <Verification />,
           },
           {
             path: '/demandes-recues',

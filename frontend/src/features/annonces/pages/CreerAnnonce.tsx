@@ -15,10 +15,10 @@ import type { FormulaireAnnonce, FormulaireAnnonceSaisie } from '../lib/formulai
 
 const messagesVerification: Record<Exclude<StatutKyc, 'verifie'>, string> = {
   non_verifie:
-    'Pour la sécurité de tous, chaque membre doit faire vérifier son identité (CIN et selfie) avant de prêter ou d’emprunter. L’envoi des pièces sera bientôt disponible depuis votre profil.',
+    'Pour la sécurité de tous, chaque membre fait vérifier son identité (CIN et selfie) avant de prêter ou d’emprunter. Cela ne prend que quelques minutes.',
   en_attente: 'Votre dossier est en cours de vérification par notre équipe. Vous pourrez publier dès sa validation.',
   a_completer:
-    'Votre dossier de vérification est à compléter : une pièce manque ou est illisible. Renvoyez-la depuis votre profil pour pouvoir publier.',
+    'Votre dossier de vérification est à compléter : une pièce manque ou est illisible. Renvoyez-la pour pouvoir publier.',
 }
 
 export function CreerAnnonce() {
@@ -45,10 +45,10 @@ export function CreerAnnonce() {
           <h1 className="mt-6 text-3xl font-bold">Vérification d’identité requise</h1>
           <p className="mt-3 text-text-muted">{messagesVerification[utilisateur.statut_kyc]}</p>
           <Link
-            to="/annonces"
-            className="mt-8 inline-flex min-h-12 items-center rounded-full bg-navy px-6 font-bold text-white no-underline transition hover:bg-primary-hover"
+            to="/verification"
+            className="mt-8 inline-flex min-h-12 items-center rounded-full bg-cta px-6 font-bold text-white no-underline transition hover:bg-cta-hover"
           >
-            Parcourir les annonces
+            {utilisateur.statut_kyc === 'en_attente' ? 'Suivre mon dossier' : 'Vérifier mon identité'}
           </Link>
         </div>
       </Layout>

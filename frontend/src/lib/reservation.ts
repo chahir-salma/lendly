@@ -1,17 +1,24 @@
 import type { Utilisateur } from '../types/utilisateur'
 
 /**
- * Destination du bouton "Reserver" d'une carte d'annonce.
- * - Non connecte : connexion, puis retour sur l'annonce.
- * - Connecte : page de detail, calendrier ouvert (#reserver). La page de
- *   detail explique quoi faire si l'identite n'est pas encore verifiee.
- *   TODO : rediriger vers la page de verification d'identite (non verifie)
- *   ou de suivi (en attente) quand elles existeront.
+ * Destination du bouton "Reserver" (cartes et page de detail) :
+ * - non connecte : connexion, puis retour sur l'annonce ;
+ * - identite non verifiee ou a completer : page de verification ;
+ * - dossier en attente : page de suivi du dossier (meme page, autre etat) ;
+ * - identite verifiee : page de detail, calendrier ouvert.
  */
 export function lienReserver(idAnnonce: number, utilisateur: Utilisateur | null | undefined): string {
   const pageAnnonce = `/annonces/${idAnnonce}#reserver`
 
-  return utilisateur ? pageAnnonce : `/connexion?redirection=${encodeURIComponent(pageAnnonce)}`
+  if (!utilisateur) {
+    return `/connexion?redirection=${encodeURIComponent(pageAnnonce)}`
+  }
+
+  if (utilisateur.statut_kyc !== 'verifie') {
+    return `/verification?retour=${encodeURIComponent(pageAnnonce)}`
+  }
+
+  return pageAnnonce
 }
 
 /** N'accepte qu'un chemin interne (evite les redirections vers un autre site). */

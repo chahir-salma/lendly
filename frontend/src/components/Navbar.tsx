@@ -179,6 +179,12 @@ export function Navbar() {
                     <Link to="/profil" role="menuitem" onClick={fermerTout} className={classeItemMenu}>
                       Mon profil
                     </Link>
+                    {utilisateur.statut_kyc !== 'verifie' && (
+                      <Link to="/verification" role="menuitem" onClick={fermerTout} className={classeItemMenu}>
+                        {utilisateur.statut_kyc === 'en_attente' ? 'Suivi de ma vérification' : 'Vérifier mon identité'}
+                        <span aria-hidden="true" className="ml-auto h-2 w-2 rounded-full bg-cta" />
+                      </Link>
+                    )}
                     <Link to="/mes-annonces" role="menuitem" onClick={fermerTout} className={classeItemMenu}>
                       Mes annonces
                     </Link>

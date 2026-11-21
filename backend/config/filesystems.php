@@ -34,6 +34,13 @@ return [
     */
     'photos_disk' => env('PHOTOS_DISK', 'public'),
 
+    /*
+    | Disque PRIVE des pieces d'identite (CIN, selfie, justificatif) :
+    | "kyc" (local, hors du dossier public) en developpement, "r2_kyc"
+    | (bucket R2 prive) plus tard. Jamais d'URL publique.
+    */
+    'kyc_disk' => env('KYC_DISK', 'kyc'),
+
     'disks' => [
 
         'local' => [
@@ -50,6 +57,30 @@ return [
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
+            'report' => false,
+        ],
+
+        // Pieces d'identite : dossier prive, non servi, sans URL.
+        'kyc' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/kyc'),
+            'serve' => false,
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
+
+        // Bucket R2 PRIVE pour les pieces d'identite (pas d'URL publique).
+        'r2_kyc' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_KYC_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'private',
+            'throw' => true,
             'report' => false,
         ],
 

@@ -161,11 +161,22 @@ export function CarteReservation({ annonce }: CarteReservationProps) {
         )}
 
         {utilisateur && !estProprietaire && utilisateur.statut_kyc !== 'verifie' && (
-          <p className="flex items-start gap-3 rounded-2xl bg-primary-light px-4 py-3 text-sm text-primary">
-            <ShieldCheck size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-            Pour réserver, faites d’abord vérifier votre identité. L’envoi des pièces sera bientôt disponible depuis
-            votre profil.
-          </p>
+          <div className="rounded-2xl bg-primary-light p-4 text-sm text-primary">
+            <p className="flex items-start gap-3">
+              <ShieldCheck size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+              {utilisateur.statut_kyc === 'en_attente'
+                ? 'Votre dossier est en cours de vérification. Vous pourrez réserver dès sa validation.'
+                : utilisateur.statut_kyc === 'a_completer'
+                  ? 'Votre dossier de vérification est à compléter avant de pouvoir réserver.'
+                  : 'Pour réserver, faites d’abord vérifier votre identité : cela prend quelques minutes.'}
+            </p>
+            <Link
+              to={lienReserver(annonce.id, utilisateur)}
+              className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-navy px-5 font-bold text-white no-underline transition hover:bg-primary-hover"
+            >
+              {utilisateur.statut_kyc === 'en_attente' ? 'Suivre mon dossier' : 'Vérifier mon identité'}
+            </Link>
+          </div>
         )}
 
         {utilisateur && !estProprietaire && utilisateur.statut_kyc === 'verifie' && (

@@ -101,7 +101,7 @@ Backend (depuis `backend/`) :
 - `php artisan migrate` / `php artisan migrate:fresh --seed` : migrations / base de démo complète (comptes de démo vérifiés, mot de passe `Password123` : `proprietaire.demo@lendly.test` et `emprunteur.demo@lendly.test`, avec une demande en attente)
 - `php artisan test` : tests ; `vendor/bin/pint` : formatage PHP
 - `php artisan annonce:publier {id}` : publier une annonce (provisoire, en attendant le back-office)
-- `php artisan utilisateur:verifier {email}` : marquer un utilisateur comme vérifié (provisoire, en attendant le KYC)
+- `php artisan utilisateur:verifier {email}` : marquer un utilisateur comme vérifié (provisoire : le dépôt du dossier existe, la validation par un administrateur arrive à l'étape 7)
 - `php artisan photos:generer-variantes` : générer les miniatures manquantes (extension PHP GD requise)
 
 Frontend (depuis `frontend/`) :

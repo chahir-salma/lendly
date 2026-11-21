@@ -18,8 +18,10 @@ class VerificationKyc extends Model
         'chemin_cin_recto',
         'chemin_cin_verso',
         'chemin_selfie',
+        'chemin_justificatif_activite',
         'statut',
         'motif_a_completer',
+        'pieces_a_completer',
         'date_decision',
         'id_utilisateur',
         'id_admin',
@@ -29,6 +31,7 @@ class VerificationKyc extends Model
     {
         return [
             'statut' => StatutKyc::class,
+            'pieces_a_completer' => 'array',
             'date_soumission' => 'datetime',
             'date_decision' => 'datetime',
         ];

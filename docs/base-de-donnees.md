@@ -72,8 +72,8 @@ Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurren
   - email UNIQUE. type_compte : particulier (par défaut), professionnel. id_secteur obligatoire si professionnel, NULL si particulier. statut_compte : actif, bloque, en_attente. statut_kyc : non_verifie (état initial), en_attente, verifie, a_completer.
 - `secteur_activite` ( **id_secteur**, nom, slug )
   - slug UNIQUE. Géré depuis le back-office. Liste provisoire : BTP, Événementiel, Beauté & bien-être, Jardinage & extérieur, Restauration, Autre.
-- `verification_kyc` ( **id_kyc**, chemin_cin_recto, chemin_cin_verso, chemin_selfie, statut, motif_a_completer, date_soumission, date_decision, #id_utilisateur → utilisateur, #id_admin (nullable) → administrateur )
-  - Fichiers dans l'espace S3 privé. statut : en_attente, verifie, a_completer (mêmes valeurs que utilisateur.statut_kyc ; non_verifie ne s'applique qu'à l'utilisateur). Un nouveau dépôt crée une nouvelle ligne en_attente. id_admin reste NULL tant que non traité.
+- `verification_kyc` ( **id_kyc**, chemin_cin_recto, chemin_cin_verso, chemin_selfie, chemin_justificatif_activite, statut, motif_a_completer, pieces_a_completer, date_soumission, date_decision, #id_utilisateur → utilisateur, #id_admin (nullable) → administrateur )
+  - Fichiers dans l'espace S3 privé. statut : en_attente, verifie, a_completer (mêmes valeurs que utilisateur.statut_kyc ; non_verifie ne s'applique qu'à l'utilisateur). Un nouveau dépôt crée une nouvelle ligne en_attente. chemin_justificatif_activite : ICE ou registre de commerce, obligatoire pour un professionnel. pieces_a_completer (JSON, posé par l'administrateur) : pièces à renvoyer ; les autres sont reprises du dossier précédent. Formats : JPG, PNG, WEBP (PDF accepté pour le justificatif), 5 Mo maximum. Fichiers sur un disque privé (KYC_DISK), jamais d'URL ni de chemin renvoyé par l'API. id_admin reste NULL tant que non traité.
 - `badge` ( **id_badge**, nom, description, icone, regle )
   - regle : code de la règle d'attribution (ex. 10_locations).
 - `utilisateur_badge` ( **#id_utilisateur**, **#id_badge**, date_obtention )

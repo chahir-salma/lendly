@@ -13,6 +13,7 @@ use App\Repositories\Contracts\PhotoRepositoryInterface;
 use App\Repositories\Contracts\ReservationRepositoryInterface;
 use App\Repositories\Contracts\SecteurActiviteRepositoryInterface;
 use App\Repositories\Contracts\UtilisateurRepositoryInterface;
+use App\Repositories\Contracts\VerificationKycRepositoryInterface;
 use App\Repositories\Contracts\WalletRepositoryInterface;
 use App\Repositories\DisponibiliteRepository;
 use App\Repositories\NotificationRepository;
@@ -21,6 +22,7 @@ use App\Repositories\PhotoRepository;
 use App\Repositories\ReservationRepository;
 use App\Repositories\SecteurActiviteRepository;
 use App\Repositories\UtilisateurRepository;
+use App\Repositories\VerificationKycRepository;
 use App\Repositories\WalletRepository;
 use Illuminate\Support\ServiceProvider;
 
@@ -41,5 +43,6 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(ReservationRepositoryInterface::class, ReservationRepository::class);
         $this->app->bind(ParametreRepositoryInterface::class, ParametreRepository::class);
         $this->app->bind(NotificationRepositoryInterface::class, NotificationRepository::class);
+        $this->app->bind(VerificationKycRepositoryInterface::class, VerificationKycRepository::class);
     }
 }
