@@ -102,6 +102,7 @@ Backend (depuis `backend/`) :
 - `php artisan test` : tests ; `vendor/bin/pint` : formatage PHP
 - `php artisan annonce:publier {id}` : publier une annonce (provisoire, en attendant le back-office)
 - `php artisan utilisateur:verifier {email}` : marquer un utilisateur comme vérifié (provisoire : le dépôt du dossier existe, la validation par un administrateur arrive à l'étape 7)
+- `php artisan reservations:actualiser` : expire les demandes sans réponse (24 h) et passe les réservations en cours / terminées selon les dates (planifiée toutes les 5 minutes : en production, cron `* * * * * php artisan schedule:run`)
 - `php artisan photos:generer-variantes` : générer les miniatures manquantes (extension PHP GD requise)
 
 Frontend (depuis `frontend/`) :

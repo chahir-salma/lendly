@@ -37,6 +37,23 @@ class ReservationRepository implements ReservationRepositoryInterface
             ->get();
     }
 
+    public function enAttenteCreeesAvant(\DateTimeInterface $limite): Collection
+    {
+        return Reservation::query()
+            ->where('statut', StatutReservation::EnAttente->value)
+            ->where('date_creation', '<=', $limite)
+            ->with('annonce')
+            ->get();
+    }
+
+    public function basculerStatut(StatutReservation $de, StatutReservation $vers, string $colonneDate, string $operateur, string $date): int
+    {
+        return Reservation::query()
+            ->where('statut', $de->value)
+            ->whereDate($colonneDate, $operateur, $date)
+            ->update(['statut' => $vers->value]);
+    }
+
     public function parProprietaire(int $idProprietaire): Collection
     {
         return Reservation::query()

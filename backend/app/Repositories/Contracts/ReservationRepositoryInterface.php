@@ -21,6 +21,15 @@ interface ReservationRepositoryInterface
      */
     public function enAttenteChevauchant(int $idAnnonce, string $dateDebut, string $dateFin, int $idExclu): Collection;
 
+    /** Demandes en attente creees avant la date limite donnee. */
+    public function enAttenteCreeesAvant(\DateTimeInterface $limite): Collection;
+
+    /**
+     * Passe en masse les reservations d'un statut a un autre selon une
+     * condition de date ; renvoie le nombre de lignes modifiees.
+     */
+    public function basculerStatut(StatutReservation $de, StatutReservation $vers, string $colonneDate, string $operateur, string $date): int;
+
     /** Reservations recues sur les annonces d'un proprietaire. */
     public function parProprietaire(int $idProprietaire): Collection;
 

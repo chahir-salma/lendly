@@ -194,6 +194,47 @@ class ReservationService
         return $resultat ?? $this->signalerExpiration();
     }
 
+    /**
+     * Regle de gestion 9 : une demande sans reponse apres le delai passe en
+     * expiree (ce n'est pas un refus) et l'emprunteur est notifie.
+     *
+     * @return int nombre de demandes expirees
+     */
+    public function expirerDemandesSansReponse(): int
+    {
+        $limite = now()->subHours(config('lendly.delai_reponse_heures'));
+        $demandes = $this->reservationRepository->enAttenteCreeesAvant($limite);
+
+        foreach ($demandes as $demande) {
+            $this->reservationRepository->update($demande, ['statut' => StatutReservation::Expiree]);
+            $this->notificationService->notifier(
+                $demande->id_emprunteur,
+                'reservation_expiree',
+                'Demande expirée',
+                "Le propriétaire n’a pas répondu à temps à votre demande pour « {$demande->annonce->titre} ». Ce n’est pas un refus : vous pouvez refaire une demande.",
+            );
+        }
+
+        return $demandes->count();
+    }
+
+    /**
+     * Statuts suivant le calendrier : une reservation acceptee passe en
+     * cours le jour de la remise, une reservation en cours est terminee le
+     * lendemain de sa date de fin.
+     *
+     * @return array{demarrees: int, terminees: int}
+     */
+    public function actualiserSelonLesDates(): array
+    {
+        $aujourdhui = today()->toDateString();
+
+        return [
+            'demarrees' => $this->reservationRepository->basculerStatut(StatutReservation::Acceptee, StatutReservation::EnCours, 'date_debut', '<=', $aujourdhui),
+            'terminees' => $this->reservationRepository->basculerStatut(StatutReservation::EnCours, StatutReservation::Terminee, 'date_fin', '<', $aujourdhui),
+        ];
+    }
+
     /** Reservations recues sur les annonces du proprietaire connecte. */
     public function demandesRecues(Utilisateur $proprietaire): Collection
     {

@@ -60,6 +60,14 @@ function LigneReservation({ reservation }: { reservation: Reservation }) {
             {formaterDateHeure(reservation.date_limite_reponse)}
           </p>
         )}
+        {reservation.statut === 'expiree' && annonce && (
+          <p className="mt-2 text-sm text-text-muted">
+            Le propriétaire n’a pas répondu à temps. Ce n’est pas un refus :{' '}
+            <Link to={`/annonces/${annonce.id}#reserver`} className="font-bold text-primary hover:underline">
+              refaire une demande
+            </Link>
+          </p>
+        )}
       </div>
 
       <p className="shrink-0 text-right font-display text-2xl font-bold text-ink sm:pl-4">
