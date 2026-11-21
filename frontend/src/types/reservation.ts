@@ -1,5 +1,3 @@
-import type { TypeOffre } from './annonce'
-
 export type StatutReservation = 'en_attente' | 'acceptee' | 'refusee' | 'expiree' | 'annulee' | 'en_cours' | 'terminee'
 
 export type Participant = 'emprunteur' | 'proprietaire'
@@ -22,7 +20,6 @@ export interface Reservation {
   annonce?: {
     id: number
     titre: string
-    type_offre: TypeOffre
     ville: string | null
     photo: string | null
     proprietaire: { id: number; prenom: string } | null

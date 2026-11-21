@@ -6,7 +6,7 @@ const questions = [
   {
     question: 'Comment fonctionne Lendly ?',
     reponse:
-      'Vous publiez une annonce pour un objet à louer ou à prêter, ou vous recherchez un objet disponible près de vous. Le propriétaire reçoit votre demande et a 24 h pour y répondre. Tout se passe sur la plateforme : réservation, messagerie et paiement.',
+      'Vous mettez un objet en location en fixant son prix par jour, ou vous recherchez un objet disponible près de vous. Le propriétaire reçoit votre demande et a 24 h pour y répondre. Tout se passe sur la plateforme : réservation, messagerie et paiement.',
   },
   {
     question: 'Faut-il choisir entre prêter et emprunter ?',

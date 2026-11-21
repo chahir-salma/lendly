@@ -4,7 +4,6 @@ namespace Tests\Feature\Annonce;
 
 use App\Enums\StatutAnnonce;
 use App\Enums\TypeCompte;
-use App\Enums\TypeOffre;
 use App\Models\Annonce;
 use App\Models\Categorie;
 use App\Models\SecteurActivite;
@@ -21,7 +20,6 @@ class RechercheAnnonceTest extends TestCase
         return Annonce::create(array_merge([
             'titre' => 'Annonce',
             'description' => 'Description',
-            'type_offre' => TypeOffre::Location,
             'prix_par_jour' => 10,
             'statut' => StatutAnnonce::EnModeration,
             'id_proprietaire' => $proprietaire->id_utilisateur,

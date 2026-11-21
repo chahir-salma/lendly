@@ -2,15 +2,13 @@ import { CalendarRange, Clock, ImageOff, MapPin, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Layout } from '../../../components/Layout'
 import { formaterDateHeure, formaterPeriode } from '../../../lib/dates'
+import { formaterMontant } from '../../../lib/prix'
 import type { Reservation } from '../../../types/reservation'
 import { useMesReservations } from '../hooks/useReservations'
 import { classeStatutReservation, libellesStatutReservation } from '../lib/statuts'
 
-const formatPrix = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
-
 function LigneReservation({ reservation }: { reservation: Reservation }) {
   const annonce = reservation.annonce
-  const gratuit = Number(reservation.prix_total) === 0
 
   return (
     <li className="flex flex-col gap-4 rounded-3xl border border-border bg-bg p-4 shadow-soft sm:flex-row sm:items-center sm:p-5">
@@ -65,11 +63,7 @@ function LigneReservation({ reservation }: { reservation: Reservation }) {
       </div>
 
       <p className="shrink-0 text-right font-display text-2xl font-bold text-ink sm:pl-4">
-        {gratuit ? (
-          <span className="text-mint-ink">Gratuit</span>
-        ) : (
-          `${formatPrix.format(Number(reservation.prix_total))} DH`
-        )}
+        {formaterMontant(reservation.prix_total)}
       </p>
     </li>
   )

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeft, CheckCircle2, Eye, Info } from 'lucide-react'
 import { useEffect } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { Button } from '../../../components/Button'
 import { FormError } from '../../../components/FormError'
@@ -30,19 +30,16 @@ export function ModifierAnnonce() {
   const {
     register,
     handleSubmit,
-    control,
     reset,
     formState: { errors, isDirty },
   } = useForm<FormulaireAnnonceSaisie, unknown, FormulaireAnnonce>({ resolver: zodResolver(schemaAnnonce) })
-  const typeOffre = useWatch({ control, name: 'type_offre' })
 
   useEffect(() => {
     if (annonce) {
       reset({
         titre: annonce.titre,
         description: annonce.description,
-        type_offre: annonce.type_offre,
-        prix_par_jour: annonce.type_offre === 'location' ? Number(annonce.prix_par_jour) : undefined,
+        prix_par_jour: Number(annonce.prix_par_jour),
         ville: annonce.ville ?? '',
         id_categorie: annonce.categorie.id,
       })
@@ -141,7 +138,7 @@ export function ModifierAnnonce() {
             </h2>
             <form onSubmit={handleSubmit(onEnregistrer)}>
               <FormError message={miseAJour.error ? extraireMessageErreur(miseAJour.error) : null} />
-              <ChampsAnnonce register={register} errors={errors} typeOffre={typeOffre} />
+              <ChampsAnnonce register={register} errors={errors} />
               {miseAJour.isSuccess && !isDirty && (
                 <p role="status" className="mb-4 text-sm font-semibold text-mint-ink">
                   Modifications enregistrées.

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { ShieldCheck } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '../../../components/Button'
@@ -29,13 +29,10 @@ export function CreerAnnonce() {
   const {
     register,
     handleSubmit,
-    control,
     formState: { errors },
   } = useForm<FormulaireAnnonceSaisie, unknown, FormulaireAnnonce>({
     resolver: zodResolver(schemaAnnonce),
-    defaultValues: { type_offre: 'location' },
   })
-  const typeOffre = useWatch({ control, name: 'type_offre' })
 
   // Preter exige une identite verifiee (le serveur refuse aussi la creation).
   if (utilisateur && utilisateur.statut_kyc !== 'verifie') {
@@ -77,7 +74,7 @@ export function CreerAnnonce() {
           className="rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8"
         >
           <FormError message={error ? extraireMessageErreur(error) : null} />
-          <ChampsAnnonce register={register} errors={errors} typeOffre={typeOffre} />
+          <ChampsAnnonce register={register} errors={errors} />
           <Button type="submit" disabled={isPending}>
             {isPending ? 'Création…' : 'Continuer : ajouter des photos'}
           </Button>

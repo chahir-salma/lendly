@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Annonce;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class RechercherAnnonceRequest extends FormRequest
 {
@@ -19,7 +18,6 @@ class RechercherAnnonceRequest extends FormRequest
     {
         return [
             'id_categorie' => ['nullable', 'integer', 'exists:categorie,id_categorie'],
-            'type_offre' => ['nullable', Rule::in(['location', 'pret'])],
             'id_secteur' => ['nullable', 'integer', 'exists:secteur_activite,id_secteur'],
             'ville' => ['nullable', 'string', 'max:255'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],

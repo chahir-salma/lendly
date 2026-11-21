@@ -3,7 +3,6 @@
 namespace Tests\Feature\Annonce;
 
 use App\Enums\StatutAnnonce;
-use App\Enums\TypeOffre;
 use App\Models\Annonce;
 use App\Models\Categorie;
 use App\Models\Utilisateur;
@@ -21,7 +20,6 @@ class ModifierSupprimerAnnonceTest extends TestCase
         return Annonce::create([
             'titre' => 'Perceuse',
             'description' => 'Description',
-            'type_offre' => TypeOffre::Location,
             'prix_par_jour' => 10,
             'statut' => StatutAnnonce::EnModeration,
             'id_proprietaire' => $proprietaire->id_utilisateur,
@@ -101,5 +99,14 @@ class ModifierSupprimerAnnonceTest extends TestCase
         $this->actingAs($proprietaire)->putJson("/api/v1/annonces/{$annonce->id_annonce}", ['titre' => 'Autre titre'])
             ->assertOk()
             ->assertJsonPath('data.statut', 'en_moderation');
+    }
+
+    public function test_un_prix_nul_est_refuse_a_la_modification(): void
+    {
+        $proprietaire = Utilisateur::factory()->create();
+        $annonce = $this->creerAnnonce($proprietaire);
+
+        $this->actingAs($proprietaire)->putJson("/api/v1/annonces/{$annonce->id_annonce}", ['prix_par_jour' => 0])
+            ->assertJsonValidationErrors('prix_par_jour');
     }
 }

@@ -90,6 +90,7 @@ Chaque dossier a ses propres dépendances (`composer` dans `backend/`, `npm` dan
 - **Vérification d'identité** : obligatoire pour prêter **et** pour emprunter (aucun échange avant `statut_kyc = verifie`). Déjà appliquée à la publication d'annonce (`AnnoncePolicy::create`).
 - **Commission** : 15 % au lancement, prélevée sur le propriétaire (déduite de son versement). Taux stocké dans la table `parametre` (clé `taux_commission`), jamais codé en dur.
 - **Annulation** : voir la règle de gestion 10 de `docs/base-de-donnees.md` (gratuite avant acceptation ; après acceptation, litige si moins de 24 h avant la remise ou si c'est le propriétaire qui annule).
+- **Location payante uniquement** : pas de prêt gratuit. Prix par jour obligatoire et > 0, fixé par le propriétaire. « Je prête » / « J'emprunte » est le vocabulaire du client (prêter = mettre en location). Toute réservation acceptée donne lieu à un paiement et à une commission (étape 6).
 - **Stockage** : Cloudflare R2 plutôt qu'AWS S3.
 
 ## Commandes

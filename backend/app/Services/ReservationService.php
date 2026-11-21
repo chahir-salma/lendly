@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\StatutReservation;
-use App\Enums\TypeOffre;
 use App\Models\Annonce;
 use App\Models\Reservation;
 use App\Models\Utilisateur;
@@ -68,8 +67,7 @@ class ReservationService
             }
 
             $nombreJours = (int) $debut->diffInDays($fin) + 1;
-            $prixParJour = $annonce->type_offre === TypeOffre::Pret ? 0.0 : (float) $annonce->prix_par_jour;
-            $prixTotal = round($prixParJour * $nombreJours, 2);
+            $prixTotal = round((float) $annonce->prix_par_jour * $nombreJours, 2);
             $tauxCommission = $this->parametreService->tauxCommission();
 
             $reservation = $this->reservationRepository->create([

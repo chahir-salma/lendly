@@ -4,7 +4,6 @@ namespace Tests\Feature\Disponibilite;
 
 use App\Enums\StatutAnnonce;
 use App\Enums\StatutReservation;
-use App\Enums\TypeOffre;
 use App\Models\Annonce;
 use App\Models\Categorie;
 use App\Models\Disponibilite;
@@ -24,7 +23,6 @@ class DisponibiliteTest extends TestCase
         return Annonce::create([
             'titre' => 'Perceuse',
             'description' => 'Description',
-            'type_offre' => TypeOffre::Location,
             'prix_par_jour' => 10,
             'statut' => $statut,
             'id_proprietaire' => $proprietaire->id_utilisateur,

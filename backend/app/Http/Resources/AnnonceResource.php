@@ -16,7 +16,6 @@ class AnnonceResource extends JsonResource
             'id' => $this->id_annonce,
             'titre' => $this->titre,
             'description' => $this->description,
-            'type_offre' => $this->type_offre,
             'prix_par_jour' => $this->prix_par_jour,
             'ville' => $this->ville,
             'latitude' => $this->latitude,

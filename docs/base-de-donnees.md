@@ -9,7 +9,7 @@ Source de vérité pour les migrations, les modèles Eloquent et les relations. 
 3. Le type de compte (particulier ou professionnel) est indépendant du rôle. Un professionnel a un et un seul secteur d'activité (BTP, événementiel…) ; un particulier n'en a pas. Le secteur sert de filtre de recherche, en plus de la catégorie de l'annonce.
 4. Les catégories et les secteurs d'activité sont des données gérées depuis le back-office, jamais codées en dur.
 5. Une annonce appartient à un seul propriétaire et à une seule catégorie. Elle a une ou plusieurs photos (dont une principale) et des plages de disponibilité.
-6. Une annonce est de type location (prix par jour) ou prêt (gratuit). Emprunter, c'est réserver une annonce de type prêt.
+6. Lendly est une plateforme de location payante : chaque annonce a un prix par jour, fixé par le propriétaire, obligatoire et strictement supérieur à 0. Il n'y a pas de prêt gratuit. Dans l'interface, « Je prête » signifie mettre son objet en location et « J'emprunte » le louer. Toute réservation acceptée donne lieu à un paiement et à une commission.
 7. Une annonce n'est visible publiquement qu'après modération par un administrateur (statut publiée). Toute modification d'une annonce publiée ou refusée, y compris l'ajout, la suppression ou le changement de photo principale, la repasse en modération, comme une nouvelle annonce (pas de distinction entre petite et grosse modification).
 8. Une réservation lie un emprunteur à une annonce sur une période comprise dans une plage de disponibilité, sans chevaucher une autre réservation acceptée. Un propriétaire ne peut pas réserver sa propre annonce.
 9. Le propriétaire a 24 h après la création d'une demande de réservation pour l'accepter ou la refuser. Sans réponse dans ce délai, la demande passe au statut expirée : ce n'est pas un refus. L'emprunteur est notifié et peut refaire une demande.
@@ -89,8 +89,8 @@ Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurren
 
 - `categorie` ( **id_categorie**, nom, slug, description, icone )
   - slug UNIQUE. Gérée depuis le back-office. Catégories de départ : Outillage, Beauté, Jardinage, Fête, Camping, Autre. description : phrase courte affichée sur l'accueil (nullable). icone : nom d'icône Lucide (ex. wrench).
-- `annonce` ( **id_annonce**, titre, description, type_offre, prix_par_jour, ville, latitude, longitude, statut, motif_refus, date_creation, date_modification, #id_proprietaire → utilisateur, #id_categorie → categorie )
-  - type_offre : location ou pret (prix_par_jour = 0 pour un prêt). statut : brouillon, en_moderation, publiee, refusee, archivee.
+- `annonce` ( **id_annonce**, titre, description, prix_par_jour, ville, latitude, longitude, statut, motif_refus, date_creation, date_modification, #id_proprietaire → utilisateur, #id_categorie → categorie )
+  - prix_par_jour > 0 (location payante uniquement). statut : brouillon, en_moderation, publiee, refusee, archivee.
 - `photo` ( **id_photo**, chemin, chemin_miniature, chemin_moyenne, ordre, est_principale, #id_annonce → annonce )
   - Fichiers dans l'espace public (Cloudflare R2 en production, disque local en développement). chemin_miniature (480 px) et chemin_moyenne (1200 px) sont générés à l'envoi ; NULL si la génération n'a pas été possible (l'original est alors utilisé).
 - `disponibilite` ( **id_disponibilite**, date_debut, date_fin, #id_annonce → annonce )

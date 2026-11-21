@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\StatutAnnonce;
-use App\Enums\TypeOffre;
 use App\Models\Annonce;
 use App\Models\Utilisateur;
 use App\Repositories\Contracts\AnnonceRepositoryInterface;
@@ -22,14 +21,10 @@ class AnnonceService
      */
     public function creer(array $donnees, Utilisateur $proprietaire): Annonce
     {
-        $typeOffre = TypeOffre::from($donnees['type_offre']);
-
         return $this->annonceRepository->create([
             'titre' => $donnees['titre'],
             'description' => $donnees['description'],
-            'type_offre' => $typeOffre,
-            // RG4 : le prix par jour est toujours 0 pour un pret, quoi qu'envoie le client.
-            'prix_par_jour' => $typeOffre === TypeOffre::Pret ? 0 : $donnees['prix_par_jour'],
+            'prix_par_jour' => $donnees['prix_par_jour'],
             'ville' => $donnees['ville'] ?? null,
             'latitude' => $donnees['latitude'] ?? null,
             'longitude' => $donnees['longitude'] ?? null,
@@ -44,15 +39,6 @@ class AnnonceService
      */
     public function modifier(Annonce $annonce, array $donnees): Annonce
     {
-        if (isset($donnees['type_offre'])) {
-            $typeOffre = TypeOffre::from($donnees['type_offre']);
-            $donnees['type_offre'] = $typeOffre;
-
-            if ($typeOffre === TypeOffre::Pret) {
-                $donnees['prix_par_jour'] = 0;
-            }
-        }
-
         $donnees['date_modification'] = now();
 
         if (in_array($annonce->statut, self::STATUTS_A_REMODERER, true)) {

@@ -38,7 +38,6 @@ class ReservationResource extends JsonResource
             'annonce' => $this->whenLoaded('annonce', fn () => [
                 'id' => $this->annonce->id_annonce,
                 'titre' => $this->annonce->titre,
-                'type_offre' => $this->annonce->type_offre,
                 'ville' => $this->annonce->ville,
                 'photo' => $photo ? Stockage::url($photo->chemin_miniature ?? $photo->chemin) : null,
                 'proprietaire' => $this->annonce->relationLoaded('proprietaire') ? [

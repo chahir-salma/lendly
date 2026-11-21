@@ -9,6 +9,7 @@ import { FormError } from '../../../components/FormError'
 import { useAuth } from '../../../hooks/useAuth'
 import { aujourdhuiIso, depuisIso, formaterPeriode, nombreDeJours, versIso } from '../../../lib/dates'
 import { extraireMessageErreur } from '../../../lib/erreurs'
+import { formaterMontant } from '../../../lib/prix'
 import type { Annonce } from '../../../types/annonce'
 import { useDemanderReservation } from '../../reservations/hooks/useReservations'
 import { useCalendrier } from '../hooks/useDisponibilites'
@@ -17,8 +18,6 @@ interface CarteReservationProps {
   annonce: Annonce
 }
 
-const formatPrix = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
-
 /** Calendrier et demande de reservation, sur la page de detail d'une annonce. */
 export function CarteReservation({ annonce }: CarteReservationProps) {
   const { utilisateur } = useAuth()
@@ -26,7 +25,6 @@ export function CarteReservation({ annonce }: CarteReservationProps) {
   const demande = useDemanderReservation(annonce.id)
   const [periode, setPeriode] = useState<DateRange | undefined>()
 
-  const estPret = annonce.type_offre === 'pret'
   const prixParJour = Number(annonce.prix_par_jour)
   const estProprietaire = Boolean(utilisateur && annonce.proprietaire?.id === utilisateur.id)
 
@@ -76,18 +74,10 @@ export function CarteReservation({ annonce }: CarteReservationProps) {
   return (
     <div>
       <p className="text-ink">
-        {estPret ? (
-          <span className="font-display text-3xl font-bold text-mint-ink">Gratuit</span>
-        ) : (
-          <>
-            <span className="font-display text-3xl font-bold">{formatPrix.format(prixParJour)} DH</span>
-            <span className="text-text-muted"> / jour</span>
-          </>
-        )}
+        <span className="font-display text-3xl font-bold">{formaterMontant(prixParJour)}</span>
+        <span className="text-text-muted"> / jour</span>
       </p>
-      <p className="mt-1 text-sm text-text-muted">
-        {estPret ? 'Prêt gratuit entre membres' : 'Prix par jour de location'}
-      </p>
+      <p className="mt-1 text-sm text-text-muted">Prix par jour de location, fixé par le propriétaire</p>
 
       {/* ---------- Calendrier ---------- */}
       <div className="mt-5 border-t border-border pt-5">
@@ -135,19 +125,12 @@ export function CarteReservation({ annonce }: CarteReservationProps) {
               <X size={15} aria-hidden="true" />
             </button>
           </div>
-          {!estPret && (
-            <p className="mt-2 flex justify-between text-text">
-              <span>
-                {formatPrix.format(prixParJour)} DH × {jours} jour{jours > 1 ? 's' : ''}
-              </span>
-              <span className="font-bold text-ink">{formatPrix.format(prixParJour * jours)} DH</span>
-            </p>
-          )}
-          {estPret && (
-            <p className="mt-2 text-text">
-              {jours} jour{jours > 1 ? 's' : ''} · <span className="font-bold text-mint-ink">Gratuit</span>
-            </p>
-          )}
+          <p className="mt-2 flex justify-between text-text">
+            <span>
+              {formaterMontant(prixParJour)} × {jours} jour{jours > 1 ? 's' : ''}
+            </span>
+            <span className="font-bold text-ink">{formaterMontant(prixParJour * jours)}</span>
+          </p>
         </div>
       )}
 
@@ -190,7 +173,7 @@ export function CarteReservation({ annonce }: CarteReservationProps) {
             className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-cta px-6 text-lg font-bold text-white transition hover:bg-cta-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             <CalendarClock size={20} aria-hidden="true" />
-            {demande.isPending ? 'Envoi…' : estPret ? 'Demander à emprunter' : 'Demander à réserver'}
+            {demande.isPending ? 'Envoi…' : 'Demander à réserver'}
           </button>
         )}
 

@@ -1,7 +1,5 @@
 import type { Categorie } from './categorie'
 
-export type TypeOffre = 'location' | 'pret'
-
 export type StatutAnnonce = 'brouillon' | 'en_moderation' | 'publiee' | 'refusee' | 'archivee'
 
 export interface Photo {
@@ -25,7 +23,6 @@ export interface Annonce {
   id: number
   titre: string
   description: string
-  type_offre: TypeOffre
   prix_par_jour: string
   ville: string | null
   latitude: string | null
@@ -42,7 +39,6 @@ export interface Annonce {
 
 export interface RechercheAnnoncesPayload {
   id_categorie?: number
-  type_offre?: TypeOffre
   id_secteur?: number
   ville?: string
   latitude?: number
@@ -55,7 +51,6 @@ export interface RechercheAnnoncesPayload {
 export interface CreerAnnoncePayload {
   titre: string
   description: string
-  type_offre: TypeOffre
   prix_par_jour?: number
   ville?: string
   latitude?: number

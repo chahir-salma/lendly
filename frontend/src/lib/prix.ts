@@ -1,11 +1,13 @@
 import type { Annonce } from '../types/annonce'
 
-export function formaterPrix(annonce: Pick<Annonce, 'type_offre' | 'prix_par_jour'>): string {
-  if (annonce.type_offre === 'pret') {
-    return 'Gratuit'
-  }
+const formatPrix = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
 
-  const prix = Number(annonce.prix_par_jour)
+/** Montant en dirhams : "45 DH", "12,50 DH". */
+export function formaterMontant(montant: number | string): string {
+  return `${formatPrix.format(Number(montant))} DH`
+}
 
-  return `${prix % 1 === 0 ? prix : prix.toFixed(2)} DH / jour`
+/** Prix d'une annonce : "20 DH / jour". */
+export function formaterPrix(annonce: Pick<Annonce, 'prix_par_jour'>): string {
+  return `${formaterMontant(annonce.prix_par_jour)} / jour`
 }

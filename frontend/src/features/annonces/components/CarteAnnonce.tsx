@@ -13,7 +13,6 @@ interface CarteAnnonceProps {
 /** Carte d'annonce (grille de recherche et rangees de l'accueil). */
 export function CarteAnnonce({ annonce, sansCategorie = false, className = '' }: CarteAnnonceProps) {
   const photo = annonce.photos.find((p) => p.est_principale) ?? annonce.photos[0]
-  const estPret = annonce.type_offre === 'pret'
 
   return (
     <Link to={`/annonces/${annonce.id}`} className={`group block text-text no-underline ${className}`.trim()}>
@@ -33,13 +32,6 @@ export function CarteAnnonce({ annonce, sansCategorie = false, className = '' }:
             <span className="sr-only">Pas de photo</span>
           </div>
         )}
-        <span
-          className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold shadow-soft ${
-            estPret ? 'bg-mint text-mint-ink' : 'bg-bg/95 text-ink'
-          }`}
-        >
-          {estPret ? 'Prêt gratuit' : 'Location'}
-        </span>
       </div>
 
       <div className="mt-3 px-0.5">
@@ -55,11 +47,7 @@ export function CarteAnnonce({ annonce, sansCategorie = false, className = '' }:
         </p>
         {!sansCategorie && <p className="mt-0.5 text-sm text-text-muted">{annonce.categorie.nom}</p>}
         <p className="mt-2 text-base text-ink">
-          {estPret ? (
-            <span className="font-bold text-mint-ink">Gratuit</span>
-          ) : (
-            <span className="font-bold">{formaterPrix(annonce)}</span>
-          )}
+          <span className="font-bold">{formaterPrix(annonce)}</span>
         </p>
       </div>
     </Link>

@@ -4,14 +4,12 @@ import {
   Briefcase,
   ChevronLeft,
   ChevronRight,
-  Gift,
   LayoutGrid,
   LocateFixed,
   MapPin,
   Search,
   SearchX,
   SlidersHorizontal,
-  Tag,
   X,
 } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
@@ -19,7 +17,7 @@ import { EnTetePage } from '../../../components/EnTetePage'
 import { useSecteurs } from '../../../hooks/useSecteurs'
 import { iconeCategorie } from '../../../lib/categories'
 import { CONTENEUR, VILLES_SUGGEREES } from '../../../lib/miseEnPage'
-import type { RechercheAnnoncesPayload, TypeOffre } from '../../../types/annonce'
+import type { RechercheAnnoncesPayload } from '../../../types/annonce'
 import type { Categorie } from '../../../types/categorie'
 import type { SecteurActivite } from '../../../types/secteur'
 import { CarteAnnonce } from '../components/CarteAnnonce'
@@ -30,25 +28,16 @@ const PAR_PAGE = 20
 const RAYON_PAR_DEFAUT = 20
 const rayons = [5, 10, 20, 50, 100] as const
 
-const typesOffre: { valeur?: TypeOffre; libelle: string; icone: typeof LayoutGrid }[] = [
-  { libelle: 'Tout', icone: LayoutGrid },
-  { valeur: 'location', libelle: 'Location', icone: Tag },
-  { valeur: 'pret', libelle: 'Prêt gratuit', icone: Gift },
-]
-
 function nombreOuIndefini(valeur: string | null): number | undefined {
   return valeur !== null && valeur !== '' && !Number.isNaN(Number(valeur)) ? Number(valeur) : undefined
 }
 
 /** L'URL est la source de verite des filtres (partage, retour arriere). */
 function filtresDepuisUrl(parametres: URLSearchParams): RechercheAnnoncesPayload {
-  const typeOffre = parametres.get('type_offre')
-
   return {
     ville: parametres.get('ville') || undefined,
     id_categorie: nombreOuIndefini(parametres.get('id_categorie')),
     id_secteur: nombreOuIndefini(parametres.get('id_secteur')),
-    type_offre: typeOffre === 'location' || typeOffre === 'pret' ? typeOffre : undefined,
     latitude: nombreOuIndefini(parametres.get('latitude')),
     longitude: nombreOuIndefini(parametres.get('longitude')),
     rayon_km: nombreOuIndefini(parametres.get('rayon_km')),
@@ -82,24 +71,6 @@ interface PanneauFiltresProps {
 function PanneauFiltres({ filtres, categories, secteurs, autourDeMoi, modifierFiltres }: PanneauFiltresProps) {
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <h2 className={classeTitreFiltre}>Type d’offre</h2>
-        <div className="flex flex-col gap-1">
-          {typesOffre.map(({ valeur, libelle, icone: Icone }) => (
-            <button
-              key={libelle}
-              type="button"
-              onClick={() => modifierFiltres({ type_offre: valeur })}
-              aria-pressed={filtres.type_offre === valeur}
-              className={classeOption(filtres.type_offre === valeur)}
-            >
-              <Icone size={18} aria-hidden="true" />
-              {libelle}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <div>
         <h2 className={classeTitreFiltre}>Catégories</h2>
         <div className="flex flex-col gap-1">
@@ -270,11 +241,6 @@ export function Recherche() {
       retirer: { id_categorie: undefined },
     },
     secteurActif && { libelle: `Pros · ${secteurActif.nom}`, icone: Briefcase, retirer: { id_secteur: undefined } },
-    filtres.type_offre && {
-      libelle: filtres.type_offre === 'pret' ? 'Prêt gratuit' : 'Location',
-      icone: filtres.type_offre === 'pret' ? Gift : Tag,
-      retirer: { type_offre: undefined },
-    },
   ].filter((pastille) => Boolean(pastille)) as {
     libelle: string
     icone: typeof MapPin

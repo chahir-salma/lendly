@@ -4,7 +4,6 @@ namespace Tests\Feature\Reservation;
 
 use App\Enums\StatutAnnonce;
 use App\Enums\StatutReservation;
-use App\Enums\TypeOffre;
 use App\Models\Annonce;
 use App\Models\Categorie;
 use App\Models\Disponibilite;
@@ -34,7 +33,6 @@ class DemanderReservationTest extends TestCase
         $this->annonce = Annonce::create([
             'titre' => 'Perceuse',
             'description' => 'Description',
-            'type_offre' => TypeOffre::Location,
             'prix_par_jour' => 20,
             'statut' => StatutAnnonce::Publiee,
             'id_proprietaire' => $this->proprietaire->id_utilisateur,
@@ -98,16 +96,6 @@ class DemanderReservationTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.nombre_jours', 1)
             ->assertJsonPath('data.prix_total', '20.00');
-    }
-
-    public function test_un_pret_est_gratuit_et_sans_commission(): void
-    {
-        $this->annonce->update(['type_offre' => TypeOffre::Pret, 'prix_par_jour' => 0]);
-
-        $this->demander($this->emprunteur, 2, 6)
-            ->assertCreated()
-            ->assertJsonPath('data.prix_total', '0.00')
-            ->assertJsonPath('data.montant_commission', '0.00');
     }
 
     public function test_le_taux_vient_de_la_table_parametre_et_reste_fige(): void
