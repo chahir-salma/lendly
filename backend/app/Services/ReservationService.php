@@ -6,6 +6,7 @@ use App\Enums\StatutReservation;
 use App\Models\Annonce;
 use App\Models\Reservation;
 use App\Models\Utilisateur;
+use App\Repositories\Contracts\AnnonceRepositoryInterface;
 use App\Repositories\Contracts\DisponibiliteRepositoryInterface;
 use App\Repositories\Contracts\ReservationRepositoryInterface;
 use Carbon\CarbonImmutable;
@@ -22,6 +23,7 @@ class ReservationService
 {
     public function __construct(
         private readonly ReservationRepositoryInterface $reservationRepository,
+        private readonly AnnonceRepositoryInterface $annonceRepository,
         private readonly DisponibiliteRepositoryInterface $disponibiliteRepository,
         private readonly ParametreService $parametreService,
         private readonly NotificationService $notificationService,
@@ -92,6 +94,146 @@ class ReservationService
 
             return $reservation;
         });
+    }
+
+    /**
+     * Le proprietaire accepte une demande (RG 9). Les autres demandes en
+     * attente sur des dates qui se chevauchent sont refusees
+     * automatiquement : l'objet n'est plus disponible pour elles.
+     *
+     * @throws ValidationException
+     */
+    public function accepter(Reservation $reservation): Reservation
+    {
+        $resultat = DB::transaction(function () use ($reservation) {
+            // Verrou sur l'annonce : deux acceptations concurrentes sur le meme
+            // objet sont traitees l'une apres l'autre (pas de double reservation).
+            $this->annonceRepository->verrouiller($reservation->id_annonce);
+            $reservation = $this->reservationRepository->verrouiller($reservation);
+
+            if (! $this->verifierEnAttente($reservation)) {
+                return null;
+            }
+
+            if ($reservation->date_debut->lt(today())) {
+                throw ValidationException::withMessages([
+                    'reservation' => ['La date de début de cette demande est passée : elle ne peut plus être acceptée.'],
+                ]);
+            }
+
+            $dateDebut = $reservation->date_debut->toDateString();
+            $dateFin = $reservation->date_fin->toDateString();
+
+            if ($this->reservationRepository->existeSurPeriode($reservation->id_annonce, $dateDebut, $dateFin, DisponibiliteService::STATUTS_BLOQUANTS)) {
+                throw ValidationException::withMessages([
+                    'reservation' => ['L’objet est déjà réservé sur une partie de ces dates.'],
+                ]);
+            }
+
+            $reservation = $this->reservationRepository->update($reservation, [
+                'statut' => StatutReservation::Acceptee,
+                'date_reponse' => now(),
+            ]);
+            $titre = $reservation->annonce->titre;
+
+            $this->notificationService->notifier(
+                $reservation->id_emprunteur,
+                'reservation_acceptee',
+                'Demande acceptée',
+                "Votre demande pour « {$titre} » du {$reservation->date_debut->format('d/m/Y')} au {$reservation->date_fin->format('d/m/Y')} a été acceptée.",
+            );
+
+            foreach ($this->reservationRepository->enAttenteChevauchant($reservation->id_annonce, $dateDebut, $dateFin, $reservation->id_reservation) as $concurrente) {
+                $this->reservationRepository->update($concurrente, [
+                    'statut' => StatutReservation::Refusee,
+                    'date_reponse' => now(),
+                ]);
+                $this->notificationService->notifier(
+                    $concurrente->id_emprunteur,
+                    'reservation_refusee',
+                    'Demande refusée',
+                    "« {$titre} » a été réservé par un autre membre sur ces dates. Votre demande du {$concurrente->date_debut->format('d/m/Y')} au {$concurrente->date_fin->format('d/m/Y')} est refusée.",
+                );
+            }
+
+            return $reservation;
+        });
+
+        return $resultat ?? $this->signalerExpiration();
+    }
+
+    /**
+     * Le proprietaire refuse une demande en attente.
+     *
+     * @throws ValidationException
+     */
+    public function refuser(Reservation $reservation): Reservation
+    {
+        $resultat = DB::transaction(function () use ($reservation) {
+            $reservation = $this->reservationRepository->verrouiller($reservation);
+
+            if (! $this->verifierEnAttente($reservation)) {
+                return null;
+            }
+
+            $reservation = $this->reservationRepository->update($reservation, [
+                'statut' => StatutReservation::Refusee,
+                'date_reponse' => now(),
+            ]);
+
+            $this->notificationService->notifier(
+                $reservation->id_emprunteur,
+                'reservation_refusee',
+                'Demande refusée',
+                "Votre demande pour « {$reservation->annonce->titre} » du {$reservation->date_debut->format('d/m/Y')} au {$reservation->date_fin->format('d/m/Y')} a été refusée.",
+            );
+
+            return $reservation;
+        });
+
+        return $resultat ?? $this->signalerExpiration();
+    }
+
+    /** Reservations recues sur les annonces du proprietaire connecte. */
+    public function demandesRecues(Utilisateur $proprietaire): Collection
+    {
+        return $this->reservationRepository->parProprietaire($proprietaire->id_utilisateur);
+    }
+
+    /**
+     * Une reponse n'est possible que sur une demande en attente et dans le
+     * delai (RG 9). Une demande dont le delai est depasse est passee en
+     * expiree tout de suite, sans attendre la tache planifiee : la methode
+     * renvoie alors faux, et l'appelant leve l'erreur une fois la
+     * transaction validee (sinon le changement de statut serait annule).
+     *
+     * @throws ValidationException si la demande n'est plus en attente
+     */
+    private function verifierEnAttente(Reservation $reservation): bool
+    {
+        if ($reservation->statut !== StatutReservation::EnAttente) {
+            throw ValidationException::withMessages([
+                'reservation' => ['Cette demande n’est plus en attente de réponse.'],
+            ]);
+        }
+
+        if ($reservation->date_creation->copy()->addHours(config('lendly.delai_reponse_heures'))->isPast()) {
+            $this->reservationRepository->update($reservation, ['statut' => StatutReservation::Expiree]);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * @throws ValidationException toujours
+     */
+    private function signalerExpiration(): never
+    {
+        throw ValidationException::withMessages([
+            'reservation' => ['Le délai de réponse de 24 h est dépassé : la demande a expiré.'],
+        ]);
     }
 
     /** Reservations de l'emprunteur connecte. */

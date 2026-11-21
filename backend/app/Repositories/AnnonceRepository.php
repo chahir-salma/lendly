@@ -20,6 +20,11 @@ class AnnonceRepository implements AnnonceRepositoryInterface
         return Annonce::find($idAnnonce);
     }
 
+    public function verrouiller(int $idAnnonce): void
+    {
+        Annonce::query()->whereKey($idAnnonce)->lockForUpdate()->first();
+    }
+
     public function update(Annonce $annonce, array $donnees): Annonce
     {
         $annonce->update($donnees);

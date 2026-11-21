@@ -15,6 +15,7 @@ import { Accueil } from '../features/landing/pages/Accueil'
 import { CommentCaMarche } from '../features/landing/pages/CommentCaMarche'
 import { NotreHistoire } from '../features/landing/pages/NotreHistoire'
 import { Profil } from '../features/profil/pages/Profil'
+import { DemandesRecues } from '../features/reservations/pages/DemandesRecues'
 import { MesReservations } from '../features/reservations/pages/MesReservations'
 
 export const router = createBrowserRouter([
@@ -75,6 +76,10 @@ export const router = createBrowserRouter([
           {
             path: '/annonces/:id/modifier',
             element: <ModifierAnnonce />,
+          },
+          {
+            path: '/demandes-recues',
+            element: <DemandesRecues />,
           },
           {
             path: '/mes-reservations',

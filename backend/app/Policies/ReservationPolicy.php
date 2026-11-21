@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Enums\StatutKyc;
 use App\Models\Annonce;
+use App\Models\Reservation;
 use App\Models\Utilisateur;
 use Illuminate\Auth\Access\Response;
 
@@ -24,5 +25,11 @@ class ReservationPolicy
         }
 
         return Response::allow();
+    }
+
+    /** Accepter ou refuser : uniquement le proprietaire de l'annonce. */
+    public function repondre(Utilisateur $utilisateur, Reservation $reservation): bool
+    {
+        return $utilisateur->id_utilisateur === $reservation->annonce->id_proprietaire;
     }
 }

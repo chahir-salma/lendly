@@ -10,6 +10,20 @@ interface ReservationRepositoryInterface
 {
     public function create(array $donnees): Reservation;
 
+    public function update(Reservation $reservation, array $donnees): Reservation;
+
+    /** Relit la reservation en la verrouillant jusqu'a la fin de la transaction. */
+    public function verrouiller(Reservation $reservation): Reservation;
+
+    /**
+     * Demandes en attente de l'annonce qui chevauchent la periode, sauf
+     * la reservation exclue.
+     */
+    public function enAttenteChevauchant(int $idAnnonce, string $dateDebut, string $dateFin, int $idExclu): Collection;
+
+    /** Reservations recues sur les annonces d'un proprietaire. */
+    public function parProprietaire(int $idProprietaire): Collection;
+
     /**
      * Vrai si une reservation de l'annonce, dans l'un des statuts donnes,
      * chevauche la periode [dateDebut, dateFin].

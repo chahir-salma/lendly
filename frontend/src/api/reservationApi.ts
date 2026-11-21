@@ -16,3 +16,21 @@ export async function obtenirMesReservations(): Promise<Reservation[]> {
 
   return data.data
 }
+
+export async function obtenirDemandesRecues(): Promise<Reservation[]> {
+  const { data } = await api.get<ReponseDonnees<Reservation[]>>('/api/v1/demandes-recues')
+
+  return data.data
+}
+
+export async function accepterReservation(idReservation: number): Promise<Reservation> {
+  const { data } = await api.post<ReponseDonnees<Reservation>>(`/api/v1/reservations/${idReservation}/accepter`)
+
+  return data.data
+}
+
+export async function refuserReservation(idReservation: number): Promise<Reservation> {
+  const { data } = await api.post<ReponseDonnees<Reservation>>(`/api/v1/reservations/${idReservation}/refuser`)
+
+  return data.data
+}

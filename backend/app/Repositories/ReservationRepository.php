@@ -14,6 +14,39 @@ class ReservationRepository implements ReservationRepositoryInterface
         return Reservation::create($donnees)->refresh();
     }
 
+    public function update(Reservation $reservation, array $donnees): Reservation
+    {
+        $reservation->update($donnees);
+
+        return $reservation;
+    }
+
+    public function verrouiller(Reservation $reservation): Reservation
+    {
+        return Reservation::query()->lockForUpdate()->findOrFail($reservation->id_reservation);
+    }
+
+    public function enAttenteChevauchant(int $idAnnonce, string $dateDebut, string $dateFin, int $idExclu): Collection
+    {
+        return Reservation::query()
+            ->where('id_annonce', $idAnnonce)
+            ->where('statut', StatutReservation::EnAttente->value)
+            ->where('id_reservation', '!=', $idExclu)
+            ->whereDate('date_debut', '<=', $dateFin)
+            ->whereDate('date_fin', '>=', $dateDebut)
+            ->get();
+    }
+
+    public function parProprietaire(int $idProprietaire): Collection
+    {
+        return Reservation::query()
+            ->whereHas('annonce', fn ($annonce) => $annonce->where('id_proprietaire', $idProprietaire))
+            ->with(['annonce.photos', 'emprunteur'])
+            ->orderByDesc('date_creation')
+            ->orderByDesc('id_reservation')
+            ->get();
+    }
+
     public function existeSurPeriode(int $idAnnonce, string $dateDebut, string $dateFin, array $statuts): bool
     {
         // Deux periodes [a, b] et [c, d] se chevauchent si a <= d et c <= b.

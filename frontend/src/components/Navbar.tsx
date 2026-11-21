@@ -3,6 +3,7 @@ import { ChevronDown, Menu, Search, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCategories } from '../features/annonces/hooks/useCategories'
 import { useLogout } from '../features/auth/hooks/useLogout'
+import { useDemandesRecues } from '../features/reservations/hooks/useReservations'
 import { useAuth } from '../hooks/useAuth'
 import { useClicDehors } from '../hooks/useClicDehors'
 import { iconeCategorie } from '../lib/categories'
@@ -23,6 +24,8 @@ const classeItemMenu =
 
 export function Navbar() {
   const { utilisateur } = useAuth()
+  const { data: demandesRecues } = useDemandesRecues(Boolean(utilisateur))
+  const demandesATraiter = demandesRecues?.filter((demande) => demande.statut === 'en_attente').length ?? 0
   const { mutate: deconnecter } = useLogout()
   const { data: categories } = useCategories()
   const navigate = useNavigate()
@@ -150,7 +153,9 @@ export function Navbar() {
                   onClick={() => setMenuProfilOuvert((ouvert) => !ouvert)}
                   aria-haspopup="menu"
                   aria-expanded={menuProfilOuvert}
-                  aria-label="Menu du compte"
+                  aria-label={
+                    demandesATraiter > 0 ? `Menu du compte, ${demandesATraiter} demande(s) à traiter` : 'Menu du compte'
+                  }
                 >
                   {utilisateur.photo_profil ? (
                     <img src={utilisateur.photo_profil} alt="" className="h-full w-full object-cover" />
@@ -158,6 +163,14 @@ export function Navbar() {
                     <span>{initiales}</span>
                   )}
                 </button>
+                {demandesATraiter > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-cta px-1 text-[11px] font-bold text-white ring-2 ring-bg"
+                  >
+                    {demandesATraiter}
+                  </span>
+                )}
                 {menuProfilOuvert && (
                   <div
                     className="absolute top-[calc(100%+8px)] right-0 flex min-w-50 flex-col gap-0.5 rounded-xl border border-border bg-bg p-2 shadow-soft-lg"
@@ -171,6 +184,14 @@ export function Navbar() {
                     </Link>
                     <Link to="/mes-reservations" role="menuitem" onClick={fermerTout} className={classeItemMenu}>
                       Mes réservations
+                    </Link>
+                    <Link to="/demandes-recues" role="menuitem" onClick={fermerTout} className={classeItemMenu}>
+                      Demandes reçues
+                      {demandesATraiter > 0 && (
+                        <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-cta px-1.5 text-[11px] font-bold text-white">
+                          {demandesATraiter}
+                        </span>
+                      )}
                     </Link>
                     <button
                       type="button"
