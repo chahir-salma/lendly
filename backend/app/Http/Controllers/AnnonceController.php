@@ -81,7 +81,12 @@ class AnnonceController extends Controller
     {
         $this->authorize('delete', $annonce);
 
-        $this->annonceService->supprimer($annonce);
+        if ($this->annonceService->supprimer($annonce) === 'archivee') {
+            return response()->json([
+                'resultat' => 'archivee',
+                'message' => 'Cette annonce a déjà des réservations ou des messages : elle a été archivée (retirée du site) au lieu d’être supprimée, pour conserver l’historique des échanges.',
+            ]);
+        }
 
         return response()->json(null, 204);
     }

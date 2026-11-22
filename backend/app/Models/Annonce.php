@@ -69,6 +69,11 @@ class Annonce extends Model
         return $this->hasMany(Reservation::class, 'id_annonce', 'id_annonce');
     }
 
+    public function conversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'id_annonce', 'id_annonce');
+    }
+
     public function codeQr(): HasOne
     {
         return $this->hasOne(CodeQr::class, 'id_annonce', 'id_annonce');

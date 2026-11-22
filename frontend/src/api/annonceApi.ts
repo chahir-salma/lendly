@@ -38,8 +38,15 @@ export async function modifierAnnonce(id: number, payload: ModifierAnnoncePayloa
   return data.data
 }
 
-export async function supprimerAnnonce(id: number): Promise<void> {
-  await api.delete(`/api/v1/annonces/${id}`)
+/**
+ * Supprime l'annonce. Si elle a deja des reservations ou des messages, le
+ * serveur l'archive a la place et renvoie un message a afficher.
+ */
+export async function supprimerAnnonce(id: number): Promise<{ archivee: boolean; message: string | null }> {
+  const reponse = await api.delete<{ resultat?: 'archivee'; message?: string } | ''>(`/api/v1/annonces/${id}`)
+  const donnees = reponse.data || null
+
+  return { archivee: donnees?.resultat === 'archivee', message: donnees?.message ?? null }
 }
 
 export async function uploaderPhotoAnnonce(idAnnonce: number, fichier: File): Promise<Photo> {

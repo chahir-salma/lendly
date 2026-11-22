@@ -3,8 +3,11 @@
 namespace Tests\Feature\Annonce;
 
 use App\Enums\StatutAnnonce;
+use App\Enums\StatutReservation;
 use App\Models\Annonce;
 use App\Models\Categorie;
+use App\Models\Conversation;
+use App\Models\Reservation;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -62,6 +65,44 @@ class ModifierSupprimerAnnonceTest extends TestCase
 
         $response->assertNoContent();
         $this->assertDatabaseMissing('annonce', ['id_annonce' => $annonce->id_annonce]);
+    }
+
+    public function test_une_annonce_avec_une_reservation_est_archivee(): void
+    {
+        $proprietaire = Utilisateur::factory()->create();
+        $annonce = $this->creerAnnonce($proprietaire);
+        Reservation::create([
+            'date_debut' => today()->addDays(2)->toDateString(),
+            'date_fin' => today()->addDays(2)->toDateString(),
+            'nombre_jours' => 1,
+            'prix_total' => 20,
+            'taux_commission' => 0,
+            'montant_commission' => 0,
+            'statut' => StatutReservation::Terminee,
+            'date_limite_reponse' => now()->addDay(),
+            'delai_annulation_heures' => 24,
+            'id_emprunteur' => Utilisateur::factory()->create()->id_utilisateur,
+            'id_annonce' => $annonce->id_annonce,
+        ]);
+
+        $this->actingAs($proprietaire)->deleteJson("/api/v1/annonces/{$annonce->id_annonce}")
+            ->assertOk()
+            ->assertJsonPath('resultat', 'archivee');
+
+        $this->assertSame(StatutAnnonce::Archivee, $annonce->refresh()->statut);
+    }
+
+    public function test_une_annonce_avec_une_conversation_est_archivee(): void
+    {
+        $proprietaire = Utilisateur::factory()->create();
+        $annonce = $this->creerAnnonce($proprietaire);
+        Conversation::create(['id_annonce' => $annonce->id_annonce, 'id_initiateur' => Utilisateur::factory()->create()->id_utilisateur]);
+
+        $this->actingAs($proprietaire)->deleteJson("/api/v1/annonces/{$annonce->id_annonce}")
+            ->assertOk()
+            ->assertJsonPath('resultat', 'archivee');
+
+        $this->assertDatabaseHas('annonce', ['id_annonce' => $annonce->id_annonce, 'statut' => 'archivee']);
     }
 
     public function test_un_autre_utilisateur_ne_peut_pas_supprimer(): void

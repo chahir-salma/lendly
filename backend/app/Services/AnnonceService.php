@@ -80,9 +80,27 @@ class AnnonceService
         $this->annonceRepository->update($annonce, $donnees);
     }
 
-    public function supprimer(Annonce $annonce): void
+    /**
+     * Supprime l'annonce, ou l'archive si elle a deja des reservations ou
+     * des conversations (l'historique des echanges est conserve) : elle
+     * est alors retiree du site.
+     *
+     * @return 'supprimee'|'archivee'
+     */
+    public function supprimer(Annonce $annonce): string
     {
+        if ($this->annonceRepository->aDesEchanges($annonce)) {
+            $this->annonceRepository->update($annonce, [
+                'statut' => StatutAnnonce::Archivee,
+                'date_modification' => now(),
+            ]);
+
+            return 'archivee';
+        }
+
         $this->annonceRepository->delete($annonce);
+
+        return 'supprimee';
     }
 
     /**

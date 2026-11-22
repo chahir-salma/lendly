@@ -38,6 +38,11 @@ class AnnonceRepository implements AnnonceRepositoryInterface
         $annonce->delete();
     }
 
+    public function aDesEchanges(Annonce $annonce): bool
+    {
+        return $annonce->reservations()->exists() || $annonce->conversations()->exists();
+    }
+
     /**
      * @param  array<string, mixed>  $filtres
      */

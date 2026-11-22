@@ -19,6 +19,9 @@ interface AnnonceRepositoryInterface
 
     public function delete(Annonce $annonce): void;
 
+    /** Vrai si l'annonce a deja des reservations ou des conversations. */
+    public function aDesEchanges(Annonce $annonce): bool;
+
     /**
      * @param  array<string, mixed>  $filtres
      */
