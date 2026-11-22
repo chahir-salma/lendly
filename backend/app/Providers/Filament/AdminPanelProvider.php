@@ -49,6 +49,8 @@ class AdminPanelProvider extends PanelProvider
             ->widgets([
                 AccountWidget::class,
             ])
+            // Pages du back-office groupees dans cet ordre.
+            ->navigationGroups(['Membres', 'Contenus', 'Administration'])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
