@@ -10,6 +10,16 @@ enum PieceKyc: string
     case Selfie = 'selfie';
     case JustificatifActivite = 'justificatif_activite';
 
+    public function libelle(): string
+    {
+        return match ($this) {
+            self::CinRecto => 'CIN (recto)',
+            self::CinVerso => 'CIN (verso)',
+            self::Selfie => 'Selfie',
+            self::JustificatifActivite => 'Justificatif d’activité (ICE ou registre de commerce)',
+        };
+    }
+
     /** Colonne de verification_kyc qui stocke le chemin du fichier. */
     public function colonne(): string
     {
