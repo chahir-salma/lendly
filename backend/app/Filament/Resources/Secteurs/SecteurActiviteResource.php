@@ -41,6 +41,8 @@ class SecteurActiviteResource extends Resource
 
     protected static ?string $slug = 'secteurs';
 
+    protected static ?string $navigationLabel = 'Secteurs d’activité';
+
     protected static ?int $navigationSort = 30;
 
     protected static ?string $recordTitleAttribute = 'nom';

@@ -9,6 +9,11 @@ class ViewVerificationKyc extends ViewRecord
 {
     protected static string $resource = VerificationKycResource::class;
 
+    public function getTitle(): string
+    {
+        return "Dossier de {$this->record->utilisateur->prenom} {$this->record->utilisateur->nom}";
+    }
+
     protected function getHeaderActions(): array
     {
         return [

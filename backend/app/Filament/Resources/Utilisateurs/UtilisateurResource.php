@@ -13,6 +13,7 @@ use App\Models\Utilisateur;
 use App\Services\Admin\GestionUtilisateurService;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Textarea;
@@ -159,7 +160,7 @@ class UtilisateurResource extends Resource
                 TextColumn::make('prenom')->label('Prénom')->searchable(),
                 TextColumn::make('nom')->label('Nom')->searchable()->sortable(),
                 TextColumn::make('email')->label('E-mail')->searchable(),
-                TextColumn::make('type_compte')->label('Type')
+                TextColumn::make('type_compte')->label('Type')->toggleable()
                     ->formatStateUsing(fn ($state) => static::libellesTypeCompte()[static::valeur($state)] ?? static::valeur($state)),
                 TextColumn::make('statut_compte')->label('Compte')->badge()
                     ->color(fn ($state) => static::valeur($state) === StatutCompte::Bloque->value ? 'danger' : 'success')
@@ -176,8 +177,10 @@ class UtilisateurResource extends Resource
             ])
             ->recordActions([
                 ViewAction::make(),
-                static::actionBloquer(),
-                static::actionDebloquer(),
+                ActionGroup::make([
+                    static::actionBloquer(),
+                    static::actionDebloquer(),
+                ]),
             ]);
     }
 

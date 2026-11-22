@@ -8,6 +8,7 @@ use BackedEnum;
 use Filament\Facades\Filament;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
@@ -29,6 +30,20 @@ trait AutorisationParPermission
     protected static function actionsInterdites(): array
     {
         return [];
+    }
+
+    /**
+     * Titres en francais : majuscule au premier mot seulement (Filament met
+     * une majuscule a chaque mot, a l'anglaise).
+     */
+    public static function getTitleCaseModelLabel(): string
+    {
+        return Str::ucfirst(static::getModelLabel());
+    }
+
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return Str::ucfirst(static::getPluralModelLabel());
     }
 
     public static function getAuthorizationResponse(string|UnitEnum $action, ?Model $record = null): Response
