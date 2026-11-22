@@ -14,6 +14,9 @@ enum TypeNotification: string
     case NouveauMessage = 'nouveau_message';
     case IdentiteValidee = 'identite_validee';
     case DossierACompleter = 'dossier_a_completer';
+    case AnnoncePubliee = 'annonce_publiee';
+    case AnnonceRefusee = 'annonce_refusee';
+    case AnnonceRetiree = 'annonce_retiree';
 
     /**
      * Envoi immediat par e-mail en plus de la cloche. Les nouveaux messages

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\StatutAnnonce;
 use App\Http\Requests\Reservation\DemanderReservationRequest;
 use App\Http\Resources\ReservationResource;
 use App\Models\Annonce;
@@ -18,8 +17,8 @@ class ReservationController extends Controller
 
     public function store(DemanderReservationRequest $request, Annonce $annonce): JsonResponse
     {
-        // Seule une annonce publiee peut etre reservee (RG 7).
-        abort_if($annonce->statut !== StatutAnnonce::Publiee, 404);
+        // Seule une annonce visible (publiee, proprietaire non bloque) se reserve (RG 7).
+        abort_if(! $annonce->estVisible(), 404);
 
         $reservation = $this->reservationService->demander($annonce, $request->user(), $request->validated());
         $reservation->load(['annonce.photos', 'annonce.proprietaire']);

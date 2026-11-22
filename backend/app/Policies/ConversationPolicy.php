@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Enums\StatutAnnonce;
 use App\Enums\StatutKyc;
 use App\Models\Annonce;
 use App\Models\Conversation;
@@ -25,7 +24,7 @@ class ConversationPolicy
             return Response::deny('Vous devez faire vérifier votre identité avant d’envoyer un message.');
         }
 
-        if ($annonce->statut !== StatutAnnonce::Publiee) {
+        if (! $annonce->estVisible()) {
             return Response::denyAsNotFound();
         }
 

@@ -8,6 +8,9 @@ export type TypeNotification =
   | 'nouveau_message'
   | 'identite_validee'
   | 'dossier_a_completer'
+  | 'annonce_publiee'
+  | 'annonce_refusee'
+  | 'annonce_retiree'
 
 export interface Notification {
   id: number

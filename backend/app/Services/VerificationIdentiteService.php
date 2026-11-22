@@ -15,8 +15,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Depot du dossier de verification d'identite (regle de gestion 14).
- * La decision (verifie / a completer) est prise par un administrateur a
- * l'etape 7 ; en attendant : commande utilisateur:verifier.
+ * La decision (verifie / a completer) est prise par un administrateur
+ * dans le back-office (VerificationKycAdminService).
  */
 class VerificationIdentiteService
 {

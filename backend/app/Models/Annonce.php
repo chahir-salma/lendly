@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\StatutAnnonce;
+use App\Enums\StatutCompte;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -42,6 +44,25 @@ class Annonce extends Model
             'date_creation' => 'datetime',
             'date_modification' => 'datetime',
         ];
+    }
+
+    /**
+     * Visible sur le site : publiee et proprietaire non bloque (les annonces
+     * d'un compte bloque sont masquees, sans changer leur statut, et
+     * reapparaissent au deblocage).
+     */
+    public function estVisible(): bool
+    {
+        return $this->statut === StatutAnnonce::Publiee
+            && $this->proprietaire?->statut_compte !== StatutCompte::Bloque;
+    }
+
+    /** Requete : annonces visibles sur le site (voir estVisible). */
+    public function scopeVisibles(Builder $requete): Builder
+    {
+        return $requete
+            ->where('annonce.statut', StatutAnnonce::Publiee->value)
+            ->whereHas('proprietaire', fn (Builder $proprietaire) => $proprietaire->where('statut_compte', '!=', StatutCompte::Bloque->value));
     }
 
     public function proprietaire(): BelongsTo

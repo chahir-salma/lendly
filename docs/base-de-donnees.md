@@ -80,17 +80,17 @@ Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurren
   - Table issue de l'association OBTENIR (n-n). Clé primaire composée.
 - `role` ( **id_role**, nom, description )
   - nom UNIQUE (ex. super_admin, moderateur, support).
-- `administrateur` ( **id_admin**, nom, email, mot_de_passe, actif, date_creation, #id_role → role )
-  - email UNIQUE. Compte séparé des utilisateurs (accès /admin uniquement).
+- `administrateur` ( **id_admin**, nom, email, mot_de_passe, remember_token, app_authentication_secret, app_authentication_recovery_codes, actif, date_creation, #id_role → role )
+  - email UNIQUE. Compte séparé des utilisateurs (accès /admin uniquement). Double authentification par application obligatoire ; secret et codes de secours chiffrés. Un compte se désactive (actif = faux), il ne se supprime pas. Rôles : super_admin (tout), moderateur (annonces, vérification d'identité, catégories et secteurs), support (utilisateurs : consultation, blocage).
 - `journal_admin` ( **id_journal**, action, cible_type, cible_id, details, adresse_ip, date_action, #id_admin → administrateur )
-  - Traçabilité des actions d'administration (y compris consultation des documents KYC).
+  - Traçabilité des actions d'administration (y compris consultation des documents KYC). action : code (utilisateur.bloque, kyc.piece_consultee, kyc.valide, kyc.a_completer, annonce.publiee, annonce.refusee, annonce.retiree, categorie.*, secteur.*, administrateur.*) ; details : JSON (motif, champs modifiés...).
 
 ### Annonces et réservations
 
 - `categorie` ( **id_categorie**, nom, slug, description, icone )
   - slug UNIQUE. Gérée depuis le back-office. Catégories de départ : Outillage, Beauté, Jardinage, Fête, Camping, Autre. description : phrase courte affichée sur l'accueil (nullable). icone : nom d'icône Lucide (ex. wrench).
 - `annonce` ( **id_annonce**, titre, description, prix_par_jour, ville, quartier, adresse, latitude, longitude, statut, motif_refus, date_creation, date_modification, #id_proprietaire → utilisateur, #id_categorie → categorie )
-  - prix_par_jour > 0 (location payante uniquement). statut : brouillon, en_moderation, publiee, refusee, archivee.
+  - prix_par_jour > 0 (location payante uniquement). statut : brouillon, en_moderation, publiee, refusee, archivee. Une annonce publiée retirée par l'administration passe en refusee avec motif_refus (le propriétaire peut la corriger). Une annonce supprimée par son propriétaire alors qu'elle a des réservations ou des conversations passe en archivee. Archivage, retrait et blocage du propriétaire refusent automatiquement les demandes en attente (emprunteurs notifiés) ; les réservations acceptées ou en cours continuent. Les annonces d'un compte bloqué sont masquées sans changer de statut. Le blocage annule aussi les demandes en attente envoyées par l'utilisateur (propriétaires notifiés ; annulee_par reste vide : annulation par la plateforme).
   - quartier, adresse, latitude, longitude : facultatifs (les annonces sans position restent valides). Confidentialité : l'API publique ne renvoie que des coordonnées arrondies (grille d'environ 300 m) et des distances arrondies au demi-kilomètre, jamais le quartier ni l'adresse. Position et adresse exactes ne sont renvoyées qu'au propriétaire, et aux deux parties d'une réservation acceptée ou en cours ; à l'acceptation, l'adresse est aussi envoyée comme message système dans la conversation.
 - `photo` ( **id_photo**, chemin, chemin_miniature, chemin_moyenne, ordre, est_principale, #id_annonce → annonce )
   - Fichiers dans l'espace public (Cloudflare R2 en production, disque local en développement). chemin_miniature (480 px) et chemin_moyenne (1200 px) sont générés à l'envoi ; NULL si la génération n'a pas été possible (l'original est alors utilisé).
@@ -117,7 +117,7 @@ Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurren
 - `message` ( **id_message**, contenu, date_envoi, lu_le, est_systeme, #id_conversation → conversation, #id_expediteur → utilisateur )
   - lu_le NULL tant que le message n'est pas lu. est_systeme : message automatique de la plateforme (adresse de remise envoyée à l'acceptation), au nom du propriétaire. Envoyer un message exige une identité vérifiée ; seuls les deux participants (initiateur et propriétaire de l'annonce) lisent la conversation. Si des messages restent non lus après `delai_email_message_minutes` (paramètre, 10 min), une seule notification et un seul e-mail les regroupent.
 - `notification` ( **id_notification**, type, titre, contenu, lien, lue, date_creation, #id_utilisateur → utilisateur )
-  - type : reservation_demandee, reservation_acceptee, reservation_refusee, reservation_expiree, reservation_annulee, litige_ouvert, nouveau_message, identite_validee, dossier_a_completer. lien : page du site vers laquelle renvoie la notification (facultatif). Affichées dans la cloche du site ; certaines partent aussi par e-mail.
+  - type : reservation_demandee, reservation_acceptee, reservation_refusee, reservation_expiree, reservation_annulee, litige_ouvert, nouveau_message, identite_validee, dossier_a_completer, annonce_publiee, annonce_refusee, annonce_retiree. lien : page du site vers laquelle renvoie la notification (facultatif). Affichées dans la cloche du site ; certaines partent aussi par e-mail.
   - Affichée dans le site (cloche) et envoyée par e-mail.
 
 ### Avis, litiges et support

@@ -72,7 +72,7 @@ class AuthService
 
         if ($utilisateur->statut_compte === StatutCompte::Bloque) {
             throw ValidationException::withMessages([
-                'email' => ['Ce compte est bloque. Contactez le support.'],
+                'email' => ['Ce compte est bloqué. Contactez-nous pour en savoir plus.'],
             ]);
         }
 

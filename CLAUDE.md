@@ -22,9 +22,9 @@ Ce fichier est lu automatiquement au début de chaque session. La documentation 
 ## Stack
 
 - **Backend** (`backend/`) : Laravel (dernière version stable), API REST versionnée (`/api/v1`), Sanctum, MySQL 8, Redis (cache, files d'attente), Laravel Reverb (messagerie en temps réel)
-- **Back-office** `/admin` : Filament, dans le projet Laravel, sur un guard séparé (table `administrateur`)
+- **Back-office** `/admin` : Filament 5, dans le projet Laravel, sur un guard séparé `admin` (table `administrateur`), double authentification obligatoire. Rôles `super_admin`, `moderateur`, `support` ; permissions dans `App\Enums\RoleAdmin` ; actions sensibles journalisées via `App\Services\JournalAdminService`. Extension PHP `intl` requise
 - **Frontend** (`frontend/`) : React + Vite + TypeScript, projet séparé, mobile-first et responsive, consomme l'API. Appels API centralisés dans un module dédié
-- **Fichiers** : Cloudflare R2 (driver S3 de Laravel). Bucket public pour les photos (disque choisi par `PHOTOS_DISK` : `public` en local, `r2` en production ; accès via `App\Support\Stockage`), bucket **privé** pour les documents KYC (étape 7)
+- **Fichiers** : Cloudflare R2 (driver S3 de Laravel). Bucket public pour les photos (disque choisi par `PHOTOS_DISK` : `public` en local, `r2` en production ; accès via `App\Support\Stockage`), bucket **privé** pour les documents KYC (disque `KYC_DISK` : `kyc` en local, `r2_kyc` en production ; accès via `App\Support\StockageKyc`, consultation admin par URL signée journalisée)
 - L'API est conçue pour qu'un client mobile puisse s'y brancher plus tard : aucune logique métier dans les contrôleurs ni dans le front
 
 ## Design
@@ -72,11 +72,15 @@ Chaque dossier a ses propres dépendances (`composer` dans `backend/`, `npm` dan
 3. Annonces : création, modification, photos (R2 + miniatures), catégories, recherche filtrée (catégorie, type, ville, distance, secteur) (fait ; reste à brancher les clés R2 quand le bucket sera créé)
 4. Réservation : disponibilités, demande, acceptation ou refus sous 24 h, expiration, annulation (fait)
 5. Messagerie temps réel et notifications (site et e-mail) (fait : messagerie, Reverb, cloche, e-mails, adresse et position des annonces)
-6. **Back-office d'administration (Filament)** : rôles et permissions, utilisateurs, vérification d'identité (consultation journalisée, validation ou demande de compléments), modération des annonces, catégories et secteurs, journal des actions, tableau de bord (prochaine étape ; le dépôt du dossier KYC par l'utilisateur est fait)
-7. Paiement, wallet et commissions (en attente du choix du prestataire par le client)
+6. Back-office d'administration (Filament, `/admin`) : rôles et permissions, double authentification, utilisateurs et blocage, vérification d'identité, modération des annonces, catégories et secteurs, journal des actions, tableau de bord (fait)
+7. **Paiement, wallet et commissions** (prochaine étape, en attente du choix du prestataire par le client)
 8. Avis, badges, litiges, support, codes QR
 9. Landing page et pages légales (accueil, Comment ça marche, Notre histoire et Contact faits ; pages légales à faire)
 10. Recette, sécurité, mise en production
+
+## Mise en production (à prévoir)
+
+- Extensions PHP requises sur le serveur : `intl` (Filament) et `gd` (miniatures des photos).
 
 ## Options après le MVP
 
@@ -106,8 +110,7 @@ Backend (depuis `backend/`) :
 - `php artisan serve` : lancer l'API (http://localhost:8000)
 - `php artisan migrate` / `php artisan migrate:fresh --seed` : migrations / base de démo complète (comptes de démo vérifiés, mot de passe `Password123` : `proprietaire.demo@lendly.test` et `emprunteur.demo@lendly.test`, avec une demande en attente)
 - `php artisan test` : tests ; `vendor/bin/pint` : formatage PHP
-- `php artisan annonce:publier {id}` : publier une annonce (provisoire, en attendant le back-office)
-- `php artisan utilisateur:verifier {email}` : marquer un utilisateur comme vérifié (provisoire : le dépôt du dossier existe, la validation par un administrateur arrive à l'étape 7)
+- `php artisan admin:creer {email} --role=super_admin` : créer un compte du back-office (`/admin`) ; le mot de passe est demandé au clavier, la double authentification se configure à la première connexion
 - `php artisan reservations:actualiser` : expire les demandes sans réponse (24 h) et passe les réservations en cours / terminées selon les dates (planifiée toutes les 5 minutes : en production, cron `* * * * * php artisan schedule:run`)
 - `php artisan reverb:start` : serveur temps réel (messagerie, notifications), port 8080 ; variables `REVERB_*` (backend) et `VITE_REVERB_*` (frontend). Sans lui, le site se rabat sur un rafraichissement périodique
 - `php artisan queue:work` : traiter la file d'attente (e-mails de notification, diffusion temps réel ; en local `MAIL_MAILER=log` les écrit dans `storage/logs`)

@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Storage;
  * Stockage PRIVE des pieces d'identite (CIN, selfie, justificatif).
  * Jamais d'URL publique : le disque "kyc" (local, hors du dossier public)
  * en developpement, un bucket R2 prive plus tard (KYC_DISK=r2_kyc).
- * La consultation par l'administration (URL temporaire signee, journal)
- * arrive a l'etape 7.
+ * L'administration y accede par une URL temporaire signee, et chaque
+ * consultation est inscrite au journal (VerificationKycAdminService).
  */
 class StockageKyc
 {

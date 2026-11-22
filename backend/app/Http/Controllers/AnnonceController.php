@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\StatutAnnonce;
 use App\Http\Requests\Annonce\CreerAnnonceRequest;
 use App\Http\Requests\Annonce\ModifierAnnonceRequest;
 use App\Http\Requests\Annonce\RechercherAnnonceRequest;
@@ -28,7 +27,7 @@ class AnnonceController extends Controller
         $utilisateur = $request->user();
         $estProprietaire = $utilisateur && $utilisateur->id_utilisateur === $annonce->id_proprietaire;
 
-        abort_if($annonce->statut !== StatutAnnonce::Publiee && ! $estProprietaire, 404);
+        abort_if(! $annonce->estVisible() && ! $estProprietaire, 404);
 
         $annonce->load([
             'categorie',
@@ -42,7 +41,7 @@ class AnnonceController extends Controller
     public function suggestions(Request $request, Annonce $annonce): JsonResponse
     {
         $estProprietaire = $request->user()?->id_utilisateur === $annonce->id_proprietaire;
-        abort_if($annonce->statut !== StatutAnnonce::Publiee && ! $estProprietaire, 404);
+        abort_if(! $annonce->estVisible() && ! $estProprietaire, 404);
 
         $suggestions = $this->annonceService->suggestions($annonce);
 
