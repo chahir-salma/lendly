@@ -72,8 +72,8 @@ Chaque dossier a ses propres dépendances (`composer` dans `backend/`, `npm` dan
 3. Annonces : création, modification, photos (R2 + miniatures), catégories, recherche filtrée (catégorie, type, ville, distance, secteur) (fait ; reste à brancher les clés R2 quand le bucket sera créé)
 4. Réservation : disponibilités, demande, acceptation ou refus sous 24 h, expiration, annulation (fait)
 5. Messagerie temps réel et notifications (site et e-mail) (fait : messagerie, Reverb, cloche, e-mails, adresse et position des annonces)
-6. **Paiement, wallet et commissions** (prochaine étape)
-7. KYC et back-office (utilisateurs, modération, KYC) (dépôt du dossier par l'utilisateur fait ; restent la validation et la consultation par l'administration, avec journal)
+6. **Back-office d'administration (Filament)** : rôles et permissions, utilisateurs, vérification d'identité (consultation journalisée, validation ou demande de compléments), modération des annonces, catégories et secteurs, journal des actions, tableau de bord (prochaine étape ; le dépôt du dossier KYC par l'utilisateur est fait)
+7. Paiement, wallet et commissions (en attente du choix du prestataire par le client)
 8. Avis, badges, litiges, support, codes QR
 9. Landing page et pages légales (accueil, Comment ça marche, Notre histoire et Contact faits ; pages légales à faire)
 10. Recette, sécurité, mise en production
