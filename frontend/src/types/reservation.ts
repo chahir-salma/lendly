@@ -10,6 +10,10 @@ export interface Reservation {
   prix_total: string
   taux_commission: string
   montant_commission: string
+  /** Demande en attente : la commission n'est qu'une estimation (figee a l'acceptation). */
+  commission_estimee: boolean
+  /** Offre de lancement : aucune commission, le proprietaire recoit 100 %. */
+  commission_offerte: boolean
   statut: StatutReservation
   date_creation: string
   /** Limite de reponse du proprietaire (demande en attente uniquement). */
@@ -29,6 +33,18 @@ export interface Reservation {
     proprietaire: { id: number; prenom: string } | null
   }
   emprunteur?: { id: number; prenom: string; nom: string }
+}
+
+/** Offre de lancement : premieres reservations de chaque proprietaire sans commission. */
+export interface OffreLancement {
+  quota: number
+  utilisees: number
+  restantes: number
+}
+
+export interface DemandesRecues {
+  reservations: Reservation[]
+  offreLancement: OffreLancement
 }
 
 export type ConsequenceAnnulation = 'gratuite' | 'refus' | 'remboursement' | 'litige'

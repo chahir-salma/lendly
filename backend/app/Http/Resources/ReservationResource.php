@@ -27,6 +27,9 @@ class ReservationResource extends JsonResource
             'prix_total' => $this->prix_total,
             'taux_commission' => $this->taux_commission,
             'montant_commission' => $this->montant_commission,
+            // Avant l'acceptation, la commission n'est qu'une estimation.
+            'commission_estimee' => $this->statut === StatutReservation::EnAttente,
+            'commission_offerte' => (float) $this->taux_commission === 0.0,
             'statut' => $this->statut,
             'date_creation' => $this->date_creation,
             // Regle de gestion 9 : le proprietaire doit repondre avant cette date.

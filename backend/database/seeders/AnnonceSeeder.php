@@ -140,8 +140,9 @@ class AnnonceSeeder extends Seeder
                 'date_fin' => today()->addDays(6 + $jours)->toDateString(),
                 'nombre_jours' => $jours,
                 'prix_total' => $prixTotal,
-                'taux_commission' => 15,
-                'montant_commission' => round($prixTotal * 0.15, 2),
+                // Estimation : le proprietaire demo beneficie de l'offre de lancement.
+                'taux_commission' => 0,
+                'montant_commission' => 0,
                 'statut' => StatutReservation::EnAttente,
                 'id_emprunteur' => $emprunteurDemo->id_utilisateur,
                 'id_annonce' => $annonceDuProprietaireDemo->id_annonce,

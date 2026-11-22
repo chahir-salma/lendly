@@ -25,7 +25,7 @@ const classeItemMenu =
 export function Navbar() {
   const { utilisateur } = useAuth()
   const { data: demandesRecues } = useDemandesRecues(Boolean(utilisateur))
-  const demandesATraiter = demandesRecues?.filter((demande) => demande.statut === 'en_attente').length ?? 0
+  const demandesATraiter = demandesRecues?.reservations.filter((demande) => demande.statut === 'en_attente').length ?? 0
   const { mutate: deconnecter } = useLogout()
   const { data: categories } = useCategories()
   const navigate = useNavigate()

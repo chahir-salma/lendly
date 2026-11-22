@@ -12,6 +12,7 @@ use App\Repositories\Contracts\AnnonceRepositoryInterface;
 use App\Repositories\Contracts\DisponibiliteRepositoryInterface;
 use App\Repositories\Contracts\LitigeRepositoryInterface;
 use App\Repositories\Contracts\ReservationRepositoryInterface;
+use App\Repositories\Contracts\UtilisateurRepositoryInterface;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,8 @@ class ReservationService
         private readonly ReservationRepositoryInterface $reservationRepository,
         private readonly AnnonceRepositoryInterface $annonceRepository,
         private readonly DisponibiliteRepositoryInterface $disponibiliteRepository,
-        private readonly ParametreService $parametreService,
+        private readonly CommissionService $commissionService,
+        private readonly UtilisateurRepositoryInterface $utilisateurRepository,
         private readonly NotificationService $notificationService,
         private readonly LitigeRepositoryInterface $litigeRepository,
     ) {}
@@ -74,15 +76,16 @@ class ReservationService
 
             $nombreJours = (int) $debut->diffInDays($fin) + 1;
             $prixTotal = round((float) $annonce->prix_par_jour * $nombreJours, 2);
-            $tauxCommission = $this->parametreService->tauxCommission();
+            // Estimation : la commission definitive est calculee a l'acceptation.
+            $commission = $this->commissionService->calculer($annonce->id_proprietaire, $prixTotal);
 
             $reservation = $this->reservationRepository->create([
                 'date_debut' => $dateDebut,
                 'date_fin' => $dateFin,
                 'nombre_jours' => $nombreJours,
                 'prix_total' => $prixTotal,
-                'taux_commission' => $tauxCommission,
-                'montant_commission' => round($prixTotal * $tauxCommission / 100, 2),
+                'taux_commission' => $commission['taux_commission'],
+                'montant_commission' => $commission['montant_commission'],
                 'statut' => StatutReservation::EnAttente,
                 'id_emprunteur' => $emprunteur->id_utilisateur,
                 'id_annonce' => $annonce->id_annonce,
@@ -110,8 +113,11 @@ class ReservationService
     public function accepter(Reservation $reservation): Reservation
     {
         $resultat = DB::transaction(function () use ($reservation) {
-            // Verrou sur l'annonce : deux acceptations concurrentes sur le meme
-            // objet sont traitees l'une apres l'autre (pas de double reservation).
+            // Verrou sur le proprietaire puis sur l'annonce : deux acceptations
+            // concurrentes sont traitees l'une apres l'autre (pas de double
+            // reservation, et le quota de l'offre de lancement ne peut pas
+            // etre depasse par des acceptations simultanees).
+            $this->utilisateurRepository->verrouiller($reservation->annonce->id_proprietaire);
             $this->annonceRepository->verrouiller($reservation->id_annonce);
             $reservation = $this->reservationRepository->verrouiller($reservation);
 
@@ -134,9 +140,14 @@ class ReservationService
                 ]);
             }
 
+            // Regle de gestion 11 : commission calculee et figee a l'acceptation.
+            $commission = $this->commissionService->calculer($reservation->annonce->id_proprietaire, (float) $reservation->prix_total);
+
             $reservation = $this->reservationRepository->update($reservation, [
                 'statut' => StatutReservation::Acceptee,
                 'date_reponse' => now(),
+                'taux_commission' => $commission['taux_commission'],
+                'montant_commission' => $commission['montant_commission'],
             ]);
             $titre = $reservation->annonce->titre;
 
@@ -316,7 +327,25 @@ class ReservationService
     /** Reservations recues sur les annonces du proprietaire connecte. */
     public function demandesRecues(Utilisateur $proprietaire): Collection
     {
-        return $this->reservationRepository->parProprietaire($proprietaire->id_utilisateur);
+        $reservations = $this->reservationRepository->parProprietaire($proprietaire->id_utilisateur);
+
+        // Demandes en attente : estimation a jour (non enregistree) de la
+        // commission si la demande etait acceptee maintenant.
+        foreach ($reservations->where('statut', StatutReservation::EnAttente) as $demande) {
+            $estimation = $this->commissionService->calculer($proprietaire->id_utilisateur, (float) $demande->prix_total);
+            $demande->taux_commission = $estimation['taux_commission'];
+            $demande->montant_commission = $estimation['montant_commission'];
+        }
+
+        return $reservations;
+    }
+
+    /**
+     * @return array{quota: int, utilisees: int, restantes: int}
+     */
+    public function offreLancement(Utilisateur $proprietaire): array
+    {
+        return $this->commissionService->offreLancement($proprietaire->id_utilisateur);
     }
 
     /**

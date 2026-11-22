@@ -54,6 +54,14 @@ class ReservationRepository implements ReservationRepositoryInterface
             ->update(['statut' => $vers->value]);
     }
 
+    public function compterPourProprietaire(int $idProprietaire, array $statuts): int
+    {
+        return Reservation::query()
+            ->whereIn('statut', $this->valeurs($statuts))
+            ->whereHas('annonce', fn ($annonce) => $annonce->where('id_proprietaire', $idProprietaire))
+            ->count();
+    }
+
     public function parProprietaire(int $idProprietaire): Collection
     {
         return Reservation::query()

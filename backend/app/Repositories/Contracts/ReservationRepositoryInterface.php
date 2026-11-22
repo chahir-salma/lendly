@@ -30,6 +30,13 @@ interface ReservationRepositoryInterface
      */
     public function basculerStatut(StatutReservation $de, StatutReservation $vers, string $colonneDate, string $operateur, string $date): int;
 
+    /**
+     * Nombre de reservations des annonces d'un proprietaire dans les statuts donnes.
+     *
+     * @param  StatutReservation[]  $statuts
+     */
+    public function compterPourProprietaire(int $idProprietaire, array $statuts): int;
+
     /** Reservations recues sur les annonces d'un proprietaire. */
     public function parProprietaire(int $idProprietaire): Collection;
 

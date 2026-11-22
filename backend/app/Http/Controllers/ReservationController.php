@@ -29,7 +29,9 @@ class ReservationController extends Controller
 
     public function demandesRecues(Request $request): JsonResponse
     {
-        return ReservationResource::collection($this->reservationService->demandesRecues($request->user()))->response();
+        return ReservationResource::collection($this->reservationService->demandesRecues($request->user()))
+            ->additional(['offre_lancement' => $this->reservationService->offreLancement($request->user())])
+            ->response();
     }
 
     public function accepter(Reservation $reservation): JsonResponse

@@ -1,4 +1,4 @@
-import { CalendarRange, Check, Clock, ImageOff, Inbox, UserRound, X } from 'lucide-react'
+import { CalendarRange, Check, Clock, Gift, ImageOff, Inbox, UserRound, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { FormError } from '../../../components/FormError'
 import { Layout } from '../../../components/Layout'
@@ -6,7 +6,7 @@ import { useMaintenant } from '../../../hooks/useMaintenant'
 import { formaterPeriode } from '../../../lib/dates'
 import { extraireMessageErreur } from '../../../lib/erreurs'
 import { formaterMontant } from '../../../lib/prix'
-import type { Reservation } from '../../../types/reservation'
+import type { OffreLancement, Reservation } from '../../../types/reservation'
 import { useAnnulerReservation, useDemandesRecues, useRepondreReservation } from '../hooks/useReservations'
 import { messageConfirmationAnnulation, resumeAnnulation } from '../lib/annulation'
 import { classeStatutReservation, libellesStatutReservation } from '../lib/statuts'
@@ -97,14 +97,32 @@ function CarteDemande({ reservation, maintenant }: CarteDemandeProps) {
             <dt className="text-text-muted">Payé par le locataire</dt>
             <dd className="text-text">{formaterMontant(reservation.prix_total)}</dd>
           </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-text-muted">Commission ({Number(reservation.taux_commission)} %)</dt>
-            <dd className="text-text">− {formaterMontant(reservation.montant_commission)}</dd>
-          </div>
+          {reservation.commission_offerte ? (
+            <div className="flex justify-between gap-4">
+              <dt className="inline-flex items-center gap-1 font-semibold text-mint-ink">
+                <Gift size={14} aria-hidden="true" />
+                Commission offerte
+              </dt>
+              <dd className="text-mint-ink">{formaterMontant(0)}</dd>
+            </div>
+          ) : (
+            <div className="flex justify-between gap-4">
+              <dt className="text-text-muted">
+                Commission{reservation.commission_estimee ? ' estimée' : ''} ({Number(reservation.taux_commission)} %)
+              </dt>
+              <dd className="text-text">− {formaterMontant(reservation.montant_commission)}</dd>
+            </div>
+          )}
           <div className="mt-1 flex justify-between gap-4 border-t border-border pt-1 font-bold text-ink">
-            <dt>Vous recevez</dt>
-            <dd>{formaterMontant(montantProprietaire)}</dd>
+            <dt>{reservation.commission_estimee ? 'Vous recevrez' : 'Vous recevez'}</dt>
+            <dd>
+              {formaterMontant(montantProprietaire)}
+              {reservation.commission_offerte && <span className="font-semibold text-text-muted"> (100 %)</span>}
+            </dd>
           </div>
+          {reservation.commission_estimee && (
+            <p className="mt-1 text-xs text-text-muted">Estimation : montant définitif fixé à l’acceptation.</p>
+          )}
         </dl>
       </div>
 
@@ -160,6 +178,25 @@ function CarteDemande({ reservation, maintenant }: CarteDemandeProps) {
   )
 }
 
+/** Bandeau de l'offre de lancement, tant qu'il reste des reservations sans commission. */
+function BandeauOffre({ offre }: { offre: OffreLancement }) {
+  if (offre.restantes === 0) {
+    return null
+  }
+
+  return (
+    <div className="mb-10 flex items-start gap-4 rounded-3xl bg-mint px-5 py-4 text-mint-ink sm:items-center">
+      <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg">
+        <Gift size={22} aria-hidden="true" />
+      </span>
+      <p className="text-sm sm:text-base">
+        <strong>Offre de lancement :</strong> vos {offre.quota} premières réservations sont sans commission. Il vous en
+        reste <strong>{offre.restantes}</strong>.
+      </p>
+    </div>
+  )
+}
+
 interface SectionProps {
   titre: string
   description?: string
@@ -188,7 +225,8 @@ function Section({ titre, description, reservations, maintenant }: SectionProps)
 }
 
 export function DemandesRecues() {
-  const { data: reservations, isLoading } = useDemandesRecues()
+  const { data, isLoading } = useDemandesRecues()
+  const reservations = data?.reservations
   const maintenant = useMaintenant()
 
   const aTraiter = reservations?.filter((r) => r.statut === 'en_attente') ?? []
@@ -202,6 +240,8 @@ export function DemandesRecues() {
         <p className="mt-2 mb-10 text-text-muted">
           Les demandes de location de vos objets. Vous avez 24 h pour répondre à chaque demande.
         </p>
+
+        {data && <BandeauOffre offre={data.offreLancement} />}
 
         {isLoading && (
           <div className="flex flex-col gap-4" aria-hidden="true">

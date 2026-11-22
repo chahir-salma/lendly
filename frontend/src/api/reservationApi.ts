@@ -1,6 +1,12 @@
 import { api } from '../lib/axios'
 import type { ReponseDonnees } from '../types/api'
-import type { ConsequenceAnnulation, DemanderReservationPayload, Reservation } from '../types/reservation'
+import type {
+  ConsequenceAnnulation,
+  DemanderReservationPayload,
+  DemandesRecues,
+  OffreLancement,
+  Reservation,
+} from '../types/reservation'
 
 export async function demanderReservation(
   idAnnonce: number,
@@ -17,10 +23,12 @@ export async function obtenirMesReservations(): Promise<Reservation[]> {
   return data.data
 }
 
-export async function obtenirDemandesRecues(): Promise<Reservation[]> {
-  const { data } = await api.get<ReponseDonnees<Reservation[]>>('/api/v1/demandes-recues')
+export async function obtenirDemandesRecues(): Promise<DemandesRecues> {
+  const { data } = await api.get<ReponseDonnees<Reservation[]> & { offre_lancement: OffreLancement }>(
+    '/api/v1/demandes-recues',
+  )
 
-  return data.data
+  return { reservations: data.data, offreLancement: data.offre_lancement }
 }
 
 export async function accepterReservation(idReservation: number): Promise<Reservation> {

@@ -12,7 +12,8 @@ class ParametreService
 
     /**
      * Taux de commission en pourcentage (ex. 15.0), preleve sur le
-     * proprietaire (regle de gestion 11).
+     * proprietaire (regle de gestion 11). Valeur provisoire, a confirmer
+     * avec le client.
      *
      * @throws RuntimeException si le parametre est absent ou invalide
      */
@@ -25,5 +26,22 @@ class ParametreService
         }
 
         return (float) $valeur;
+    }
+
+    /**
+     * Offre de lancement : nombre de premieres reservations de chaque
+     * proprietaire sans commission.
+     *
+     * @throws RuntimeException si le parametre est absent ou invalide
+     */
+    public function reservationsSansCommission(): int
+    {
+        $valeur = $this->parametreRepository->valeur('reservations_sans_commission');
+
+        if ($valeur === null || ! ctype_digit($valeur)) {
+            throw new RuntimeException('Parametre reservations_sans_commission absent ou invalide.');
+        }
+
+        return (int) $valeur;
     }
 }

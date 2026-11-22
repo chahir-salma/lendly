@@ -76,8 +76,11 @@ class DemanderReservationTest extends TestCase
         ]);
     }
 
-    public function test_demande_valide_avec_prix_et_commission_figes(): void
+    public function test_demande_valide_avec_estimation_de_commission(): void
     {
+        // Offre de lancement epuisee : estimation au taux normal.
+        Parametre::where('cle', 'reservations_sans_commission')->update(['valeur' => '0']);
+
         // Du J+2 au J+4 : 3 jours inclus x 20 DH = 60 DH, commission 15 % = 9 DH.
         $response = $this->demander($this->emprunteur, 2, 4);
 
@@ -87,7 +90,16 @@ class DemanderReservationTest extends TestCase
         $response->assertJsonPath('data.prix_total', '60.00');
         $response->assertJsonPath('data.taux_commission', '15.00');
         $response->assertJsonPath('data.montant_commission', '9.00');
+        $response->assertJsonPath('data.commission_estimee', true);
         $this->assertNotNull($response->json('data.date_limite_reponse'));
+    }
+
+    public function test_estimation_offerte_pendant_l_offre_de_lancement(): void
+    {
+        $this->demander($this->emprunteur, 2, 4)
+            ->assertCreated()
+            ->assertJsonPath('data.montant_commission', '0.00')
+            ->assertJsonPath('data.commission_offerte', true);
     }
 
     public function test_une_journee_compte_pour_un_jour(): void
@@ -96,18 +108,6 @@ class DemanderReservationTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.nombre_jours', 1)
             ->assertJsonPath('data.prix_total', '20.00');
-    }
-
-    public function test_le_taux_vient_de_la_table_parametre_et_reste_fige(): void
-    {
-        Parametre::where('cle', 'taux_commission')->update(['valeur' => '10']);
-        $reservation = $this->demander($this->emprunteur, 2, 4)->assertCreated()->json('data');
-        $this->assertSame('10.00', $reservation['taux_commission']);
-        $this->assertSame('6.00', $reservation['montant_commission']);
-
-        // Changer le taux ensuite ne modifie pas la reservation deja creee.
-        Parametre::where('cle', 'taux_commission')->update(['valeur' => '25']);
-        $this->assertEquals(10, Reservation::find($reservation['id'])->taux_commission);
     }
 
     public function test_le_proprietaire_est_notifie(): void

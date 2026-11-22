@@ -13,4 +13,7 @@ interface UtilisateurRepositoryInterface
     public function findByEmail(string $email): ?Utilisateur;
 
     public function update(Utilisateur $utilisateur, array $donnees): Utilisateur;
+
+    /** Verrouille la ligne de l'utilisateur jusqu'a la fin de la transaction. */
+    public function verrouiller(int $idUtilisateur): void;
 }
