@@ -5,7 +5,10 @@ import {
   CalendarPlus,
   CalendarX,
   CheckCheck,
+  EyeOff,
   FileWarning,
+  FileX,
+  Megaphone,
   MessageCircle,
   ShieldAlert,
   ShieldCheck,
@@ -29,6 +32,9 @@ const icones: Record<TypeNotification, LucideIcon> = {
   nouveau_message: MessageCircle,
   identite_validee: ShieldCheck,
   dossier_a_completer: FileWarning,
+  annonce_publiee: Megaphone,
+  annonce_refusee: FileX,
+  annonce_retiree: EyeOff,
 }
 
 /** Cloche de la barre de navigation : badge des non lues et liste deroulante. */

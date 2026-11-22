@@ -33,7 +33,7 @@ class VerificationKycAdminTest extends AdminTestCase
         $this->utilisateur = Utilisateur::factory()->create(['statut_kyc' => StatutKyc::EnAttente]);
         $chemins = [];
         foreach ([PieceKyc::CinRecto, PieceKyc::CinVerso, PieceKyc::Selfie] as $piece) {
-            $chemins[$piece->colonne()] = Storage::disk('kyc')->putFile('dossiers', UploadedFile::fake()->create("{$piece->value}.jpg", 20, "image/jpeg"));
+            $chemins[$piece->colonne()] = Storage::disk('kyc')->putFile('dossiers', UploadedFile::fake()->create("{$piece->value}.jpg", 20, 'image/jpeg'));
         }
         $this->dossier = VerificationKyc::create($chemins + [
             'statut' => StatutKyc::EnAttente,
