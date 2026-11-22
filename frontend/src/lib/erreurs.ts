@@ -11,3 +11,8 @@ export function extraireMessageErreur(erreur: unknown, messageParDefaut = 'Une e
 
   return messageParDefaut
 }
+
+/** Vrai si l'API a repondu 404 (ressource absente ou non visible). */
+export function estIntrouvable(erreur: unknown): boolean {
+  return isAxiosError(erreur) && erreur.response?.status === 404
+}

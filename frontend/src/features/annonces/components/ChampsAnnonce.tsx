@@ -9,6 +9,7 @@ import { useCategories } from '../hooks/useCategories'
 import { classeChampAnnonce } from '../lib/formulaireAnnonce'
 import type { FormulaireAnnonce, FormulaireAnnonceSaisie } from '../lib/formulaireAnnonce'
 import type { Position } from './ChoixPosition'
+import { Skeleton } from '../../../components/ui'
 
 // Leaflet n'est charge que sur les pages qui affichent la carte.
 const ChoixPosition = lazy(() => import('./ChoixPosition'))
@@ -117,7 +118,7 @@ export function ChampsAnnonce({ formulaire }: ChampsAnnonceProps) {
         <p className="mb-3 text-xs text-text-muted">
           Elle permet aux membres proches de trouver votre objet. Les visiteurs ne voient qu’une zone d’environ 300 m.
         </p>
-        <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-surface sm:h-72" aria-hidden="true" />}>
+        <Suspense fallback={<Skeleton className="h-64 rounded-2xl sm:h-72" />}>
           <ChoixPosition position={position} onChange={changerPosition} />
         </Suspense>
       </fieldset>

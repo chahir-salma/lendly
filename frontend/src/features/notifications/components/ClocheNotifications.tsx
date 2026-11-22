@@ -18,7 +18,7 @@ import { createElement, useCallback, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useClicDehors } from '../../../hooks/useClicDehors'
 import { formaterIlYa } from '../../../lib/dates'
-import { extraireMessageErreur } from '../../../lib/erreurs'
+import { ErrorState, SqueletteNotifications } from '../../../components/ui'
 import type { Notification, TypeNotification } from '../../../types/notification'
 import { useMarquerNotifications, useNombreNonLues, useNotifications } from '../hooks/useNotifications'
 
@@ -43,7 +43,7 @@ export function ClocheNotifications() {
   const [ouvert, setOuvert] = useState(false)
   const conteneur = useRef<HTMLDivElement>(null)
   const { data: nonLues = 0 } = useNombreNonLues(true)
-  const { data, isLoading, isError, error } = useNotifications(ouvert)
+  const { data, isLoading, isError, error, refetch, isFetching } = useNotifications(ouvert)
   const { marquerLue, toutLire } = useMarquerNotifications()
 
   useClicDehors(
@@ -104,18 +104,16 @@ export function ClocheNotifications() {
           </div>
 
           <div className="overflow-y-auto">
-            {isLoading && (
-              <div className="flex flex-col gap-2 p-4" aria-hidden="true">
-                {[0, 1, 2].map((index) => (
-                  <div key={index} className="h-16 animate-pulse rounded-xl bg-surface" />
-                ))}
-              </div>
-            )}
+            {isLoading && <SqueletteNotifications />}
 
             {isError && (
-              <p role="alert" className="p-4 text-sm font-semibold text-error">
-                {extraireMessageErreur(error)}
-              </p>
+              <ErrorState
+                titre="Notifications indisponibles"
+                erreur={error}
+                onReessayer={() => refetch()}
+                enCours={isFetching}
+                className="m-3"
+              />
             )}
 
             {data && data.notifications.length === 0 && (

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { EnTetePage } from '../../../components/EnTetePage'
+import { EmptyState, ErrorState, SqueletteGrilleAnnonces, classesBouton } from '../../../components/ui'
 import { useSecteurs } from '../../../hooks/useSecteurs'
 import { iconeCategorie } from '../../../lib/categories'
 import { CONTENEUR, VILLES_SUGGEREES } from '../../../lib/miseEnPage'
@@ -135,7 +136,7 @@ export function Recherche() {
   const filtres = filtresDepuisUrl(parametres)
   const { data: categories } = useCategories()
   const { data: secteurs } = useSecteurs()
-  const { data: resultat, isLoading, isFetching } = useAnnonces(filtres)
+  const { data: resultat, isLoading, isFetching, isError, error, refetch } = useAnnonces(filtres)
   const [localisationEnCours, setLocalisationEnCours] = useState(false)
   const [erreurLocalisation, setErreurLocalisation] = useState<string | null>(null)
 
@@ -392,39 +393,35 @@ export function Recherche() {
           )}
 
           {isLoading && (
-            <ul
-              className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
-              aria-hidden="true"
-            >
-              {Array.from({ length: 9 }, (_, index) => (
-                <li key={index}>
-                  <div className="aspect-[4/3] animate-pulse rounded-2xl bg-surface" />
-                  <div className="mt-3 h-4 w-3/4 animate-pulse rounded bg-surface" />
-                  <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-surface" />
-                </li>
-              ))}
-            </ul>
+            <SqueletteGrilleAnnonces nombre={9} classeGrille="sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" />
+          )}
+
+          {isError && (
+            <ErrorState
+              titre="Impossible de charger les annonces"
+              erreur={error}
+              onReessayer={() => refetch()}
+              enCours={isFetching}
+            />
           )}
 
           {resultat && resultat.data.length === 0 && (
-            <div className="flex flex-col items-center rounded-3xl border border-dashed border-border bg-surface/50 px-6 py-20 text-center">
-              <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary-light text-primary">
-                <SearchX size={30} aria-hidden="true" />
-              </span>
-              <h3 className="mt-5 text-2xl font-bold">Aucune annonce trouvée</h3>
-              <p className="mt-2 max-w-md text-text-muted">
-                Essayez une autre ville, élargissez le rayon ou retirez un filtre.
-              </p>
-              {pastillesActives.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setParametres(new URLSearchParams())}
-                  className="mt-6 inline-flex min-h-12 items-center rounded-full bg-navy px-6 font-bold text-white transition hover:bg-primary-hover"
-                >
-                  Voir toutes les annonces
-                </button>
-              )}
-            </div>
+            <EmptyState
+              icone={<SearchX size={32} aria-hidden="true" />}
+              titre="Aucune annonce trouvée"
+              description="Essayez une autre ville, élargissez le rayon ou retirez un filtre."
+              action={
+                pastillesActives.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setParametres(new URLSearchParams())}
+                    className={classesBouton({ variante: 'navy' })}
+                  >
+                    Voir toutes les annonces
+                  </button>
+                )
+              }
+            />
           )}
 
           {resultat && resultat.data.length > 0 && (

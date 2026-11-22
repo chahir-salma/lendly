@@ -8,6 +8,7 @@ import { formaterMontant } from '../../../lib/prix'
 import { useAnnonce } from '../../annonces/hooks/useAnnonce'
 import { Composeur } from '../components/Composeur'
 import { useConversationPourAnnonce, useDemarrerConversation } from '../hooks/useMessagerie'
+import { Skeleton } from '../../../components/ui'
 
 /**
  * Premier message au proprietaire d'une annonce. Si une conversation existe
@@ -90,7 +91,7 @@ export function NouveauMessage() {
               </span>
             </div>
           ) : (
-            <div className="m-4 h-16 animate-pulse rounded-2xl bg-surface" aria-hidden="true" />
+            <Skeleton className="m-4 h-16 rounded-2xl" />
           )}
 
           {estProprietaire ? (

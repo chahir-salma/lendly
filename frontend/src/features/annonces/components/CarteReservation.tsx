@@ -15,6 +15,7 @@ import { formaterMontant } from '../../../lib/prix'
 import type { Annonce } from '../../../types/annonce'
 import { useDemanderReservation } from '../../reservations/hooks/useReservations'
 import { useCalendrier } from '../hooks/useDisponibilites'
+import { Skeleton } from '../../../components/ui'
 
 interface CarteReservationProps {
   annonce: Annonce
@@ -93,7 +94,7 @@ export function CarteReservation({ annonce }: CarteReservationProps) {
           Choisissez vos dates
         </p>
 
-        {isLoading && <div className="h-72 animate-pulse rounded-2xl bg-surface" aria-hidden="true" />}
+        {isLoading && <Skeleton className="h-72 rounded-2xl" />}
 
         {calendrier && plages.length === 0 && (
           <p className="flex items-start gap-3 rounded-2xl bg-surface px-4 py-4 text-sm font-semibold text-ink">

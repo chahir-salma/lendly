@@ -22,11 +22,13 @@ function useDefilementVersAncre() {
 
 export function RootLayout() {
   useDefilementVersAncre()
+  const { pathname } = useLocation()
 
   return (
     <>
       <Navbar />
-      <main style={{ flex: 1 }}>
+      {/* La cle relance une apparition douce a chaque changement de page. */}
+      <main key={pathname} id="contenu" className="flex-1 animate-apparition">
         <Outlet />
       </main>
       <Footer />

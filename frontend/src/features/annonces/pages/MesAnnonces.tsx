@@ -1,8 +1,9 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { Megaphone, Pencil, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { extraireMessageErreur } from '../../../lib/erreurs'
 import { Layout } from '../../../components/Layout'
+import { EmptyState, ErrorState, SqueletteGrilleAnnonces, classesBouton } from '../../../components/ui'
 import { statutBadgeClass } from '../../../lib/pastels'
 import { formaterPrix } from '../../../lib/prix'
 import { useDeleteAnnonce } from '../hooks/useDeleteAnnonce'
@@ -10,7 +11,7 @@ import { useMesAnnonces } from '../hooks/useMesAnnonces'
 import { libellesStatut } from '../lib/statuts'
 
 export function MesAnnonces() {
-  const { data: annonces, isLoading } = useMesAnnonces()
+  const { data: annonces, isLoading, isError, error: erreurChargement, refetch, isFetching } = useMesAnnonces()
   const { mutate: supprimer, isPending, error } = useDeleteAnnonce()
   const [information, setInformation] = useState<string | null>(null)
 
@@ -49,8 +50,27 @@ Si elle a déjà des réservations ou des messages, elle sera archivée (retiré
         </p>
       )}
 
-      {isLoading && <p>Chargement...</p>}
-      {!isLoading && annonces?.length === 0 && <p>Vous n'avez pas encore d'annonce.</p>}
+      {isLoading && <SqueletteGrilleAnnonces nombre={3} />}
+      {isError && (
+        <ErrorState
+          titre="Impossible de charger vos annonces"
+          erreur={erreurChargement}
+          onReessayer={() => refetch()}
+          enCours={isFetching}
+        />
+      )}
+      {annonces?.length === 0 && (
+        <EmptyState
+          icone={<Megaphone size={32} aria-hidden="true" />}
+          titre="Vous n’avez pas encore d’annonce"
+          description="Mettez en location un objet qui dort dans un placard : publiez votre première annonce en quelques minutes."
+          action={
+            <Link to="/annonces/creer" className={classesBouton()}>
+              Publier un objet
+            </Link>
+          }
+        />
+      )}
 
       <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {annonces?.map((annonce) => (
@@ -83,7 +103,7 @@ Si elle a déjà des réservations ou des messages, elle sera archivée (retiré
             <div className="flex gap-2 px-4 pb-4">
               <Link
                 to={`/annonces/${annonce.id}/modifier`}
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-navy px-4 text-sm font-bold text-white no-underline transition hover:bg-primary-hover"
+                className={`${classesBouton({ variante: 'navy', taille: 'sm' })} flex-1`}
               >
                 <Pencil size={16} aria-hidden="true" />
                 Modifier
@@ -92,7 +112,7 @@ Si elle a déjà des réservations ou des messages, elle sera archivée (retiré
                 type="button"
                 disabled={isPending}
                 onClick={() => onSupprimer(annonce.id, annonce.titre)}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-bold text-error transition hover:border-error disabled:opacity-60"
+                className={classesBouton({ variante: 'danger', taille: 'sm' })}
               >
                 <Trash2 size={16} aria-hidden="true" />
                 Supprimer

@@ -2,6 +2,7 @@ import { CalendarRange, Check, Clock, Gift, ImageOff, Inbox, UserRound, X } from
 import { Link } from 'react-router-dom'
 import { FormError } from '../../../components/FormError'
 import { Layout } from '../../../components/Layout'
+import { EmptyState, ErrorState, SqueletteListeReservations, classesBouton } from '../../../components/ui'
 import { useMaintenant } from '../../../hooks/useMaintenant'
 import { formaterPeriode } from '../../../lib/dates'
 import { extraireMessageErreur } from '../../../lib/erreurs'
@@ -227,7 +228,7 @@ function Section({ titre, description, reservations, maintenant }: SectionProps)
 }
 
 export function DemandesRecues() {
-  const { data, isLoading } = useDemandesRecues()
+  const { data, isLoading, isError, error, refetch, isFetching } = useDemandesRecues()
   const reservations = data?.reservations
   const maintenant = useMaintenant()
 
@@ -246,30 +247,28 @@ export function DemandesRecues() {
 
         {data && <BandeauOffre offre={data.offreLancement} />}
 
-        {isLoading && (
-          <div className="flex flex-col gap-4" aria-hidden="true">
-            {[0, 1].map((index) => (
-              <div key={index} className="h-40 animate-pulse rounded-3xl bg-surface" />
-            ))}
-          </div>
+        {isLoading && <SqueletteListeReservations nombre={2} avecMontants />}
+
+        {isError && (
+          <ErrorState
+            titre="Impossible de charger vos demandes"
+            erreur={error}
+            onReessayer={() => refetch()}
+            enCours={isFetching}
+          />
         )}
 
         {reservations && reservations.length === 0 && (
-          <div className="flex flex-col items-center rounded-3xl border border-dashed border-border px-6 py-16 text-center">
-            <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary-light text-primary">
-              <Inbox size={28} aria-hidden="true" />
-            </span>
-            <h2 className="mt-5 text-2xl font-bold">Aucune demande pour l’instant</h2>
-            <p className="mt-2 max-w-md text-text-muted">
-              Ajoutez des disponibilités à vos annonces pour recevoir vos premières demandes.
-            </p>
-            <Link
-              to="/mes-annonces"
-              className="mt-6 inline-flex min-h-12 items-center rounded-full bg-navy px-6 font-bold text-white no-underline transition hover:bg-primary-hover"
-            >
-              Mes annonces
-            </Link>
-          </div>
+          <EmptyState
+            icone={<Inbox size={32} aria-hidden="true" />}
+            titre="Aucune demande pour l’instant"
+            description="Ajoutez des disponibilités à vos annonces pour recevoir vos premières demandes."
+            action={
+              <Link to="/mes-annonces" className={classesBouton({ variante: 'navy' })}>
+                Mes annonces
+              </Link>
+            }
+          />
         )}
 
         <Section titre="À traiter" reservations={aTraiter} maintenant={maintenant} />

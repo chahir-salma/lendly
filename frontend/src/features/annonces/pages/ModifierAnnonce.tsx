@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, CheckCircle2, Eye, Info } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Eye, Info, SearchX } from 'lucide-react'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { Button } from '../../../components/Button'
 import { FormError } from '../../../components/FormError'
 import { Layout } from '../../../components/Layout'
+import { Chargement, EmptyState, Skeleton, SqueletteFormulaire, classesBouton } from '../../../components/ui'
 import { useAuth } from '../../../hooks/useAuth'
 import { extraireMessageErreur } from '../../../lib/erreurs'
 import { statutBadgeClass } from '../../../lib/pastels'
@@ -55,7 +56,15 @@ export function ModifierAnnonce() {
   if (isLoading) {
     return (
       <Layout wide>
-        <div className="mx-auto h-96 max-w-5xl animate-pulse rounded-3xl bg-surface" aria-hidden="true" />
+        <Chargement libelle="Chargement de l’annonce…" className="mx-auto max-w-5xl">
+          <Skeleton className="mb-8 h-10 w-72 rounded-2xl" />
+          <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+            <div className="rounded-3xl border border-border p-6 sm:p-8">
+              <SqueletteFormulaire champs={5} />
+            </div>
+            <Skeleton className="h-80 rounded-3xl" />
+          </div>
+        </Chargement>
       </Layout>
     )
   }
@@ -63,13 +72,16 @@ export function ModifierAnnonce() {
   if (isError || !annonce || (utilisateur && annonce.proprietaire && annonce.proprietaire.id !== utilisateur.id)) {
     return (
       <Layout wide>
-        <div className="py-16 text-center">
-          <h1 className="text-3xl font-bold">Annonce introuvable</h1>
-          <p className="mt-2 text-text-muted">Elle n’existe pas ou ne vous appartient pas.</p>
-          <Link to="/mes-annonces" className="mt-6 inline-flex font-bold text-primary">
-            Retour à mes annonces
-          </Link>
-        </div>
+        <EmptyState
+          icone={<SearchX size={32} aria-hidden="true" />}
+          titre="Annonce introuvable"
+          description="Elle n’existe pas ou ne vous appartient pas."
+          action={
+            <Link to="/mes-annonces" className={classesBouton({ variante: 'navy' })}>
+              Retour à mes annonces
+            </Link>
+          }
+        />
       </Layout>
     )
   }

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { FormError } from '../../../components/FormError'
 import { MiseEnPageAuth } from '../../../components/MiseEnPageAuth'
+import { Chargement, ErrorState, Skeleton, SqueletteFormulaire } from '../../../components/ui'
 import { extraireMessageErreur } from '../../../lib/erreurs'
 import { redirectionSure } from '../../../lib/reservation'
 import type { EtatVerification, PieceKyc } from '../../../types/verification'
@@ -280,7 +281,7 @@ function FormulaireDossier({ etat }: { etat: EtatVerification }) {
 }
 
 export function Verification() {
-  const { data: etat, isLoading } = useVerification()
+  const { data: etat, isLoading, isError, error, refetch, isFetching } = useVerification()
   const [parametres] = useSearchParams()
   const retour = redirectionSure(parametres.get('retour'))
 
@@ -298,7 +299,22 @@ export function Verification() {
         'Une seule vérification pour prêter et emprunter',
       ]}
     >
-      {isLoading && <div className="h-96 animate-pulse rounded-3xl bg-surface" aria-hidden="true" />}
+      {isLoading && (
+        <Chargement libelle="Chargement de votre vérification…">
+          <Skeleton className="mb-3 h-10 w-3/4 rounded-2xl" />
+          <Skeleton className="mb-8 h-4 w-full" />
+          <SqueletteFormulaire champs={3} />
+        </Chargement>
+      )}
+
+      {isError && (
+        <ErrorState
+          titre="Impossible de charger votre vérification"
+          erreur={error}
+          onReessayer={() => refetch()}
+          enCours={isFetching}
+        />
+      )}
 
       {etat?.statut_kyc === 'verifie' && (
         <div>

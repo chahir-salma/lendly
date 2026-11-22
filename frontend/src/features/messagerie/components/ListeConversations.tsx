@@ -1,6 +1,6 @@
 import { ImageOff, MessageCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { extraireMessageErreur } from '../../../lib/erreurs'
+import { ErrorState, SqueletteConversations } from '../../../components/ui'
 import type { Conversation } from '../../../types/messagerie'
 import { useConversations } from '../hooks/useMessagerie'
 import { horodatageCourt } from '../lib/messages'
@@ -15,23 +15,21 @@ function apercu(conversation: Conversation): string {
 
 /** Liste des conversations, la plus recente en haut. */
 export function ListeConversations({ idActive }: { idActive: number | null }) {
-  const { data, isLoading, isError, error } = useConversations()
+  const { data, isLoading, isError, error, refetch, isFetching } = useConversations()
 
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-2 p-3" aria-hidden="true">
-        {[0, 1, 2, 3].map((index) => (
-          <div key={index} className="h-20 animate-pulse rounded-2xl bg-surface" />
-        ))}
-      </div>
-    )
+    return <SqueletteConversations />
   }
 
   if (isError) {
     return (
-      <p role="alert" className="p-4 text-sm font-semibold text-error">
-        {extraireMessageErreur(error)}
-      </p>
+      <ErrorState
+        titre="Impossible de charger les conversations"
+        erreur={error}
+        onReessayer={() => refetch()}
+        enCours={isFetching}
+        className="m-3"
+      />
     )
   }
 

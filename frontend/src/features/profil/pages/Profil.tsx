@@ -8,6 +8,7 @@ import { Button } from '../../../components/Button'
 import { ChoixTypeCompte } from '../../../components/ChoixTypeCompte'
 import { FormError } from '../../../components/FormError'
 import { Layout } from '../../../components/Layout'
+import { ErrorState, SqueletteProfil } from '../../../components/ui'
 import { TextField } from '../../../components/TextField'
 import { useLogout } from '../../auth/hooks/useLogout'
 import { extraireMessageErreur } from '../../../lib/erreurs'
@@ -48,7 +49,7 @@ type FormulaireMotDePasse = z.infer<typeof schemaMotDePasse>
 
 export function Profil() {
   const navigate = useNavigate()
-  const { data: utilisateur, isLoading } = useProfil()
+  const { data: utilisateur, isLoading, isError, error, refetch, isFetching } = useProfil()
   const miseAJour = useUpdateProfil()
   const changementMotDePasse = useChangePassword()
   const uploadPhoto = useUploadPhoto()
@@ -73,10 +74,23 @@ export function Profil() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [utilisateur])
 
+  if (isError) {
+    return (
+      <Layout>
+        <ErrorState
+          titre="Impossible de charger votre profil"
+          erreur={error}
+          onReessayer={() => refetch()}
+          enCours={isFetching}
+        />
+      </Layout>
+    )
+  }
+
   if (isLoading || !utilisateur) {
     return (
       <Layout>
-        <p>Chargement...</p>
+        <SqueletteProfil />
       </Layout>
     )
   }

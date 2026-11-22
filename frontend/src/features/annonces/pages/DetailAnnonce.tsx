@@ -1,7 +1,9 @@
-import { ArrowLeft, CalendarCheck, CalendarClock, MapPin, Pencil, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, CalendarCheck, CalendarClock, MapPin, Pencil, SearchX, ShieldCheck } from 'lucide-react'
 import { createElement, useEffect } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { EmptyState, ErrorState, SqueletteDetailAnnonce, classesBouton } from '../../../components/ui'
 import { useAuth } from '../../../hooks/useAuth'
+import { estIntrouvable } from '../../../lib/erreurs'
 import { useReglages } from '../../../hooks/useReglages'
 import { iconeCategorie } from '../../../lib/categories'
 import { CONTENEUR } from '../../../lib/miseEnPage'
@@ -97,7 +99,7 @@ export function DetailAnnonce() {
   const location = useLocation()
   const { utilisateur } = useAuth()
   const { data: reglages } = useReglages()
-  const { data: annonce, isLoading, isError } = useAnnonce(Number(id))
+  const { data: annonce, isLoading, isError, error, refetch, isFetching } = useAnnonce(Number(id))
 
   // Arrivee depuis le bouton "Reserver" d'une carte : on amene au calendrier
   // une fois l'annonce chargee.
@@ -109,24 +111,38 @@ export function DetailAnnonce() {
 
   if (isLoading) {
     return (
-      <div className={`${CONTENEUR} py-10`} aria-hidden="true">
-        <div className="mb-6 h-5 w-40 animate-pulse rounded bg-surface" />
-        <div className="aspect-[16/9] animate-pulse rounded-3xl bg-surface" />
+      <div className={`${CONTENEUR} py-10`}>
+        <SqueletteDetailAnnonce />
+      </div>
+    )
+  }
+
+  if (isError && !estIntrouvable(error)) {
+    return (
+      <div className={`${CONTENEUR} py-16`}>
+        <ErrorState
+          titre="Impossible de charger cette annonce"
+          erreur={error}
+          onReessayer={() => refetch()}
+          enCours={isFetching}
+        />
       </div>
     )
   }
 
   if (isError || !annonce) {
     return (
-      <div className={`${CONTENEUR} py-20 text-center`}>
-        <h1 className="text-3xl font-bold">Annonce introuvable</h1>
-        <p className="mt-2 text-text-muted">Elle a peut-être été retirée par son propriétaire.</p>
-        <Link
-          to="/annonces"
-          className="mt-6 inline-flex min-h-12 items-center rounded-full bg-navy px-6 font-bold text-white no-underline"
-        >
-          Voir les annonces
-        </Link>
+      <div className={`${CONTENEUR} py-16`}>
+        <EmptyState
+          icone={<SearchX size={32} aria-hidden="true" />}
+          titre="Annonce introuvable"
+          description="Elle a peut-être été retirée par son propriétaire."
+          action={
+            <Link to="/annonces" className={classesBouton({ variante: 'navy' })}>
+              Voir les annonces
+            </Link>
+          }
+        />
       </div>
     )
   }

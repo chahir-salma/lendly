@@ -1,6 +1,7 @@
 import { CalendarRange, Clock, ImageOff, MapPin, Search, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Layout } from '../../../components/Layout'
+import { EmptyState, ErrorState, SqueletteListeReservations, classesBouton } from '../../../components/ui'
 import { formaterDateHeure, formaterPeriode } from '../../../lib/dates'
 import { extraireMessageErreur } from '../../../lib/erreurs'
 import { formaterMontant } from '../../../lib/prix'
@@ -107,7 +108,7 @@ function LigneReservation({ reservation }: { reservation: Reservation }) {
 }
 
 export function MesReservations() {
-  const { data: reservations, isLoading } = useMesReservations()
+  const { data: reservations, isLoading, isError, error, refetch, isFetching } = useMesReservations()
 
   return (
     <Layout wide>
@@ -115,29 +116,29 @@ export function MesReservations() {
         <h1 className="text-3xl font-bold sm:text-4xl">Mes réservations</h1>
         <p className="mt-2 mb-8 text-text-muted">Les objets que vous avez demandé à louer ou à emprunter.</p>
 
-        {isLoading && (
-          <div className="flex flex-col gap-4" aria-hidden="true">
-            {[0, 1, 2].map((index) => (
-              <div key={index} className="h-32 animate-pulse rounded-3xl bg-surface" />
-            ))}
-          </div>
+        {isLoading && <SqueletteListeReservations />}
+
+        {isError && (
+          <ErrorState
+            titre="Impossible de charger vos réservations"
+            erreur={error}
+            onReessayer={() => refetch()}
+            enCours={isFetching}
+          />
         )}
 
         {reservations && reservations.length === 0 && (
-          <div className="flex flex-col items-center rounded-3xl border border-dashed border-border px-6 py-16 text-center">
-            <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary-light text-primary">
-              <CalendarRange size={28} aria-hidden="true" />
-            </span>
-            <h2 className="mt-5 text-2xl font-bold">Aucune réservation pour l’instant</h2>
-            <p className="mt-2 max-w-md text-text-muted">Trouvez l’objet qu’il vous faut près de chez vous.</p>
-            <Link
-              to="/annonces"
-              className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-cta px-6 font-bold text-white no-underline transition hover:bg-cta-hover"
-            >
-              <Search size={18} aria-hidden="true" />
-              J’emprunte
-            </Link>
-          </div>
+          <EmptyState
+            icone={<CalendarRange size={32} aria-hidden="true" />}
+            titre="Aucune réservation pour l’instant"
+            description="Trouvez l’objet qu’il vous faut près de chez vous."
+            action={
+              <Link to="/annonces" className={classesBouton()}>
+                <Search size={18} aria-hidden="true" />
+                J’emprunte
+              </Link>
+            }
+          />
         )}
 
         {reservations && reservations.length > 0 && (

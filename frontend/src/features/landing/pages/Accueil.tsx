@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { ErrorState, Skeleton, SqueletteRangeeAnnonces } from '../../../components/ui'
 import { iconeCategorie } from '../../../lib/categories'
 import { CONTENEUR } from '../../../lib/miseEnPage'
 import { useCategories } from '../../annonces/hooks/useCategories'
@@ -12,7 +13,7 @@ import { RangeeCategorie } from '../components/RangeeCategorie'
  * Le detail (fonctionnement, histoire, contact) est sur des pages dediees.
  */
 export function Accueil() {
-  const { data: categories, isLoading } = useCategories()
+  const { data: categories, isLoading, isError, error, refetch, isFetching } = useCategories()
 
   return (
     <>
@@ -23,6 +24,12 @@ export function Accueil() {
         <ul
           className={`${CONTENEUR} flex [scrollbar-width:none] gap-2 overflow-x-auto py-3 [&::-webkit-scrollbar]:hidden`}
         >
+          {isLoading &&
+            [0, 1, 2, 3, 4, 5].map((index) => (
+              <li key={index} className="shrink-0">
+                <Skeleton className="h-11 w-28 rounded-full" />
+              </li>
+            ))}
           {categories?.map((categorie) => {
             const Icone = iconeCategorie(categorie)
 
@@ -42,7 +49,24 @@ export function Accueil() {
       </nav>
 
       <div className={`${CONTENEUR} py-6 sm:py-10`}>
-        {isLoading && <div className="h-80 animate-pulse rounded-3xl bg-surface" aria-hidden="true" />}
+        {isLoading && (
+          <div className="flex flex-col gap-12" role="status" aria-label="Chargement des annonces">
+            {[0, 1].map((index) => (
+              <div key={index}>
+                <Skeleton className="mb-5 h-8 w-56" />
+                <SqueletteRangeeAnnonces />
+              </div>
+            ))}
+          </div>
+        )}
+        {isError && (
+          <ErrorState
+            titre="Impossible de charger les annonces"
+            erreur={error}
+            onReessayer={() => refetch()}
+            enCours={isFetching}
+          />
+        )}
         {categories?.map((categorie) => (
           <RangeeCategorie key={categorie.id} categorie={categorie} />
         ))}

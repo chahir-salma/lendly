@@ -6,6 +6,7 @@ import { aujourdhuiIso, formaterPeriode, nombreDeJours } from '../../../lib/date
 import { extraireMessageErreur } from '../../../lib/erreurs'
 import { useCalendrier, useGererDisponibilites } from '../hooks/useDisponibilites'
 import { classeChampAnnonce } from '../lib/formulaireAnnonce'
+import { Skeleton } from '../../../components/ui'
 
 interface GestionDisponibilitesProps {
   idAnnonce: number
@@ -50,7 +51,7 @@ export function GestionDisponibilites({ idAnnonce }: GestionDisponibilitesProps)
 
       <FormError message={erreur ? extraireMessageErreur(erreur) : null} />
 
-      {isLoading && <div className="mb-4 h-16 animate-pulse rounded-2xl bg-surface" aria-hidden="true" />}
+      {isLoading && <Skeleton className="mb-4 h-16 rounded-2xl" />}
 
       {disponibilites && disponibilites.length === 0 && (
         <p className="mb-5 flex items-center gap-3 rounded-2xl border border-dashed border-border px-4 py-4 text-sm text-text-muted">

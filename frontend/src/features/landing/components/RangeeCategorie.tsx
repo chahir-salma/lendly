@@ -1,6 +1,7 @@
 import { createElement, useRef } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { SqueletteCarteAnnonce } from '../../../components/ui'
 import { iconeCategorie } from '../../../lib/categories'
 import type { Categorie } from '../../../types/categorie'
 import { CarteAnnonce } from '../../annonces/components/CarteAnnonce'
@@ -84,9 +85,7 @@ export function RangeeCategorie({ categorie }: RangeeCategorieProps) {
               aria-hidden="true"
               className="w-[72%] shrink-0 sm:w-[44%] md:w-[31%] lg:w-[23%] xl:w-[18.5%]"
             >
-              <div className="aspect-[4/3] animate-pulse rounded-2xl bg-surface" />
-              <div className="mt-3 h-4 w-3/4 animate-pulse rounded bg-surface" />
-              <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-surface" />
+              <SqueletteCarteAnnonce />
             </li>
           ))}
         {resultat?.data.map((annonce) => (

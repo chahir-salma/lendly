@@ -1,6 +1,7 @@
-import { ArrowLeft, CheckCheck, ImageOff, LoaderCircle, MapPin } from 'lucide-react'
+import { ArrowLeft, CheckCheck, ImageOff, MapPin } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { ErrorState, Skeleton, SqueletteMessages } from '../../../components/ui'
 import { extraireMessageErreur } from '../../../lib/erreurs'
 import type { Message } from '../../../types/messagerie'
 import { useConversation, useEnvoyerMessage, useMarquerLus, useMessages } from '../hooks/useMessagerie'
@@ -99,11 +100,17 @@ export function FilConversation({ idConversation }: { idConversation: number }) 
 
   if (conversation.isError || messages.isError) {
     return (
-      <div className="flex h-full flex-col items-center justify-center p-6 text-center">
-        <p role="alert" className="font-semibold text-error">
-          {extraireMessageErreur(conversation.error ?? messages.error, 'Conversation introuvable.')}
-        </p>
-        <Link to="/messages" className="mt-4 font-bold text-primary">
+      <div className="flex h-full flex-col items-center justify-center gap-4 p-6">
+        <ErrorState
+          titre="Conversation indisponible"
+          erreur={conversation.error ?? messages.error}
+          onReessayer={() => {
+            void conversation.refetch()
+            void messages.refetch()
+          }}
+          enCours={conversation.isFetching || messages.isFetching}
+        />
+        <Link to="/messages" className="font-bold text-primary">
           Retour aux messages
         </Link>
       </div>
@@ -143,16 +150,18 @@ export function FilConversation({ idConversation }: { idConversation: number }) 
             </span>
           </Link>
         ) : (
-          <div className="h-11 flex-1 animate-pulse rounded-xl bg-surface" aria-hidden="true" />
+          <div className="flex flex-1 items-center gap-3" aria-hidden="true">
+            <Skeleton className="h-11 w-11 rounded-xl" />
+            <div className="flex flex-1 flex-col gap-2">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-3 w-48" />
+            </div>
+          </div>
         )}
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5" aria-live="polite">
-        {messages.isLoading && (
-          <div className="flex justify-center py-10 text-text-muted" aria-label="Chargement des messages">
-            <LoaderCircle size={24} className="animate-spin" aria-hidden="true" />
-          </div>
-        )}
+        {messages.isLoading && <SqueletteMessages />}
 
         {messages.hasNextPage && (
           <div className="mb-4 flex justify-center">
