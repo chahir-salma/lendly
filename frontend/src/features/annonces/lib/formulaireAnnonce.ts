@@ -1,3 +1,4 @@
+import { classesChamp } from '../../../components/ui/classes'
 import { z } from 'zod'
 
 /**
@@ -25,5 +26,5 @@ export const schemaAnnonce = z.object({
 export type FormulaireAnnonceSaisie = z.input<typeof schemaAnnonce>
 export type FormulaireAnnonce = z.output<typeof schemaAnnonce>
 
-export const classeChampAnnonce =
-  'min-h-11 rounded-xl border border-border bg-bg px-3 text-text transition focus:border-primary focus:ring-4 focus:ring-primary-light focus:outline-none'
+/** Champ du formulaire d'annonce (style commun du systeme de design). */
+export const classeChampAnnonce = classesChamp()

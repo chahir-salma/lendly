@@ -1,24 +1,41 @@
-import type { ButtonHTMLAttributes } from 'react'
-
-type ButtonVariant = 'primary' | 'secondary'
+import { LoaderCircle } from 'lucide-react'
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { classesBouton, cx } from './ui/classes'
+import type { TailleBouton, VarianteBouton } from './ui/classes'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant
+  /** "primary" (corail, par defaut), "navy", "secondary" (contour), "ghost", "danger", "blanc". */
+  variant?: VarianteBouton
+  taille?: TailleBouton
+  /** Pleine largeur (par defaut, pour les formulaires). */
   fullWidth?: boolean
+  /** Affiche un indicateur et desactive le bouton pendant une action. */
+  enCours?: boolean
+  icone?: ReactNode
 }
 
-const classesBase =
-  'inline-flex min-h-11 items-center justify-center rounded-full px-6 font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60'
-
-const classesVariant: Record<ButtonVariant, string> = {
-  primary: 'bg-cta text-white hover:bg-cta-hover',
-  secondary: 'border border-border bg-transparent text-text hover:border-primary hover:text-primary',
-}
-
-export function Button({ variant = 'primary', fullWidth = true, className, type = 'button', ...props }: ButtonProps) {
-  const classes = [classesBase, fullWidth ? 'w-full' : 'w-auto', classesVariant[variant], className]
-    .filter(Boolean)
-    .join(' ')
-
-  return <button type={type} className={classes} {...props} />
+export function Button({
+  variant = 'primary',
+  taille = 'md',
+  fullWidth = true,
+  enCours = false,
+  icone,
+  className,
+  type = 'button',
+  disabled,
+  children,
+  ...props
+}: ButtonProps) {
+  return (
+    <button
+      type={type}
+      className={cx(classesBouton({ variante: variant, taille, pleineLargeur: fullWidth }), className)}
+      disabled={disabled || enCours}
+      aria-busy={enCours || undefined}
+      {...props}
+    >
+      {enCours ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : icone}
+      {children}
+    </button>
+  )
 }

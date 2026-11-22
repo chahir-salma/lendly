@@ -82,6 +82,10 @@ Chaque dossier a ses propres dépendances (`composer` dans `backend/`, `npm` dan
 
 - Extensions PHP requises sur le serveur : `intl` (Filament) et `gd` (miniatures des photos).
 
+## À faire plus tard
+
+- Filtre de recherche par dates de disponibilité : nouvelle fonctionnalité (API et site), sur sa propre branche. En attendant, la barre de recherche ne propose pas de champ dates.
+
 ## Options après le MVP
 
 - Notifications push du navigateur, SMS et WhatsApp : pas dans le MVP (pas d'application mobile). Le MVP garde la cloche du site et les e-mails.

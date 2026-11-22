@@ -21,10 +21,15 @@
 
   --color-ink: #1e3a5f;
   --color-text: #34465c;
-  --color-text-muted: #6b7a8c;
+  /* 5.5:1 sur blanc, 4.9:1 sur surface (AA) */
+  --color-text-muted: #5b6a7d;
   --color-bg: #ffffff;
+  /* Fond de page legerement teinte, pour detacher les cartes blanches */
+  --color-bg-subtle: #f6f8fb;
   --color-surface: #eef2f8;
+  --color-surface-strong: #e2e8f1;
   --color-border: #dde4ee;
+  --color-border-strong: #c7d1de;
 
   --color-primary: #1e3a5f;
   --color-primary-hover: #152b47;
@@ -33,6 +38,8 @@
   /* Corail de marque : decoratif uniquement (aucun texte dessus) */
   --color-accent: #f26a3d;
   --color-accent-light: #fdebe4;
+  /* Texte corail sur fond corail clair : 6:1 (AA) */
+  --color-accent-ink: #9a3b17;
 
   /*
    * Corail fonce pour les boutons a texte blanc (CTA). Contraste AA
@@ -50,17 +57,48 @@
   --color-peach: #fde7d6;
   --color-peach-ink: #a2552a;
   --color-butter: #fdf3cf;
-  --color-butter-ink: #8a6d12;
+  /* 5.7:1 sur butter (AA) */
+  --color-butter-ink: #765d0c;
   --color-sky: #e2f1fb;
   --color-sky-ink: #1f6a99;
 
   --color-error: #b3261e;
   --color-error-bg: #fbeae9;
 
+  /* Couleurs semantiques (alias des pastels, pour les composants) */
+  --color-success: var(--color-mint-ink);
+  --color-success-bg: var(--color-mint);
+  --color-warning: var(--color-butter-ink);
+  --color-warning-bg: var(--color-butter);
+  --color-info: var(--color-sky-ink);
+  --color-info-bg: var(--color-sky);
+
+  /* Rayons : petits elements, champs, cartes, grands blocs */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+
+  /* Ombres douces teintees navy */
   --shadow-soft: 0 1px 2px rgba(30, 58, 95, 0.04), 0 1px 3px rgba(30, 58, 95, 0.06);
+  --shadow-card: 0 2px 6px rgba(30, 58, 95, 0.05), 0 10px 24px -8px rgba(30, 58, 95, 0.12);
   --shadow-soft-lg: 0 12px 28px rgba(30, 58, 95, 0.1);
+  --shadow-float: 0 24px 48px -12px rgba(30, 58, 95, 0.25);
+
+  /* Titres : echelle Baloo 2 (hauteur de ligne serree) */
+  --text-display: 3.5rem;
+  --text-display--line-height: 1.05;
+  --text-titre: 2.25rem;
+  --text-titre--line-height: 1.15;
+
+  /* Espacement vertical des sections de page */
+  --spacing-section: 5rem;
 
   --animate-fade-in: fade-in 0.3s ease;
+  --animate-apparition: apparition 0.4s ease both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-flotter: flotter 7s ease-in-out infinite;
 }
 
@@ -71,6 +109,26 @@
   }
   50% {
     transform: translateY(-10px);
+  }
+}
+
+@keyframes apparition {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
   }
 }
 
@@ -94,10 +152,13 @@
   :root {
     --color-ink: #eef3f9;
     --color-text: #d3dce8;
-    --color-text-muted: #91a0b3;
+    --color-text-muted: #9fb0c4;
     --color-bg: #0f1b2b;
+    --color-bg-subtle: #0c1624;
     --color-surface: #162538;
+    --color-surface-strong: #1d2f45;
     --color-border: #24364d;
+    --color-border-strong: #33496a;
 
     --color-primary: #8fb3db;
     --color-primary-hover: #a9c6e6;
@@ -105,6 +166,7 @@
 
     --color-accent: #f26a3d;
     --color-accent-light: #3a2219;
+    --color-accent-ink: #f6a07f;
 
     --color-mint: #163327;
     --color-mint-ink: #7fe0b2;
@@ -119,7 +181,9 @@
     --color-error-bg: #2e1e1c;
 
     --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.3), 0 10px 24px -8px rgba(0, 0, 0, 0.45);
     --shadow-soft-lg: 0 12px 28px rgba(0, 0, 0, 0.4);
+    --shadow-float: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
   }
 }
 
@@ -160,6 +224,29 @@
     font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: -0.01em;
+  }
+
+  /* Focus clavier visible partout (jamais a la souris) */
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-primary-light);
+    color: var(--color-ink);
+  }
+}
+
+/* Moins d'animations si l'utilisateur l'a demande dans son systeme */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
