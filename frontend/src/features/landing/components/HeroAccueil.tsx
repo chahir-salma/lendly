@@ -42,7 +42,7 @@ const parcours = [
     surtitre: 'Je prête',
     titre: 'Rentabilisez les objets qui dorment',
     points: [
-      'Location payante ou prêt gratuit : vous choisissez',
+      'Vous fixez vous-même votre prix par jour',
       'Vous acceptez ou refusez chaque demande',
       'Des emprunteurs à l’identité vérifiée',
     ],
@@ -205,8 +205,8 @@ export function HeroAccueil() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/75 lg:mx-0">
-            Lendly met en relation particuliers et professionnels pour louer, prêter ou emprunter des objets près de
-            chez vous, entre membres à l’identité vérifiée.
+            Lendly met en relation particuliers et professionnels pour louer des objets près de chez vous : prêtez les
+            vôtres, empruntez ceux des autres, entre membres à l’identité vérifiée.
           </p>
 
           {/* Mobile et tablette : les deux actions principales tout de suite visibles */}

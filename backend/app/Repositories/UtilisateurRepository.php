@@ -30,4 +30,9 @@ class UtilisateurRepository implements UtilisateurRepositoryInterface
 
         return $utilisateur;
     }
+
+    public function verrouiller(int $idUtilisateur): void
+    {
+        Utilisateur::query()->whereKey($idUtilisateur)->lockForUpdate()->first();
+    }
 }

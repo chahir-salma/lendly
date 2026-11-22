@@ -9,6 +9,7 @@ use Illuminate\Auth\Passwords\CanResetPassword;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -70,6 +71,17 @@ class Utilisateur extends Authenticatable implements CanResetPasswordContract
     public function wallet(): HasOne
     {
         return $this->hasOne(Wallet::class, 'id_utilisateur', 'id_utilisateur');
+    }
+
+    public function annonces(): HasMany
+    {
+        return $this->hasMany(Annonce::class, 'id_proprietaire', 'id_utilisateur');
+    }
+
+    /** Avis recus par l'utilisateur (regle de gestion 15). */
+    public function avisRecus(): HasMany
+    {
+        return $this->hasMany(Avis::class, 'id_destinataire', 'id_utilisateur');
     }
 
     /**

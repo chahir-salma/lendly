@@ -24,7 +24,6 @@ class CreerAnnonceTest extends TestCase
         $response = $this->actingAs($utilisateur)->postJson('/api/v1/annonces', [
             'titre' => 'Perceuse Bosch',
             'description' => 'Perceuse sans fil',
-            'type_offre' => 'location',
             'prix_par_jour' => 15,
             'id_categorie' => $categorie->id_categorie,
         ]);
@@ -34,21 +33,24 @@ class CreerAnnonceTest extends TestCase
         $response->assertJsonPath('data.prix_par_jour', '15.00');
     }
 
-    public function test_creation_annonce_pret_force_le_prix_a_zero(): void
+    public function test_le_prix_par_jour_est_obligatoire_et_strictement_positif(): void
     {
         $utilisateur = Utilisateur::factory()->verifie()->create();
         $categorie = $this->creerCategorie();
-
-        $response = $this->actingAs($utilisateur)->postJson('/api/v1/annonces', [
-            'titre' => 'Tente de camping',
-            'description' => 'Pretee gratuitement',
-            'type_offre' => 'pret',
-            'prix_par_jour' => 99,
+        $base = [
+            'titre' => 'Echelle',
+            'description' => 'Echelle telescopique',
             'id_categorie' => $categorie->id_categorie,
-        ]);
+        ];
 
-        $response->assertCreated();
-        $response->assertJsonPath('data.prix_par_jour', '0.00');
+        $this->actingAs($utilisateur)->postJson('/api/v1/annonces', $base)
+            ->assertJsonValidationErrors('prix_par_jour');
+        $this->actingAs($utilisateur)->postJson('/api/v1/annonces', [...$base, 'prix_par_jour' => 0])
+            ->assertJsonValidationErrors('prix_par_jour');
+        $this->actingAs($utilisateur)->postJson('/api/v1/annonces', [...$base, 'prix_par_jour' => -5])
+            ->assertJsonValidationErrors('prix_par_jour');
+
+        $this->assertDatabaseCount('annonce', 0);
     }
 
     public function test_creation_sans_authentification_est_rejetee(): void
@@ -58,7 +60,6 @@ class CreerAnnonceTest extends TestCase
         $response = $this->postJson('/api/v1/annonces', [
             'titre' => 'Test',
             'description' => 'Test',
-            'type_offre' => 'location',
             'prix_par_jour' => 10,
             'id_categorie' => $categorie->id_categorie,
         ]);
@@ -73,7 +74,6 @@ class CreerAnnonceTest extends TestCase
         $response = $this->actingAs($utilisateur)->postJson('/api/v1/annonces', [
             'titre' => 'Test',
             'description' => 'Test',
-            'type_offre' => 'location',
             'prix_par_jour' => 10,
         ]);
 
@@ -89,7 +89,6 @@ class CreerAnnonceTest extends TestCase
         $response = $this->actingAs($utilisateur)->postJson('/api/v1/annonces', [
             'titre' => 'Perceuse Bosch',
             'description' => 'Perceuse sans fil',
-            'type_offre' => 'location',
             'prix_par_jour' => 15,
             'id_categorie' => $categorie->id_categorie,
         ]);

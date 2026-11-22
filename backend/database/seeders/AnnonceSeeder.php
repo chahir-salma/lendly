@@ -3,34 +3,41 @@
 namespace Database\Seeders;
 
 use App\Enums\StatutAnnonce;
-use App\Enums\TypeOffre;
+use App\Enums\StatutReservation;
 use App\Models\Annonce;
 use App\Models\Categorie;
+use App\Models\Conversation;
+use App\Models\Disponibilite;
+use App\Models\Message;
 use App\Models\Photo;
+use App\Models\Reservation;
 use App\Models\Utilisateur;
 use App\Models\Wallet;
-use App\Support\Stockage;
+use App\Support\PhotosDemo;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 
 /**
- * Donnees de demonstration : des proprietaires fictifs et des annonces
- * deja publiees (statut publiee direct) pour pouvoir tester la recherche
- * sans passer par la commande artisan annonce:publier a chaque fois.
- * Chaque annonce recoit une photo telechargee depuis le web (Picsum Photos),
- * avec une graine (mot-cle + id) qui fige la photo choisie pour que deux
- * executions du seeder donnent le meme resultat.
+ * Donnees de demonstration (developpement uniquement) :
+ * - deux comptes de demo verifies, mot de passe Password123 :
+ *   proprietaire.demo@lendly.test (possede une partie des annonces) et
+ *   emprunteur.demo@lendly.test (a une demande en attente) ;
+ * - des proprietaires fictifs et des annonces deja publiees ;
+ * - pour chaque annonce, un visuel de categorie et une periode de
+ *   disponibilite de la veille a dans 90 jours, pour pouvoir reserver.
  */
 class AnnonceSeeder extends Seeder
 {
     public function run(): void
     {
-        $proprietaires = Utilisateur::factory()->count(6)->verifie()->create();
+        $proprietaireDemo = $this->compteDemo('proprietaire.demo@lendly.test', 'Karim', 'Benali', 'Casablanca');
+        $emprunteurDemo = $this->compteDemo('emprunteur.demo@lendly.test', 'Sara', 'Alaoui', 'Rabat');
+
+        $proprietaires = Utilisateur::factory()->count(5)->verifie()->create()->prepend($proprietaireDemo);
 
         foreach ($proprietaires as $proprietaire) {
             Wallet::firstOrCreate(['id_utilisateur' => $proprietaire->id_utilisateur], ['solde' => 0]);
         }
+        Wallet::firstOrCreate(['id_utilisateur' => $emprunteurDemo->id_utilisateur], ['solde' => 0]);
 
         $villes = [
             ['nom' => 'Casablanca', 'latitude' => 33.5731, 'longitude' => -7.5898],
@@ -43,40 +50,43 @@ class AnnonceSeeder extends Seeder
 
         $annoncesParCategorie = [
             'outillage' => [
-                ['titre' => 'Perceuse-visseuse Bosch', 'description' => 'Perceuse sans fil 18V avec deux batteries et mallette de transport.', 'type_offre' => 'location', 'prix' => 20, 'mot_cle' => 'power-drill'],
-                ['titre' => 'Betonniere electrique', 'description' => 'Betonniere 140L, ideale pour les petits travaux de maconnerie.', 'type_offre' => 'location', 'prix' => 50, 'mot_cle' => 'cement-mixer'],
-                ['titre' => 'Echelle telescopique', 'description' => 'Echelle aluminium 3,8m, pliable et compacte.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'ladder'],
+                ['titre' => 'Perceuse-visseuse Bosch', 'description' => 'Perceuse sans fil 18V avec deux batteries et mallette de transport.', 'prix' => 20],
+                ['titre' => 'Betonniere electrique', 'description' => 'Betonniere 140L, ideale pour les petits travaux de maconnerie.', 'prix' => 50],
+                ['titre' => 'Echelle telescopique', 'description' => 'Echelle aluminium 3,8m, pliable et compacte.', 'prix' => 15],
             ],
             'beaute' => [
-                ['titre' => 'Fer a lisser vapeur', 'description' => 'Lisseur vapeur professionnel, plaques ceramique.', 'type_offre' => 'location', 'prix' => 15, 'mot_cle' => 'hair-straightener'],
-                ['titre' => 'Lampe UV manucure', 'description' => 'Lampe LED/UV pour vernis semi-permanent.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'nail-lamp'],
+                ['titre' => 'Fer a lisser vapeur', 'description' => 'Lisseur vapeur professionnel, plaques ceramique.', 'prix' => 15],
+                ['titre' => 'Lampe UV manucure', 'description' => 'Lampe LED/UV pour vernis semi-permanent.', 'prix' => 10],
             ],
             'jardinage' => [
-                ['titre' => 'Tondeuse a gazon', 'description' => 'Tondeuse thermique, coupe 46 cm, bac de ramassage.', 'type_offre' => 'location', 'prix' => 40, 'mot_cle' => 'lawn-mower'],
-                ['titre' => 'Taille-haie electrique', 'description' => 'Taille-haie 600W, lame de 55 cm.', 'type_offre' => 'location', 'prix' => 25, 'mot_cle' => 'hedge-trimmer'],
-                ['titre' => 'Brouette', 'description' => 'Brouette 100L, roue gonflable.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'wheelbarrow'],
+                ['titre' => 'Tondeuse a gazon', 'description' => 'Tondeuse thermique, coupe 46 cm, bac de ramassage.', 'prix' => 40],
+                ['titre' => 'Taille-haie electrique', 'description' => 'Taille-haie 600W, lame de 55 cm.', 'prix' => 25],
+                ['titre' => 'Brouette', 'description' => 'Brouette 100L, roue gonflable.', 'prix' => 10],
             ],
             'fete' => [
-                ['titre' => 'Materiel de sonorisation', 'description' => 'Enceintes et micro pour un petit evenement.', 'type_offre' => 'location', 'prix' => 90, 'mot_cle' => 'pa-speakers'],
-                ['titre' => 'Table pliante et chaises', 'description' => 'Lot de 6 chaises et une table, ideal reception.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'folding-table'],
-                ['titre' => 'Projecteur video portable', 'description' => 'Videoprojecteur HD avec enceinte integree.', 'type_offre' => 'location', 'prix' => 60, 'mot_cle' => 'projector'],
-                ['titre' => 'Enceinte Bluetooth JBL', 'description' => 'Pretee pour vos soirees, autonomie 12h.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'bluetooth-speaker'],
-                ['titre' => 'Robe de ceremonie', 'description' => 'Robe longue, taille 38, portee une seule fois.', 'type_offre' => 'location', 'prix' => 80, 'mot_cle' => 'evening-dress'],
-                ['titre' => 'Costume homme', 'description' => 'Costume trois pieces, taille 50.', 'type_offre' => 'location', 'prix' => 60, 'mot_cle' => 'mens-suit'],
+                ['titre' => 'Materiel de sonorisation', 'description' => 'Enceintes et micro pour un petit evenement.', 'prix' => 90],
+                ['titre' => 'Table pliante et chaises', 'description' => 'Lot de 6 chaises et une table, ideal reception.', 'prix' => 40],
+                ['titre' => 'Projecteur video portable', 'description' => 'Videoprojecteur HD avec enceinte integree.', 'prix' => 60],
+                ['titre' => 'Enceinte Bluetooth JBL', 'description' => 'Ideale pour vos soirees, autonomie 12h.', 'prix' => 30],
+                ['titre' => 'Robe de ceremonie', 'description' => 'Robe longue, taille 38, portee une seule fois.', 'prix' => 80],
+                ['titre' => 'Costume homme', 'description' => 'Costume trois pieces, taille 50.', 'prix' => 60],
             ],
             'camping' => [
-                ['titre' => 'Tente de camping 4 places', 'description' => 'Tente impermeable, montage facile.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'camping-tent'],
-                ['titre' => 'Glaciere electrique', 'description' => 'Glaciere 12V/230V, 25 litres.', 'type_offre' => 'location', 'prix' => 15, 'mot_cle' => 'cooler-box'],
-                ['titre' => 'Rechaud a gaz', 'description' => 'Rechaud deux feux avec cartouche.', 'type_offre' => 'pret', 'prix' => 0, 'mot_cle' => 'camping-stove'],
+                ['titre' => 'Tente de camping 4 places', 'description' => 'Tente impermeable, montage facile.', 'prix' => 50],
+                ['titre' => 'Glaciere electrique', 'description' => 'Glaciere 12V/230V, 25 litres.', 'prix' => 15],
+                ['titre' => 'Rechaud a gaz', 'description' => 'Rechaud deux feux avec cartouche.', 'prix' => 15],
             ],
             'autre' => [
-                ['titre' => 'Appareil photo Canon EOS', 'description' => 'Reflex avec objectif 18-55mm, parfait pour un evenement.', 'type_offre' => 'location', 'prix' => 100, 'mot_cle' => 'dslr-camera'],
-                ['titre' => 'Velo tout terrain', 'description' => 'VTT taille M, freins a disque, bien entretenu.', 'type_offre' => 'location', 'prix' => 30, 'mot_cle' => 'mountain-bike'],
-                ['titre' => 'Poussette double', 'description' => 'Poussette compacte et pliable, pour jumeaux ou rapproches.', 'type_offre' => 'location', 'prix' => 35, 'mot_cle' => 'double-stroller'],
-                ['titre' => 'Machine a coudre Singer', 'description' => 'Machine a coudre mecanique, ideale pour debuter.', 'type_offre' => 'location', 'prix' => 15, 'mot_cle' => 'sewing-machine'],
-                ['titre' => 'Remorque utilitaire', 'description' => 'Remorque freinee 750kg, attelage standard.', 'type_offre' => 'location', 'prix' => 70, 'mot_cle' => 'utility-trailer'],
+                ['titre' => 'Appareil photo Canon EOS', 'description' => 'Reflex avec objectif 18-55mm, parfait pour un evenement.', 'prix' => 100],
+                ['titre' => 'Velo tout terrain', 'description' => 'VTT taille M, freins a disque, bien entretenu.', 'prix' => 30],
+                ['titre' => 'Poussette double', 'description' => 'Poussette compacte et pliable, pour jumeaux ou rapproches.', 'prix' => 35],
+                ['titre' => 'Machine a coudre Singer', 'description' => 'Machine a coudre mecanique, ideale pour debuter.', 'prix' => 15],
+                ['titre' => 'Remorque utilitaire', 'description' => 'Remorque freinee 750kg, attelage standard.', 'prix' => 70],
             ],
         ];
+
+        $rang = 0;
+        $annonceDuProprietaireDemo = null;
 
         foreach ($annoncesParCategorie as $slug => $annonces) {
             $categorie = Categorie::where('slug', $slug)->first();
@@ -86,63 +96,91 @@ class AnnonceSeeder extends Seeder
             }
 
             foreach ($annonces as $annonce) {
-                $ville = $villes[array_rand($villes)];
+                $ville = $villes[$rang % count($villes)];
+                // Repartition reguliere : le proprietaire de demo recoit une annonce sur six.
+                $proprietaire = $proprietaires[$rang % $proprietaires->count()];
+                $rang++;
 
                 $annonceCreee = Annonce::create([
                     'titre' => $annonce['titre'],
                     'description' => $annonce['description'],
-                    'type_offre' => TypeOffre::from($annonce['type_offre']),
                     'prix_par_jour' => $annonce['prix'],
                     'ville' => $ville['nom'],
                     'latitude' => $ville['latitude'],
                     'longitude' => $ville['longitude'],
                     'statut' => StatutAnnonce::Publiee,
-                    'id_proprietaire' => $proprietaires->random()->id_utilisateur,
+                    'id_proprietaire' => $proprietaire->id_utilisateur,
                     'id_categorie' => $categorie->id_categorie,
                 ]);
 
-                $chemin = $this->telechargerPhoto($annonce['mot_cle'], $annonceCreee->id_annonce);
+                Photo::create([
+                    'chemin' => PhotosDemo::visuelCategorie($categorie->nom, $categorie->icone),
+                    'ordre' => 0,
+                    'est_principale' => true,
+                    'id_annonce' => $annonceCreee->id_annonce,
+                ]);
 
-                if ($chemin !== null) {
-                    Photo::create([
-                        'chemin' => $chemin,
-                        'ordre' => 0,
-                        'est_principale' => true,
-                        'id_annonce' => $annonceCreee->id_annonce,
-                    ]);
+                Disponibilite::create([
+                    'date_debut' => today()->subDay()->toDateString(),
+                    'date_fin' => today()->addDays(90)->toDateString(),
+                    'id_annonce' => $annonceCreee->id_annonce,
+                ]);
+
+                if ($proprietaire->is($proprietaireDemo)) {
+                    $annonceDuProprietaireDemo ??= $annonceCreee;
                 }
+            }
+        }
+
+        // Une demande en attente, pour tester "Demandes recues" et "Mes reservations".
+        if ($annonceDuProprietaireDemo) {
+            $jours = 3;
+            $prixTotal = (float) $annonceDuProprietaireDemo->prix_par_jour * $jours;
+
+            Reservation::create([
+                'date_debut' => today()->addDays(7)->toDateString(),
+                'date_fin' => today()->addDays(6 + $jours)->toDateString(),
+                'nombre_jours' => $jours,
+                'prix_total' => $prixTotal,
+                // Estimation : le proprietaire demo beneficie de l'offre de lancement.
+                'taux_commission' => 0,
+                'montant_commission' => 0,
+                'statut' => StatutReservation::EnAttente,
+                'date_limite_reponse' => now()->addDay(),
+                'delai_annulation_heures' => 24,
+                'id_emprunteur' => $emprunteurDemo->id_utilisateur,
+                'id_annonce' => $annonceDuProprietaireDemo->id_annonce,
+            ]);
+
+            // Une conversation, pour tester la messagerie.
+            $conversation = Conversation::create([
+                'id_annonce' => $annonceDuProprietaireDemo->id_annonce,
+                'id_initiateur' => $emprunteurDemo->id_utilisateur,
+            ]);
+            $echanges = [
+                [$emprunteurDemo, 'Bonjour, l’objet est-il fourni avec ses accessoires ?', true],
+                [$proprietaireDemo, 'Bonjour ! Oui, tout est inclus, je vous montrerai à la remise.', true],
+                [$emprunteurDemo, 'Parfait, je viens de faire la demande de réservation. Merci !', false],
+            ];
+            foreach ($echanges as [$auteur, $contenu, $lu]) {
+                Message::create([
+                    'contenu' => $contenu,
+                    'est_systeme' => false,
+                    'lu_le' => $lu ? now() : null,
+                    'id_conversation' => $conversation->id_conversation,
+                    'id_expediteur' => $auteur->id_utilisateur,
+                ]);
             }
         }
     }
 
-    /**
-     * Telecharge une photo libre de droits depuis Picsum Photos et la stocke
-     * sur le disque public, comme le ferait un upload utilisateur normal.
-     * La graine (mot-cle + id) fige la photo choisie pour que deux
-     * executions du seeder donnent le meme resultat. Retourne null si le
-     * telechargement echoue (pas de connexion, service indisponible...)
-     * sans casser le reste du seeder.
-     */
-    private function telechargerPhoto(string $motCle, int $idAnnonce): ?string
+    private function compteDemo(string $email, string $prenom, string $nom, string $ville): Utilisateur
     {
-        try {
-            $graine = "{$motCle}-{$idAnnonce}";
-            // verify=false : l'extension curl de PHP n'a pas de bundle CA configure sur
-            // ce poste Windows. On se contente ici de recuperer une image publique sans
-            // donnees sensibles, donc on desactive la verification TLS pour cet appel.
-            $reponse = Http::withOptions(['verify' => false])->timeout(10)
-                ->get("https://picsum.photos/seed/{$graine}/800/600");
-
-            if (! $reponse->successful()) {
-                return null;
-            }
-
-            $nomFichier = 'photos-annonces/'.Str::uuid().'.jpg';
-            Stockage::photos()->put($nomFichier, $reponse->body());
-
-            return $nomFichier;
-        } catch (\Throwable) {
-            return null;
-        }
+        return Utilisateur::factory()->verifie()->create([
+            'email' => $email,
+            'prenom' => $prenom,
+            'nom' => $nom,
+            'ville' => $ville,
+        ]);
     }
 }

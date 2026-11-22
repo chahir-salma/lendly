@@ -1,5 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { extraireMessageErreur } from '../../../lib/erreurs'
 import { Layout } from '../../../components/Layout'
 import { statutBadgeClass } from '../../../lib/pastels'
 import { formaterPrix } from '../../../lib/prix'
@@ -9,11 +11,18 @@ import { libellesStatut } from '../lib/statuts'
 
 export function MesAnnonces() {
   const { data: annonces, isLoading } = useMesAnnonces()
-  const { mutate: supprimer, isPending } = useDeleteAnnonce()
+  const { mutate: supprimer, isPending, error } = useDeleteAnnonce()
+  const [information, setInformation] = useState<string | null>(null)
 
   const onSupprimer = (id: number, titre: string) => {
-    if (window.confirm(`Supprimer définitivement l’annonce « ${titre} » ?`)) {
-      supprimer(id)
+    const confirmation = `Supprimer l’annonce « ${titre} » ?
+
+Si elle a déjà des réservations ou des messages, elle sera archivée (retirée du site) au lieu d’être supprimée.`
+    if (window.confirm(confirmation)) {
+      setInformation(null)
+      supprimer(id, {
+        onSuccess: (resultat) => setInformation(resultat.archivee ? resultat.message : 'Annonce supprimée.'),
+      })
     }
   }
 
@@ -28,6 +37,17 @@ export function MesAnnonces() {
           Publier un objet
         </Link>
       </div>
+
+      {information && (
+        <p role="status" className="mb-6 rounded-2xl bg-sky px-5 py-4 text-sm font-semibold text-sky-ink">
+          {information}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mb-6 rounded-2xl bg-error-bg px-5 py-4 text-sm font-semibold text-error">
+          {extraireMessageErreur(error)}
+        </p>
+      )}
 
       {isLoading && <p>Chargement...</p>}
       {!isLoading && annonces?.length === 0 && <p>Vous n'avez pas encore d'annonce.</p>}

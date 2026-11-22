@@ -11,8 +11,9 @@ const regles = [
   },
   {
     icone: Tag,
-    titre: 'Prix libre ou prêt gratuit',
-    description: 'Le propriétaire choisit : une location au prix par jour qu’il fixe, ou un prêt entièrement gratuit.',
+    titre: 'Le propriétaire fixe le prix',
+    description:
+      'Chaque objet se loue au prix par jour fixé par son propriétaire. Le paiement passe toujours par la plateforme.',
   },
   {
     icone: UserRound,

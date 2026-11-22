@@ -70,13 +70,17 @@ Chaque dossier a ses propres dépendances (`composer` dans `backend/`, `npm` dan
 1. Cadrage : cahier des charges et base de données (fait)
 2. Initialisation et authentification : projets, migrations, inscription (particulier / professionnel), connexion, profil (fait)
 3. Annonces : création, modification, photos (R2 + miniatures), catégories, recherche filtrée (catégorie, type, ville, distance, secteur) (fait ; reste à brancher les clés R2 quand le bucket sera créé)
-4. **Réservation** : disponibilités, demande, acceptation ou refus sous 24 h, expiration, annulation (prochaine étape)
-5. Messagerie temps réel et notifications (site et e-mail)
-6. Paiement, wallet et commissions
-7. KYC et back-office (utilisateurs, modération, KYC)
+4. Réservation : disponibilités, demande, acceptation ou refus sous 24 h, expiration, annulation (fait)
+5. Messagerie temps réel et notifications (site et e-mail) (fait : messagerie, Reverb, cloche, e-mails, adresse et position des annonces)
+6. **Back-office d'administration (Filament)** : rôles et permissions, utilisateurs, vérification d'identité (consultation journalisée, validation ou demande de compléments), modération des annonces, catégories et secteurs, journal des actions, tableau de bord (prochaine étape ; le dépôt du dossier KYC par l'utilisateur est fait)
+7. Paiement, wallet et commissions (en attente du choix du prestataire par le client)
 8. Avis, badges, litiges, support, codes QR
 9. Landing page et pages légales (accueil, Comment ça marche, Notre histoire et Contact faits ; pages légales à faire)
 10. Recette, sécurité, mise en production
+
+## Options après le MVP
+
+- Notifications push du navigateur, SMS et WhatsApp : pas dans le MVP (pas d'application mobile). Le MVP garde la cloche du site et les e-mails.
 
 ## Décisions ouvertes (demander avant de trancher)
 
@@ -88,19 +92,25 @@ Chaque dossier a ses propres dépendances (`composer` dans `backend/`, `npm` dan
 ## Décisions prises
 
 - **Vérification d'identité** : obligatoire pour prêter **et** pour emprunter (aucun échange avant `statut_kyc = verifie`). Déjà appliquée à la publication d'annonce (`AnnoncePolicy::create`).
-- **Commission** : 15 % au lancement, prélevée sur le propriétaire (déduite de son versement). Taux stocké dans la table `parametre` (clé `taux_commission`), jamais codé en dur.
+- **Commission** : 15 % (valeur **provisoire**), prélevée sur le propriétaire (déduite de son versement), calculée et figée à l'acceptation (estimation avant). Taux stocké dans la table `parametre` (clé `taux_commission`), jamais codé en dur.
+- **Offre de lancement** : les 10 premières réservations de chaque propriétaire sont sans commission (paramètre `reservations_sans_commission`). Comptent : acceptée, payée, en cours, terminée ; pas refusée, expirée ni annulée. Logique dans `App\Services\CommissionService`.
 - **Annulation** : voir la règle de gestion 10 de `docs/base-de-donnees.md` (gratuite avant acceptation ; après acceptation, litige si moins de 24 h avant la remise ou si c'est le propriétaire qui annule).
+- **Location payante uniquement** : pas de prêt gratuit. Prix par jour obligatoire et > 0, fixé par le propriétaire. « Je prête » / « J'emprunte » est le vocabulaire du client (prêter = mettre en location). Toute réservation acceptée donne lieu à un paiement et à une commission (étape 6).
 - **Stockage** : Cloudflare R2 plutôt qu'AWS S3.
+- **Réglages métier** : dans la table `parametre` (`taux_commission`, `reservations_sans_commission`, `delai_reponse_heures`, `delai_annulation_heures`, `delai_email_message_minutes`), gérés par le développeur, sans page d'administration pour l'instant. Jamais de réglage en dur dans le code. Une modification ne s'applique qu'aux réservations futures (valeurs figées dans la réservation).
 
 ## Commandes
 
 Backend (depuis `backend/`) :
 
 - `php artisan serve` : lancer l'API (http://localhost:8000)
-- `php artisan migrate` / `php artisan migrate:fresh --seed` : migrations / base de démo complète
+- `php artisan migrate` / `php artisan migrate:fresh --seed` : migrations / base de démo complète (comptes de démo vérifiés, mot de passe `Password123` : `proprietaire.demo@lendly.test` et `emprunteur.demo@lendly.test`, avec une demande en attente)
 - `php artisan test` : tests ; `vendor/bin/pint` : formatage PHP
 - `php artisan annonce:publier {id}` : publier une annonce (provisoire, en attendant le back-office)
-- `php artisan utilisateur:verifier {email}` : marquer un utilisateur comme vérifié (provisoire, en attendant le KYC)
+- `php artisan utilisateur:verifier {email}` : marquer un utilisateur comme vérifié (provisoire : le dépôt du dossier existe, la validation par un administrateur arrive à l'étape 7)
+- `php artisan reservations:actualiser` : expire les demandes sans réponse (24 h) et passe les réservations en cours / terminées selon les dates (planifiée toutes les 5 minutes : en production, cron `* * * * * php artisan schedule:run`)
+- `php artisan reverb:start` : serveur temps réel (messagerie, notifications), port 8080 ; variables `REVERB_*` (backend) et `VITE_REVERB_*` (frontend). Sans lui, le site se rabat sur un rafraichissement périodique
+- `php artisan queue:work` : traiter la file d'attente (e-mails de notification, diffusion temps réel ; en local `MAIL_MAILER=log` les écrit dans `storage/logs`)
 - `php artisan photos:generer-variantes` : générer les miniatures manquantes (extension PHP GD requise)
 
 Frontend (depuis `frontend/`) :

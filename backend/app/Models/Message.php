@@ -15,7 +15,9 @@ class Message extends Model
 
     protected $fillable = [
         'contenu',
+        'date_envoi',
         'lu_le',
+        'est_systeme',
         'id_conversation',
         'id_expediteur',
     ];
@@ -25,6 +27,7 @@ class Message extends Model
         return [
             'date_envoi' => 'datetime',
             'lu_le' => 'datetime',
+            'est_systeme' => 'boolean',
         ];
     }
 

@@ -1,7 +1,5 @@
 import type { Categorie } from './categorie'
 
-export type TypeOffre = 'location' | 'pret'
-
 export type StatutAnnonce = 'brouillon' | 'en_moderation' | 'publiee' | 'refusee' | 'archivee'
 
 export interface Photo {
@@ -17,19 +15,31 @@ export interface Photo {
 
 export interface ProprietaireAnnonce {
   id: number
-  nom: string
   prenom: string
+  /** Initiale du nom (ex. "B."). */
+  nom: string
+  ville: string | null
+  verifie: boolean
+  membre_depuis: string | null
+  /** Renseignes sur la page de detail uniquement. */
+  nombre_avis?: number | null
+  note_moyenne?: number | null
 }
 
 export interface Annonce {
   id: number
   titre: string
   description: string
-  type_offre: TypeOffre
   prix_par_jour: string
   ville: string | null
   latitude: string | null
+  /** Exacte pour le proprietaire, arrondie (~300 m) pour les autres. */
   longitude: string | null
+  /** Vrai si latitude et longitude sont exactes (proprietaire). */
+  position_exacte: boolean
+  /** Adresse exacte : renvoyee au proprietaire uniquement. */
+  quartier?: string | null
+  adresse?: string | null
   distance_km: number | null
   statut: StatutAnnonce
   motif_refus: string | null
@@ -42,7 +52,6 @@ export interface Annonce {
 
 export interface RechercheAnnoncesPayload {
   id_categorie?: number
-  type_offre?: TypeOffre
   id_secteur?: number
   ville?: string
   latitude?: number
@@ -50,16 +59,20 @@ export interface RechercheAnnoncesPayload {
   rayon_km?: number
   par_page?: number
   page?: number
+  tri?: TriAnnonces
 }
+
+export type TriAnnonces = 'recentes' | 'prix_croissant' | 'prix_decroissant'
 
 export interface CreerAnnoncePayload {
   titre: string
   description: string
-  type_offre: TypeOffre
   prix_par_jour?: number
   ville?: string
-  latitude?: number
-  longitude?: number
+  quartier?: string
+  adresse?: string
+  latitude?: number | null
+  longitude?: number | null
   id_categorie: number
 }
 

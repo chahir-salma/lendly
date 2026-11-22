@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeft, CheckCircle2, Eye, Info } from 'lucide-react'
 import { useEffect } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { Button } from '../../../components/Button'
 import { FormError } from '../../../components/FormError'
@@ -10,6 +10,7 @@ import { useAuth } from '../../../hooks/useAuth'
 import { extraireMessageErreur } from '../../../lib/erreurs'
 import { statutBadgeClass } from '../../../lib/pastels'
 import { ChampsAnnonce } from '../components/ChampsAnnonce'
+import { GestionDisponibilites } from '../components/GestionDisponibilites'
 import { GestionPhotos } from '../components/GestionPhotos'
 import { useAnnonce } from '../hooks/useAnnonce'
 import { useUpdateAnnonce } from '../hooks/useUpdateAnnonce'
@@ -26,23 +27,26 @@ export function ModifierAnnonce() {
   const { data: annonce, isLoading, isError } = useAnnonce(idAnnonce)
   const miseAJour = useUpdateAnnonce(idAnnonce)
 
+  const formulaire = useForm<FormulaireAnnonceSaisie, unknown, FormulaireAnnonce>({
+    resolver: zodResolver(schemaAnnonce),
+  })
   const {
-    register,
     handleSubmit,
-    control,
     reset,
-    formState: { errors, isDirty },
-  } = useForm<FormulaireAnnonceSaisie, unknown, FormulaireAnnonce>({ resolver: zodResolver(schemaAnnonce) })
-  const typeOffre = useWatch({ control, name: 'type_offre' })
+    formState: { isDirty },
+  } = formulaire
 
   useEffect(() => {
     if (annonce) {
       reset({
         titre: annonce.titre,
         description: annonce.description,
-        type_offre: annonce.type_offre,
-        prix_par_jour: annonce.type_offre === 'location' ? Number(annonce.prix_par_jour) : undefined,
+        prix_par_jour: Number(annonce.prix_par_jour),
         ville: annonce.ville ?? '',
+        quartier: annonce.quartier ?? '',
+        adresse: annonce.adresse ?? '',
+        latitude: annonce.latitude !== null ? Number(annonce.latitude) : null,
+        longitude: annonce.longitude !== null ? Number(annonce.longitude) : null,
         id_categorie: annonce.categorie.id,
       })
     }
@@ -140,7 +144,7 @@ export function ModifierAnnonce() {
             </h2>
             <form onSubmit={handleSubmit(onEnregistrer)}>
               <FormError message={miseAJour.error ? extraireMessageErreur(miseAJour.error) : null} />
-              <ChampsAnnonce register={register} errors={errors} typeOffre={typeOffre} />
+              <ChampsAnnonce formulaire={formulaire} />
               {miseAJour.isSuccess && !isDirty && (
                 <p role="status" className="mb-4 text-sm font-semibold text-mint-ink">
                   Modifications enregistrées.
@@ -152,15 +156,27 @@ export function ModifierAnnonce() {
             </form>
           </section>
 
-          <section
-            aria-labelledby="photos-titre"
-            className="h-fit rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8"
-          >
-            <h2 id="photos-titre" className="mb-6 text-2xl font-bold">
-              Photos
-            </h2>
-            <GestionPhotos idAnnonce={annonce.id} photos={annonce.photos} />
-          </section>
+          <div className="flex flex-col gap-8">
+            <section
+              aria-labelledby="photos-titre"
+              className="h-fit rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8"
+            >
+              <h2 id="photos-titre" className="mb-6 text-2xl font-bold">
+                Photos
+              </h2>
+              <GestionPhotos idAnnonce={annonce.id} photos={annonce.photos} />
+            </section>
+
+            <section
+              aria-labelledby="disponibilites-titre"
+              className="h-fit rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8"
+            >
+              <h2 id="disponibilites-titre" className="mb-2 text-2xl font-bold">
+                Disponibilités
+              </h2>
+              <GestionDisponibilites idAnnonce={annonce.id} />
+            </section>
+          </div>
         </div>
       </div>
     </Layout>

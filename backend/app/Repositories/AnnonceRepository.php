@@ -6,6 +6,7 @@ use App\Enums\StatutAnnonce;
 use App\Models\Annonce;
 use App\Repositories\Contracts\AnnonceRepositoryInterface;
 use Illuminate\Contracts\Pagination\Paginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class AnnonceRepository implements AnnonceRepositoryInterface
@@ -20,6 +21,11 @@ class AnnonceRepository implements AnnonceRepositoryInterface
         return Annonce::find($idAnnonce);
     }
 
+    public function verrouiller(int $idAnnonce): void
+    {
+        Annonce::query()->whereKey($idAnnonce)->lockForUpdate()->first();
+    }
+
     public function update(Annonce $annonce, array $donnees): Annonce
     {
         $annonce->update($donnees);
@@ -32,6 +38,11 @@ class AnnonceRepository implements AnnonceRepositoryInterface
         $annonce->delete();
     }
 
+    public function aDesEchanges(Annonce $annonce): bool
+    {
+        return $annonce->reservations()->exists() || $annonce->conversations()->exists();
+    }
+
     /**
      * @param  array<string, mixed>  $filtres
      */
@@ -41,10 +52,6 @@ class AnnonceRepository implements AnnonceRepositoryInterface
 
         if (! empty($filtres['id_categorie'])) {
             $base->where('id_categorie', $filtres['id_categorie']);
-        }
-
-        if (! empty($filtres['type_offre'])) {
-            $base->where('type_offre', $filtres['type_offre']);
         }
 
         // Secteur d'activite du proprietaire (comptes professionnels).
@@ -84,13 +91,49 @@ class AnnonceRepository implements AnnonceRepositoryInterface
             $query = Annonce::query()
                 ->fromSub($base, 'annonce')
                 ->whereRaw('(distance_km + 0) <= (? + 0)', [$rayonKm])
-                ->orderBy('distance_km')
-                ->with(['categorie', 'photos']);
+                ->with(['categorie', 'photos', 'proprietaire']);
+            // Autour de moi : les plus proches d'abord, sauf tri explicite.
+            $this->trier($query, $filtres['tri'] ?? 'distance');
         } else {
-            $query = $base->with(['categorie', 'photos'])->orderByDesc('date_creation');
+            $query = $base->with(['categorie', 'photos', 'proprietaire']);
+            $this->trier($query, $filtres['tri'] ?? 'recentes');
         }
 
         return $query->paginate($parPage);
+    }
+
+    public function publieesDuProprietaire(int $idProprietaire, int $idExclue, int $limite): Collection
+    {
+        return Annonce::query()
+            ->where('statut', StatutAnnonce::Publiee->value)
+            ->where('id_proprietaire', $idProprietaire)
+            ->where('id_annonce', '!=', $idExclue)
+            ->with(['categorie', 'photos', 'proprietaire'])
+            ->orderByDesc('date_creation')
+            ->limit($limite)
+            ->get();
+    }
+
+    public function publieesDeLaCategorie(int $idCategorie, int $idProprietaireExclu, int $limite): Collection
+    {
+        return Annonce::query()
+            ->where('statut', StatutAnnonce::Publiee->value)
+            ->where('id_categorie', $idCategorie)
+            ->where('id_proprietaire', '!=', $idProprietaireExclu)
+            ->with(['categorie', 'photos', 'proprietaire'])
+            ->orderByDesc('date_creation')
+            ->limit($limite)
+            ->get();
+    }
+
+    private function trier(Builder $query, string $tri): void
+    {
+        match ($tri) {
+            'prix_croissant' => $query->orderBy('prix_par_jour')->orderByDesc('date_creation'),
+            'prix_decroissant' => $query->orderByDesc('prix_par_jour')->orderByDesc('date_creation'),
+            'distance' => $query->orderBy('distance_km'),
+            default => $query->orderByDesc('date_creation')->orderByDesc('id_annonce'),
+        };
     }
 
     public function parProprietaire(int $idProprietaire): Collection

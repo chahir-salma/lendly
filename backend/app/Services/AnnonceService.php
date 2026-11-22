@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\StatutAnnonce;
-use App\Enums\TypeOffre;
 use App\Models\Annonce;
 use App\Models\Utilisateur;
 use App\Repositories\Contracts\AnnonceRepositoryInterface;
@@ -22,15 +21,13 @@ class AnnonceService
      */
     public function creer(array $donnees, Utilisateur $proprietaire): Annonce
     {
-        $typeOffre = TypeOffre::from($donnees['type_offre']);
-
         return $this->annonceRepository->create([
             'titre' => $donnees['titre'],
             'description' => $donnees['description'],
-            'type_offre' => $typeOffre,
-            // RG4 : le prix par jour est toujours 0 pour un pret, quoi qu'envoie le client.
-            'prix_par_jour' => $typeOffre === TypeOffre::Pret ? 0 : $donnees['prix_par_jour'],
+            'prix_par_jour' => $donnees['prix_par_jour'],
             'ville' => $donnees['ville'] ?? null,
+            'quartier' => $donnees['quartier'] ?? null,
+            'adresse' => $donnees['adresse'] ?? null,
             'latitude' => $donnees['latitude'] ?? null,
             'longitude' => $donnees['longitude'] ?? null,
             'statut' => StatutAnnonce::EnModeration,
@@ -44,15 +41,6 @@ class AnnonceService
      */
     public function modifier(Annonce $annonce, array $donnees): Annonce
     {
-        if (isset($donnees['type_offre'])) {
-            $typeOffre = TypeOffre::from($donnees['type_offre']);
-            $donnees['type_offre'] = $typeOffre;
-
-            if ($typeOffre === TypeOffre::Pret) {
-                $donnees['prix_par_jour'] = 0;
-            }
-        }
-
         $donnees['date_modification'] = now();
 
         if (in_array($annonce->statut, self::STATUTS_A_REMODERER, true)) {
@@ -60,6 +48,20 @@ class AnnonceService
         }
 
         return $this->annonceRepository->update($annonce, $donnees);
+    }
+
+    /**
+     * Pour la page de detail : autres annonces du proprietaire et annonces
+     * similaires (meme categorie, autres proprietaires).
+     *
+     * @return array{proprietaire: Collection, similaires: Collection}
+     */
+    public function suggestions(Annonce $annonce): array
+    {
+        return [
+            'proprietaire' => $this->annonceRepository->publieesDuProprietaire($annonce->id_proprietaire, $annonce->id_annonce, 4),
+            'similaires' => $this->annonceRepository->publieesDeLaCategorie($annonce->id_categorie, $annonce->id_proprietaire, 4),
+        ];
     }
 
     /**
@@ -78,9 +80,27 @@ class AnnonceService
         $this->annonceRepository->update($annonce, $donnees);
     }
 
-    public function supprimer(Annonce $annonce): void
+    /**
+     * Supprime l'annonce, ou l'archive si elle a deja des reservations ou
+     * des conversations (l'historique des echanges est conserve) : elle
+     * est alors retiree du site.
+     *
+     * @return 'supprimee'|'archivee'
+     */
+    public function supprimer(Annonce $annonce): string
     {
+        if ($this->annonceRepository->aDesEchanges($annonce)) {
+            $this->annonceRepository->update($annonce, [
+                'statut' => StatutAnnonce::Archivee,
+                'date_modification' => now(),
+            ]);
+
+            return 'archivee';
+        }
+
         $this->annonceRepository->delete($annonce);
+
+        return 'supprimee';
     }
 
     /**

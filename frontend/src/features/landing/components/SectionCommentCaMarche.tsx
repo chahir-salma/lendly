@@ -33,7 +33,7 @@ const parcours: Parcours[] = [
         icone: FilePlus,
         titre: 'Je publie mon objet',
         description:
-          'Photos, description, prix ou prêt gratuit, disponibilités : votre annonce est prête en quelques minutes.',
+          'Photos, description, prix par jour, disponibilités : votre annonce est prête en quelques minutes.',
       },
       {
         icone: Inbox,
@@ -48,7 +48,8 @@ const parcours: Parcours[] = [
       {
         icone: KeyRound,
         titre: 'L’emprunteur paie et récupère l’objet',
-        description: 'Le paiement passe par la plateforme (rien à payer pour un prêt), puis l’objet est remis.',
+        description:
+          'Le paiement passe par la plateforme, puis l’objet est remis. Vous recevez le montant, commission déduite.',
       },
     ],
   },
@@ -79,7 +80,7 @@ const parcours: Parcours[] = [
       {
         icone: KeyRound,
         titre: 'Je paie et récupère l’objet',
-        description: 'Paiement sécurisé sur la plateforme (rien à payer pour un prêt), puis remise de l’objet.',
+        description: 'Paiement sécurisé sur la plateforme, puis remise de l’objet.',
       },
     ],
   },

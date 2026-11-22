@@ -30,9 +30,26 @@ class AnnonceController extends Controller
 
         abort_if($annonce->statut !== StatutAnnonce::Publiee && ! $estProprietaire, 404);
 
-        $annonce->load(['categorie', 'photos', 'proprietaire']);
+        $annonce->load([
+            'categorie',
+            'photos',
+            'proprietaire' => fn ($proprietaire) => $proprietaire->withCount('avisRecus')->withAvg('avisRecus', 'note'),
+        ]);
 
         return (new AnnonceResource($annonce))->response();
+    }
+
+    public function suggestions(Request $request, Annonce $annonce): JsonResponse
+    {
+        $estProprietaire = $request->user()?->id_utilisateur === $annonce->id_proprietaire;
+        abort_if($annonce->statut !== StatutAnnonce::Publiee && ! $estProprietaire, 404);
+
+        $suggestions = $this->annonceService->suggestions($annonce);
+
+        return response()->json([
+            'proprietaire' => AnnonceResource::collection($suggestions['proprietaire']),
+            'similaires' => AnnonceResource::collection($suggestions['similaires']),
+        ]);
     }
 
     public function store(CreerAnnonceRequest $request): JsonResponse
@@ -64,7 +81,12 @@ class AnnonceController extends Controller
     {
         $this->authorize('delete', $annonce);
 
-        $this->annonceService->supprimer($annonce);
+        if ($this->annonceService->supprimer($annonce) === 'archivee') {
+            return response()->json([
+                'resultat' => 'archivee',
+                'message' => 'Cette annonce a déjà des réservations ou des messages : elle a été archivée (retirée du site) au lieu d’être supprimée, pour conserver l’historique des échanges.',
+            ]);
+        }
 
         return response()->json(null, 204);
     }
