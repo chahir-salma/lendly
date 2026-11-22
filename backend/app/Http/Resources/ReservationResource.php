@@ -10,6 +10,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ReservationResource extends JsonResource
 {
+    /** Statuts ou l'adresse exacte est communiquee aux deux parties. */
+    private const STATUTS_ADRESSE_VISIBLE = [StatutReservation::Acceptee, StatutReservation::EnCours];
+
     /**
      * @return array<string, mixed>
      */
@@ -56,6 +59,19 @@ class ReservationResource extends JsonResource
                     'prenom' => $this->annonce->proprietaire->prenom,
                 ] : null,
             ]),
+            // Adresse et position exactes : communiquees aux deux parties une
+            // fois la reservation acceptee (cette ressource n'est renvoyee
+            // qu'au proprietaire et a l'emprunteur).
+            'adresse_remise' => $this->when(
+                $this->relationLoaded('annonce') && in_array($this->statut, self::STATUTS_ADRESSE_VISIBLE, true),
+                fn () => [
+                    'ville' => $this->annonce->ville,
+                    'quartier' => $this->annonce->quartier,
+                    'adresse' => $this->annonce->adresse,
+                    'latitude' => $this->annonce->latitude,
+                    'longitude' => $this->annonce->longitude,
+                ],
+            ),
             'emprunteur' => $this->whenLoaded('emprunteur', fn () => [
                 'id' => $this->emprunteur->id_utilisateur,
                 'prenom' => $this->emprunteur->prenom,

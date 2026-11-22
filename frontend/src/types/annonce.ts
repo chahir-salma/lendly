@@ -33,7 +33,13 @@ export interface Annonce {
   prix_par_jour: string
   ville: string | null
   latitude: string | null
+  /** Exacte pour le proprietaire, arrondie (~300 m) pour les autres. */
   longitude: string | null
+  /** Vrai si latitude et longitude sont exactes (proprietaire). */
+  position_exacte: boolean
+  /** Adresse exacte : renvoyee au proprietaire uniquement. */
+  quartier?: string | null
+  adresse?: string | null
   distance_km: number | null
   statut: StatutAnnonce
   motif_refus: string | null
@@ -63,8 +69,10 @@ export interface CreerAnnoncePayload {
   description: string
   prix_par_jour?: number
   ville?: string
-  latitude?: number
-  longitude?: number
+  quartier?: string
+  adresse?: string
+  latitude?: number | null
+  longitude?: number | null
   id_categorie: number
 }
 

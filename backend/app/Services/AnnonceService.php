@@ -26,6 +26,8 @@ class AnnonceService
             'description' => $donnees['description'],
             'prix_par_jour' => $donnees['prix_par_jour'],
             'ville' => $donnees['ville'] ?? null,
+            'quartier' => $donnees['quartier'] ?? null,
+            'adresse' => $donnees['adresse'] ?? null,
             'latitude' => $donnees['latitude'] ?? null,
             'longitude' => $donnees['longitude'] ?? null,
             'statut' => StatutAnnonce::EnModeration,
@@ -49,11 +51,6 @@ class AnnonceService
     }
 
     /**
-     * Regle de gestion 7 : toute modification d'une annonce publiee ou
-     * refusee (y compris ses photos) la renvoie en moderation, comme une
-     * nouvelle annonce. A appeler apres chaque changement de photo.
-     */
-    /**
      * Pour la page de detail : autres annonces du proprietaire et annonces
      * similaires (meme categorie, autres proprietaires).
      *
@@ -67,6 +64,11 @@ class AnnonceService
         ];
     }
 
+    /**
+     * Regle de gestion 7 : toute modification d'une annonce publiee ou
+     * refusee (y compris ses photos) la renvoie en moderation, comme une
+     * nouvelle annonce. A appeler apres chaque changement de photo.
+     */
     public function signalerModification(Annonce $annonce): void
     {
         $donnees = ['date_modification' => now()];

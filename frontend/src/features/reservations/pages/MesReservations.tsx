@@ -5,6 +5,7 @@ import { formaterDateHeure, formaterPeriode } from '../../../lib/dates'
 import { extraireMessageErreur } from '../../../lib/erreurs'
 import { formaterMontant } from '../../../lib/prix'
 import type { Reservation } from '../../../types/reservation'
+import { AdresseRemise } from '../components/AdresseRemise'
 import { useAnnulerReservation, useMesReservations } from '../hooks/useReservations'
 import { annulable, messageConfirmationAnnulation, resumeAnnulation } from '../lib/annulation'
 import { classeStatutReservation, libellesStatutReservation } from '../lib/statuts'
@@ -70,6 +71,7 @@ function LigneReservation({ reservation }: { reservation: Reservation }) {
             {formaterDateHeure(reservation.date_limite_reponse)}
           </p>
         )}
+        {reservation.adresse_remise && <AdresseRemise adresse={reservation.adresse_remise} />}
         {resume && <p className="mt-2 text-sm font-semibold text-text-muted">{resume}</p>}
         {annulation.error && (
           <p role="alert" className="mt-2 text-sm font-semibold text-error">

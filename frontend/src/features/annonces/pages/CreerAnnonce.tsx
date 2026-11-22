@@ -26,13 +26,10 @@ export function CreerAnnonce() {
   const { utilisateur } = useAuth()
   const { mutate: creer, isPending, error } = useCreateAnnonce()
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<FormulaireAnnonceSaisie, unknown, FormulaireAnnonce>({
+  const formulaire = useForm<FormulaireAnnonceSaisie, unknown, FormulaireAnnonce>({
     resolver: zodResolver(schemaAnnonce),
   })
+  const { handleSubmit } = formulaire
 
   // Preter exige une identite verifiee (le serveur refuse aussi la creation).
   if (utilisateur && utilisateur.statut_kyc !== 'verifie') {
@@ -74,7 +71,7 @@ export function CreerAnnonce() {
           className="rounded-3xl border border-border bg-bg p-6 shadow-soft sm:p-8"
         >
           <FormError message={error ? extraireMessageErreur(error) : null} />
-          <ChampsAnnonce register={register} errors={errors} />
+          <ChampsAnnonce formulaire={formulaire} />
           <Button type="submit" disabled={isPending}>
             {isPending ? 'Création…' : 'Continuer : ajouter des photos'}
           </Button>

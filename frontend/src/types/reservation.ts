@@ -33,6 +33,16 @@ export interface Reservation {
     proprietaire: { id: number; prenom: string } | null
   }
   emprunteur?: { id: number; prenom: string; nom: string }
+  /** Adresse exacte : presente seulement si la reservation est acceptee ou en cours. */
+  adresse_remise?: AdresseRemise
+}
+
+export interface AdresseRemise {
+  ville: string | null
+  quartier: string | null
+  adresse: string | null
+  latitude: string | null
+  longitude: string | null
 }
 
 /** Offre de lancement : premieres reservations de chaque proprietaire sans commission. */

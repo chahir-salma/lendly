@@ -7,6 +7,7 @@ import { formaterPeriode } from '../../../lib/dates'
 import { extraireMessageErreur } from '../../../lib/erreurs'
 import { formaterMontant } from '../../../lib/prix'
 import type { OffreLancement, Reservation } from '../../../types/reservation'
+import { AdresseRemise } from '../components/AdresseRemise'
 import { useAnnulerReservation, useDemandesRecues, useRepondreReservation } from '../hooks/useReservations'
 import { messageConfirmationAnnulation, resumeAnnulation } from '../lib/annulation'
 import { classeStatutReservation, libellesStatutReservation } from '../lib/statuts'
@@ -126,6 +127,7 @@ function CarteDemande({ reservation, maintenant }: CarteDemandeProps) {
         </dl>
       </div>
 
+      {reservation.adresse_remise && <AdresseRemise adresse={reservation.adresse_remise} />}
       {resume && <p className="mt-4 text-sm font-semibold text-text-muted">{resume}</p>}
 
       {reservation.statut === 'acceptee' && (

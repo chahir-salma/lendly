@@ -13,6 +13,12 @@ export const schemaAnnonce = z.object({
     .gt(0, 'Le prix par jour doit être supérieur à 0.')
     .max(999999.99, 'Prix trop élevé.'),
   ville: z.string().trim().optional(),
+  // Adresse exacte facultative, jamais publique.
+  quartier: z.string().trim().max(255).optional(),
+  adresse: z.string().trim().max(255).optional(),
+  // Position exacte (repere sur la carte), facultative.
+  latitude: z.number().min(-90).max(90).nullable().optional(),
+  longitude: z.number().min(-180).max(180).nullable().optional(),
   id_categorie: z.coerce.number().min(1, 'La catégorie est requise.'),
 })
 

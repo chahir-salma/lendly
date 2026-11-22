@@ -89,8 +89,9 @@ Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurren
 
 - `categorie` ( **id_categorie**, nom, slug, description, icone )
   - slug UNIQUE. Gérée depuis le back-office. Catégories de départ : Outillage, Beauté, Jardinage, Fête, Camping, Autre. description : phrase courte affichée sur l'accueil (nullable). icone : nom d'icône Lucide (ex. wrench).
-- `annonce` ( **id_annonce**, titre, description, prix_par_jour, ville, latitude, longitude, statut, motif_refus, date_creation, date_modification, #id_proprietaire → utilisateur, #id_categorie → categorie )
+- `annonce` ( **id_annonce**, titre, description, prix_par_jour, ville, quartier, adresse, latitude, longitude, statut, motif_refus, date_creation, date_modification, #id_proprietaire → utilisateur, #id_categorie → categorie )
   - prix_par_jour > 0 (location payante uniquement). statut : brouillon, en_moderation, publiee, refusee, archivee.
+  - quartier, adresse, latitude, longitude : facultatifs (les annonces sans position restent valides). Confidentialité : l'API publique ne renvoie que des coordonnées arrondies (grille d'environ 300 m) et des distances arrondies au demi-kilomètre, jamais le quartier ni l'adresse. Position et adresse exactes ne sont renvoyées qu'au propriétaire, et aux deux parties d'une réservation acceptée ou en cours ; à l'acceptation, l'adresse est aussi envoyée comme message système dans la conversation.
 - `photo` ( **id_photo**, chemin, chemin_miniature, chemin_moyenne, ordre, est_principale, #id_annonce → annonce )
   - Fichiers dans l'espace public (Cloudflare R2 en production, disque local en développement). chemin_miniature (480 px) et chemin_moyenne (1200 px) sont générés à l'envoi ; NULL si la génération n'a pas été possible (l'original est alors utilisé).
 - `disponibilite` ( **id_disponibilite**, date_debut, date_fin, #id_annonce → annonce )

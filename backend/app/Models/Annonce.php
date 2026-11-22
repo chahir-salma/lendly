@@ -21,6 +21,8 @@ class Annonce extends Model
         'description',
         'prix_par_jour',
         'ville',
+        'quartier',
+        'adresse',
         'latitude',
         'longitude',
         'statut',

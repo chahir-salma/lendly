@@ -27,12 +27,14 @@ export function ModifierAnnonce() {
   const { data: annonce, isLoading, isError } = useAnnonce(idAnnonce)
   const miseAJour = useUpdateAnnonce(idAnnonce)
 
+  const formulaire = useForm<FormulaireAnnonceSaisie, unknown, FormulaireAnnonce>({
+    resolver: zodResolver(schemaAnnonce),
+  })
   const {
-    register,
     handleSubmit,
     reset,
-    formState: { errors, isDirty },
-  } = useForm<FormulaireAnnonceSaisie, unknown, FormulaireAnnonce>({ resolver: zodResolver(schemaAnnonce) })
+    formState: { isDirty },
+  } = formulaire
 
   useEffect(() => {
     if (annonce) {
@@ -41,6 +43,10 @@ export function ModifierAnnonce() {
         description: annonce.description,
         prix_par_jour: Number(annonce.prix_par_jour),
         ville: annonce.ville ?? '',
+        quartier: annonce.quartier ?? '',
+        adresse: annonce.adresse ?? '',
+        latitude: annonce.latitude !== null ? Number(annonce.latitude) : null,
+        longitude: annonce.longitude !== null ? Number(annonce.longitude) : null,
         id_categorie: annonce.categorie.id,
       })
     }
@@ -138,7 +144,7 @@ export function ModifierAnnonce() {
             </h2>
             <form onSubmit={handleSubmit(onEnregistrer)}>
               <FormError message={miseAJour.error ? extraireMessageErreur(miseAJour.error) : null} />
-              <ChampsAnnonce register={register} errors={errors} />
+              <ChampsAnnonce formulaire={formulaire} />
               {miseAJour.isSuccess && !isDirty && (
                 <p role="status" className="mb-4 text-sm font-semibold text-mint-ink">
                   Modifications enregistrées.
