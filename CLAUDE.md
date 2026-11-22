@@ -107,6 +107,7 @@ Backend (depuis `backend/`) :
 - `php artisan migrate` / `php artisan migrate:fresh --seed` : migrations / base de démo complète (comptes de démo vérifiés, mot de passe `Password123` : `proprietaire.demo@lendly.test` et `emprunteur.demo@lendly.test`, avec une demande en attente)
 - `php artisan test` : tests ; `vendor/bin/pint` : formatage PHP
 - `php artisan annonce:publier {id}` : publier une annonce (provisoire, en attendant le back-office)
+- `php artisan admin:creer {email} --role=super_admin` : créer un compte du back-office (`/admin`) ; le mot de passe est demandé au clavier, la double authentification se configure à la première connexion
 - `php artisan utilisateur:verifier {email}` : marquer un utilisateur comme vérifié (provisoire : le dépôt du dossier existe, la validation par un administrateur arrive à l'étape 7)
 - `php artisan reservations:actualiser` : expire les demandes sans réponse (24 h) et passe les réservations en cours / terminées selon les dates (planifiée toutes les 5 minutes : en production, cron `* * * * * php artisan schedule:run`)
 - `php artisan reverb:start` : serveur temps réel (messagerie, notifications), port 8080 ; variables `REVERB_*` (backend) et `VITE_REVERB_*` (frontend). Sans lui, le site se rabat sur un rafraichissement périodique
