@@ -37,6 +37,17 @@ class ReservationRepository implements ReservationRepositoryInterface
             ->get();
     }
 
+    public function enAttenteSurAnnonces(?int $idAnnonce = null, ?int $idProprietaire = null): Collection
+    {
+        return Reservation::query()
+            ->where('statut', StatutReservation::EnAttente->value)
+            ->when($idAnnonce, fn ($requete) => $requete->where('id_annonce', $idAnnonce))
+            ->when($idProprietaire, fn ($requete) => $requete->whereHas('annonce', fn ($annonce) => $annonce->where('id_proprietaire', $idProprietaire)))
+            ->with('annonce')
+            ->lockForUpdate()
+            ->get();
+    }
+
     public function enAttenteEchues(\DateTimeInterface $maintenant): Collection
     {
         return Reservation::query()

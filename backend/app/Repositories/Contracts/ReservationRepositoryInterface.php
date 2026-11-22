@@ -21,6 +21,12 @@ interface ReservationRepositoryInterface
      */
     public function enAttenteChevauchant(int $idAnnonce, string $dateDebut, string $dateFin, int $idExclu): Collection;
 
+    /**
+     * Demandes en attente sur une annonce, ou sur toutes les annonces d'un
+     * proprietaire.
+     */
+    public function enAttenteSurAnnonces(?int $idAnnonce = null, ?int $idProprietaire = null): Collection;
+
     /** Demandes en attente dont la date limite de reponse est depassee. */
     public function enAttenteEchues(\DateTimeInterface $maintenant): Collection;
 

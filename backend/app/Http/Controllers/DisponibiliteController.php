@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\StatutAnnonce;
 use App\Http\Requests\Disponibilite\AjouterDisponibiliteRequest;
 use App\Http\Resources\DisponibiliteResource;
 use App\Models\Annonce;
@@ -24,7 +23,7 @@ class DisponibiliteController extends Controller
     {
         $estProprietaire = $request->user()?->id_utilisateur === $annonce->id_proprietaire;
 
-        abort_if($annonce->statut !== StatutAnnonce::Publiee && ! $estProprietaire, 404);
+        abort_if(! $annonce->estVisible() && ! $estProprietaire, 404);
 
         $reservees = $this->reservationService->periodesReservees($annonce)->map(fn ($periode) => [
             'date_debut' => $periode->date_debut->toDateString(),

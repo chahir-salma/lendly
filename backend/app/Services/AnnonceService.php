@@ -8,13 +8,17 @@ use App\Models\Utilisateur;
 use App\Repositories\Contracts\AnnonceRepositoryInterface;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 class AnnonceService
 {
     /** Statuts qu'une modification renvoie en moderation (regle de gestion 7). */
     private const STATUTS_A_REMODERER = [StatutAnnonce::Publiee, StatutAnnonce::Refusee];
 
-    public function __construct(private readonly AnnonceRepositoryInterface $annonceRepository) {}
+    public function __construct(
+        private readonly AnnonceRepositoryInterface $annonceRepository,
+        private readonly ReservationService $reservationService,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $donnees
@@ -83,17 +87,21 @@ class AnnonceService
     /**
      * Supprime l'annonce, ou l'archive si elle a deja des reservations ou
      * des conversations (l'historique des echanges est conserve) : elle
-     * est alors retiree du site.
+     * est alors retiree du site, et ses demandes en attente sont refusees
+     * automatiquement (les reservations acceptees continuent).
      *
      * @return 'supprimee'|'archivee'
      */
     public function supprimer(Annonce $annonce): string
     {
         if ($this->annonceRepository->aDesEchanges($annonce)) {
-            $this->annonceRepository->update($annonce, [
-                'statut' => StatutAnnonce::Archivee,
-                'date_modification' => now(),
-            ]);
+            DB::transaction(function () use ($annonce) {
+                $this->annonceRepository->update($annonce, [
+                    'statut' => StatutAnnonce::Archivee,
+                    'date_modification' => now(),
+                ]);
+                $this->reservationService->refuserDemandesDeLAnnonce($annonce);
+            });
 
             return 'archivee';
         }

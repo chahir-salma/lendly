@@ -92,6 +92,33 @@ class ModifierSupprimerAnnonceTest extends TestCase
         $this->assertSame(StatutAnnonce::Archivee, $annonce->refresh()->statut);
     }
 
+    public function test_l_archivage_refuse_les_demandes_en_attente(): void
+    {
+        $proprietaire = Utilisateur::factory()->create();
+        $annonce = $this->creerAnnonce($proprietaire);
+        $creer = fn (StatutReservation $statut) => Reservation::create([
+            'date_debut' => today()->addDays(2)->toDateString(),
+            'date_fin' => today()->addDays(2)->toDateString(),
+            'nombre_jours' => 1,
+            'prix_total' => 20,
+            'taux_commission' => 0,
+            'montant_commission' => 0,
+            'statut' => $statut,
+            'date_limite_reponse' => now()->addDay(),
+            'delai_annulation_heures' => 24,
+            'id_emprunteur' => Utilisateur::factory()->create()->id_utilisateur,
+            'id_annonce' => $annonce->id_annonce,
+        ]);
+        $enAttente = $creer(StatutReservation::EnAttente);
+        $acceptee = $creer(StatutReservation::Acceptee);
+
+        $this->actingAs($proprietaire)->deleteJson("/api/v1/annonces/{$annonce->id_annonce}")->assertJsonPath('resultat', 'archivee');
+
+        $this->assertSame(StatutReservation::Refusee, $enAttente->refresh()->statut);
+        $this->assertDatabaseHas('notification', ['id_utilisateur' => $enAttente->id_emprunteur, 'type' => 'reservation_refusee']);
+        $this->assertSame(StatutReservation::Acceptee, $acceptee->refresh()->statut);
+    }
+
     public function test_une_annonce_avec_une_conversation_est_archivee(): void
     {
         $proprietaire = Utilisateur::factory()->create();

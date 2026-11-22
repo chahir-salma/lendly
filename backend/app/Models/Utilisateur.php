@@ -79,6 +79,12 @@ class Utilisateur extends Authenticatable implements CanResetPasswordContract
     }
 
     /** Avis recus par l'utilisateur (regle de gestion 15). */
+    /** Reservations demandees en tant qu'emprunteur. */
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class, 'id_emprunteur', 'id_utilisateur');
+    }
+
     public function avisRecus(): HasMany
     {
         return $this->hasMany(Avis::class, 'id_destinataire', 'id_utilisateur');

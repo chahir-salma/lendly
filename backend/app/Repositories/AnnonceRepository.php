@@ -2,7 +2,6 @@
 
 namespace App\Repositories;
 
-use App\Enums\StatutAnnonce;
 use App\Models\Annonce;
 use App\Repositories\Contracts\AnnonceRepositoryInterface;
 use Illuminate\Contracts\Pagination\Paginator;
@@ -48,7 +47,7 @@ class AnnonceRepository implements AnnonceRepositoryInterface
      */
     public function rechercherPubliees(array $filtres): Paginator
     {
-        $base = Annonce::query()->where('statut', StatutAnnonce::Publiee->value);
+        $base = Annonce::query()->visibles();
 
         if (! empty($filtres['id_categorie'])) {
             $base->where('id_categorie', $filtres['id_categorie']);
@@ -105,7 +104,7 @@ class AnnonceRepository implements AnnonceRepositoryInterface
     public function publieesDuProprietaire(int $idProprietaire, int $idExclue, int $limite): Collection
     {
         return Annonce::query()
-            ->where('statut', StatutAnnonce::Publiee->value)
+            ->visibles()
             ->where('id_proprietaire', $idProprietaire)
             ->where('id_annonce', '!=', $idExclue)
             ->with(['categorie', 'photos', 'proprietaire'])
@@ -117,7 +116,7 @@ class AnnonceRepository implements AnnonceRepositoryInterface
     public function publieesDeLaCategorie(int $idCategorie, int $idProprietaireExclu, int $limite): Collection
     {
         return Annonce::query()
-            ->where('statut', StatutAnnonce::Publiee->value)
+            ->visibles()
             ->where('id_categorie', $idCategorie)
             ->where('id_proprietaire', '!=', $idProprietaireExclu)
             ->with(['categorie', 'photos', 'proprietaire'])

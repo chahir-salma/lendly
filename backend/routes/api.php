@@ -13,6 +13,7 @@ use App\Http\Controllers\ReglageController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\SecteurActiviteController;
 use App\Http\Controllers\VerificationIdentiteController;
+use App\Http\Middleware\CompteActif;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -31,7 +32,7 @@ Route::prefix('v1')->group(function () {
     Route::post('forgot-password', [AuthController::class, 'motDePasseOublie'])->middleware('throttle:login');
     Route::post('reset-password', [AuthController::class, 'reinitialiserMotDePasse'])->middleware('throttle:login');
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', CompteActif::class])->group(function () {
         Route::get('profil', [ProfilController::class, 'show']);
 
         Route::get('notifications', [NotificationController::class, 'index']);

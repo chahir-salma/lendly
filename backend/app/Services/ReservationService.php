@@ -224,6 +224,51 @@ class ReservationService
     }
 
     /**
+     * Annonce archivee ou retiree : ses demandes en attente sont refusees
+     * automatiquement et les emprunteurs prevenus. Les reservations
+     * acceptees ou en cours continuent jusqu'a leur fin.
+     *
+     * @return int nombre de demandes refusees
+     */
+    public function refuserDemandesDeLAnnonce(Annonce $annonce): int
+    {
+        return $this->refuserAutomatiquement($this->reservationRepository->enAttenteSurAnnonces(idAnnonce: $annonce->id_annonce));
+    }
+
+    /**
+     * Compte bloque : les demandes en attente sur ses annonces sont refusees
+     * automatiquement (les reservations acceptees ou en cours sont traitees
+     * a la main par l'administration).
+     *
+     * @return int nombre de demandes refusees
+     */
+    public function refuserDemandesDuProprietaire(Utilisateur $proprietaire): int
+    {
+        return $this->refuserAutomatiquement($this->reservationRepository->enAttenteSurAnnonces(idProprietaire: $proprietaire->id_utilisateur));
+    }
+
+    private function refuserAutomatiquement(Collection $demandes): int
+    {
+        return DB::transaction(function () use ($demandes) {
+            foreach ($demandes as $demande) {
+                $this->reservationRepository->update($demande, [
+                    'statut' => StatutReservation::Refusee,
+                    'date_reponse' => now(),
+                ]);
+                $this->notificationService->notifier(
+                    $demande->id_emprunteur,
+                    TypeNotification::ReservationRefusee,
+                    'Demande refusée',
+                    "« {$demande->annonce->titre} » n’est plus disponible : votre demande du {$demande->date_debut->format('d/m/Y')} au {$demande->date_fin->format('d/m/Y')} est refusée automatiquement.",
+                    '/mes-reservations',
+                );
+            }
+
+            return $demandes->count();
+        });
+    }
+
+    /**
      * Regle de gestion 9 : une demande sans reponse apres le delai passe en
      * expiree (ce n'est pas un refus) et l'emprunteur est notifie.
      *
