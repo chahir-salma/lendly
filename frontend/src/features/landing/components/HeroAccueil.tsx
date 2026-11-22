@@ -1,20 +1,8 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
-import {
-  ArrowRight,
-  Check,
-  Clock,
-  Hand,
-  LayoutGrid,
-  Lock,
-  LocateFixed,
-  MapPin,
-  Search,
-  ShieldCheck,
-} from 'lucide-react'
+import { ArrowRight, Check, Clock, Hand, Lock, Search, ShieldCheck } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
-import { CONTENEUR, VILLES_SUGGEREES } from '../../../lib/miseEnPage'
-import { useCategories } from '../../annonces/hooks/useCategories'
+import { CONTENEUR } from '../../../lib/miseEnPage'
+import { BarreRecherche } from '../../annonces/components/BarreRecherche'
 
 const fondHalo = {
   backgroundImage: [
@@ -64,24 +52,10 @@ const parcours = [
   },
 ] as const
 
-function BarreRecherche() {
+function RechercheAccueil() {
   const navigate = useNavigate()
-  const { data: categories } = useCategories()
   const [localisationEnCours, setLocalisationEnCours] = useState(false)
   const [erreurLocalisation, setErreurLocalisation] = useState<string | null>(null)
-
-  const onRechercher = (evenement: FormEvent<HTMLFormElement>) => {
-    evenement.preventDefault()
-    const donnees = new FormData(evenement.currentTarget)
-    const parametres = new URLSearchParams()
-    const ville = String(donnees.get('ville') ?? '').trim()
-    const categorie = String(donnees.get('id_categorie') ?? '')
-
-    if (ville) parametres.set('ville', ville)
-    if (categorie) parametres.set('id_categorie', categorie)
-
-    navigate(`/annonces${parametres.size ? `?${parametres}` : ''}`)
-  }
 
   const rechercherAutourDeMoi = () => {
     if (!navigator.geolocation) {
@@ -110,74 +84,17 @@ function BarreRecherche() {
 
   return (
     <div className="mt-9">
-      <form
-        onSubmit={onRechercher}
-        className="grid gap-2 rounded-3xl bg-bg p-2 text-left shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] sm:grid-cols-[1.3fr_1fr_auto] sm:rounded-full"
-      >
-        <label className="flex min-h-14 items-center gap-3 rounded-full px-5 transition hover:bg-surface">
-          <MapPin size={20} className="shrink-0 text-cta" aria-hidden="true" />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-xs font-bold text-ink">Où ?</span>
-            <input
-              name="ville"
-              type="text"
-              list="villes-suggerees"
-              placeholder="Casablanca, Rabat…"
-              autoComplete="address-level2"
-              className="w-full border-none bg-transparent p-0 text-sm text-text placeholder:text-text-muted focus:outline-none"
-            />
-          </span>
-        </label>
-        <datalist id="villes-suggerees">
-          {VILLES_SUGGEREES.map((ville) => (
-            <option key={ville} value={ville} />
-          ))}
-        </datalist>
-
-        <label className="flex min-h-14 items-center gap-3 rounded-full px-5 transition hover:bg-surface sm:border-l sm:border-border">
-          <LayoutGrid size={20} className="shrink-0 text-cta" aria-hidden="true" />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-xs font-bold text-ink">Quoi ?</span>
-            <select
-              name="id_categorie"
-              defaultValue=""
-              className="w-full cursor-pointer border-none bg-transparent p-0 text-sm text-text focus:outline-none"
-            >
-              <option value="">Toutes les catégories</option>
-              {categories?.map((categorie) => (
-                <option key={categorie.id} value={categorie.id}>
-                  {categorie.nom}
-                </option>
-              ))}
-            </select>
-          </span>
-        </label>
-
-        <button
-          type="submit"
-          className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-cta px-7 font-bold text-white transition hover:bg-cta-hover"
-        >
-          <Search size={18} aria-hidden="true" />
-          Rechercher
-        </button>
-      </form>
-
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 lg:justify-start">
-        <button
-          type="button"
-          onClick={rechercherAutourDeMoi}
-          disabled={localisationEnCours}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-4 text-sm font-semibold text-white transition hover:bg-white/10 disabled:opacity-60"
-        >
-          <LocateFixed size={16} aria-hidden="true" />
-          {localisationEnCours ? 'Localisation…' : 'Autour de moi'}
-        </button>
-        {erreurLocalisation && (
-          <p role="alert" className="text-sm text-white/80">
-            {erreurLocalisation}
-          </p>
-        )}
-      </div>
+      <BarreRecherche
+        localisationEnCours={localisationEnCours}
+        erreurLocalisation={erreurLocalisation}
+        onRechercher={({ ville, id_categorie }) => {
+          const parametres = new URLSearchParams()
+          if (ville) parametres.set('ville', ville)
+          if (id_categorie) parametres.set('id_categorie', id_categorie)
+          navigate(`/annonces${parametres.size ? `?${parametres}` : ''}`)
+        }}
+        onAutourDeMoi={rechercherAutourDeMoi}
+      />
     </div>
   )
 }
@@ -227,7 +144,7 @@ export function HeroAccueil() {
             </Link>
           </div>
 
-          <BarreRecherche />
+          <RechercheAccueil />
 
           <ul className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-3 text-sm font-medium text-white/80 lg:justify-start">
             {garanties.map(({ icone: Icone, texte }) => (

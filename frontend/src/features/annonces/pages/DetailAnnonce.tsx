@@ -1,7 +1,17 @@
-import { ArrowLeft, CalendarCheck, CalendarClock, MapPin, Pencil, SearchX, ShieldCheck } from 'lucide-react'
+import {
+  ArrowLeft,
+  BadgeCheck,
+  CalendarCheck,
+  CalendarClock,
+  MapPin,
+  Pencil,
+  SearchX,
+  ShieldCheck,
+  Star,
+} from 'lucide-react'
 import { createElement, useEffect } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { EmptyState, ErrorState, SqueletteDetailAnnonce, classesBouton } from '../../../components/ui'
+import { Badge, EmptyState, ErrorState, SqueletteDetailAnnonce, classesBouton } from '../../../components/ui'
 import { useAuth } from '../../../hooks/useAuth'
 import { estIntrouvable } from '../../../lib/erreurs'
 import { useReglages } from '../../../hooks/useReglages'
@@ -151,28 +161,57 @@ export function DetailAnnonce() {
 
   return (
     <div className={`${CONTENEUR} pt-8 pb-32 lg:pb-20`}>
-      <Link
-        to="/annonces"
-        className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-text-muted no-underline hover:text-primary"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Retour aux annonces
-      </Link>
+      <nav aria-label="Fil d’Ariane" className="mb-6">
+        <ol className="flex flex-wrap items-center gap-1 text-sm font-semibold text-text-muted">
+          <li>
+            <Link
+              to="/annonces"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full pr-2 text-text-muted no-underline hover:text-primary"
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              Annonces
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link
+              to={`/annonces?id_categorie=${annonce.categorie.id}`}
+              className="inline-flex min-h-11 items-center gap-1.5 px-2 text-text-muted no-underline hover:text-primary"
+            >
+              {createElement(iconeCategorie(annonce.categorie), { size: 15, 'aria-hidden': true })}
+              {annonce.categorie.nom}
+            </Link>
+          </li>
+        </ol>
+      </nav>
 
-      <div className="mb-6">
-        <Link
-          to={`/annonces?id_categorie=${annonce.categorie.id}`}
-          className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary-light px-3 py-1 text-sm font-bold text-primary no-underline"
-        >
-          {createElement(iconeCategorie(annonce.categorie), { size: 15, 'aria-hidden': true })}
-          {annonce.categorie.nom}
-        </Link>
-        <h1 className="text-3xl leading-tight font-bold sm:text-5xl">{annonce.titre}</h1>
-        <p className="mt-3 inline-flex items-center gap-2 text-base font-semibold text-ink">
-          <MapPin size={18} className="text-cta" aria-hidden="true" />
-          {annonce.ville ?? 'Ville non précisée'}
-        </p>
-      </div>
+      <header className="mb-8">
+        <h1 className="text-3xl leading-tight font-bold text-balance sm:text-5xl">{annonce.titre}</h1>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-base">
+          <span className="inline-flex items-center gap-2 font-semibold text-ink">
+            <MapPin size={18} className="text-cta" aria-hidden="true" />
+            {annonce.ville ?? 'Ville non précisée'}
+          </span>
+          {annonce.proprietaire &&
+          (annonce.proprietaire.nombre_avis ?? 0) > 0 &&
+          annonce.proprietaire.note_moyenne != null ? (
+            <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+              <Star size={17} className="fill-accent text-accent" aria-hidden="true" />
+              {annonce.proprietaire.note_moyenne.toLocaleString('fr-FR')}
+              <span className="font-medium text-text-muted">· {annonce.proprietaire.nombre_avis} avis</span>
+            </span>
+          ) : (
+            <Badge ton="accent" taille="md">
+              Nouveau
+            </Badge>
+          )}
+          {annonce.proprietaire?.verifie && (
+            <Badge ton="primary" taille="md" icone={<BadgeCheck size={15} aria-hidden="true" />}>
+              Propriétaire vérifié
+            </Badge>
+          )}
+        </div>
+      </header>
 
       <div className="grid gap-10 lg:grid-cols-[1fr_380px] xl:gap-14">
         <div className="flex min-w-0 flex-col gap-10">
@@ -185,19 +224,21 @@ export function DetailAnnonce() {
             />
           )}
 
-          <section aria-labelledby="description-titre">
-            <h2 id="description-titre" className="mb-3 text-2xl font-bold">
+          <section aria-labelledby="description-titre" className="border-t border-border pt-10">
+            <h2 id="description-titre" className="mb-4 text-2xl font-bold">
               Description
             </h2>
             <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line text-text">{annonce.description}</p>
           </section>
 
-          <SectionLocalisation ville={annonce.ville} latitude={annonce.latitude} longitude={annonce.longitude} />
+          <div className="border-t border-border pt-10">
+            <SectionLocalisation ville={annonce.ville} latitude={annonce.latitude} longitude={annonce.longitude} />
+          </div>
         </div>
 
         <aside
           id="reserver"
-          className="h-fit scroll-mt-24 rounded-3xl border border-border bg-bg p-7 shadow-soft-lg lg:sticky lg:top-24"
+          className="h-fit scroll-mt-24 rounded-3xl border border-border bg-bg p-6 shadow-card sm:p-7 lg:sticky lg:top-24"
         >
           <CarteReservation annonce={annonce} />
 

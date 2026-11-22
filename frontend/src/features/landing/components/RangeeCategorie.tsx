@@ -35,43 +35,46 @@ export function RangeeCategorie({ categorie }: RangeeCategorieProps) {
 
   return (
     <section aria-labelledby={titreId} className="py-8 sm:py-10">
-      <div className="mb-5 flex items-end justify-between gap-6">
-        <div className="flex items-start gap-4">
-          <span className="mt-1 hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-light text-primary sm:inline-flex">
-            {createElement(iconeCategorie(categorie), { size: 24, strokeWidth: 1.8, 'aria-hidden': true })}
-          </span>
-          <div>
+      <div className="mb-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-light text-primary sm:inline-flex">
+              {createElement(iconeCategorie(categorie), { size: 24, strokeWidth: 1.8, 'aria-hidden': true })}
+            </span>
             <h2 id={titreId} className="text-2xl font-bold sm:text-3xl">
               {categorie.nom}
               {resultat && (
-                <span className="ml-3 align-middle font-sans text-sm font-semibold tracking-normal text-text-muted">
+                <span className="ml-3 align-middle font-sans text-sm font-semibold tracking-normal whitespace-nowrap text-text-muted">
                   {resultat.meta.total} annonce{resultat.meta.total > 1 ? 's' : ''}
                 </span>
               )}
             </h2>
-            {categorie.description && (
-              <p className="mt-1 max-w-2xl text-sm text-text-muted sm:text-base">{categorie.description}</p>
-            )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              to={`/annonces?id_categorie=${categorie.id}`}
+              className="group inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-bold whitespace-nowrap text-primary no-underline transition hover:bg-primary-light"
+            >
+              Voir tout
+              <ArrowRight size={16} className="transition group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
+            {/* Sur mobile, la rangee se fait defiler au doigt : pas de fleches. */}
+            <div className="hidden items-center gap-2 md:flex">
+              <button type="button" className={classeFleche} onClick={() => defiler(-1)}>
+                <ChevronLeft size={18} aria-hidden="true" />
+                <span className="sr-only">Annonces précédentes</span>
+              </button>
+              <button type="button" className={classeFleche} onClick={() => defiler(1)}>
+                <ChevronRight size={18} aria-hidden="true" />
+                <span className="sr-only">Annonces suivantes</span>
+              </button>
+            </div>
           </div>
         </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <Link
-            to={`/annonces?id_categorie=${categorie.id}`}
-            className="group mr-2 inline-flex items-center gap-1 text-sm font-bold whitespace-nowrap text-primary no-underline"
-          >
-            Voir tout
-            <ArrowRight size={16} className="transition group-hover:translate-x-0.5" aria-hidden="true" />
-          </Link>
-          <button type="button" className={`${classeFleche} hidden md:inline-flex`} onClick={() => defiler(-1)}>
-            <ChevronLeft size={18} aria-hidden="true" />
-            <span className="sr-only">Annonces précédentes</span>
-          </button>
-          <button type="button" className={`${classeFleche} hidden md:inline-flex`} onClick={() => defiler(1)}>
-            <ChevronRight size={18} aria-hidden="true" />
-            <span className="sr-only">Annonces suivantes</span>
-          </button>
-        </div>
+        {categorie.description && (
+          <p className="mt-1 max-w-2xl text-sm text-text-muted sm:pl-16 sm:text-base">{categorie.description}</p>
+        )}
       </div>
 
       <ul

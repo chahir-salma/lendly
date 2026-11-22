@@ -1,5 +1,4 @@
 import { createElement, useState } from 'react'
-import type { FormEvent } from 'react'
 import {
   ArrowDownUp,
   Briefcase,
@@ -8,19 +7,26 @@ import {
   LayoutGrid,
   LocateFixed,
   MapPin,
-  Search,
   SearchX,
   SlidersHorizontal,
   X,
 } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { EnTetePage } from '../../../components/EnTetePage'
-import { EmptyState, ErrorState, SqueletteGrilleAnnonces, classesBouton } from '../../../components/ui'
+import {
+  EmptyState,
+  ErrorState,
+  Modal,
+  SqueletteGrilleAnnonces,
+  classesBouton,
+  classesChamp,
+} from '../../../components/ui'
 import { useSecteurs } from '../../../hooks/useSecteurs'
 import { iconeCategorie } from '../../../lib/categories'
 import { CONTENEUR, VILLES_SUGGEREES } from '../../../lib/miseEnPage'
 import type { RechercheAnnoncesPayload, TriAnnonces } from '../../../types/annonce'
 import type { SecteurActivite } from '../../../types/secteur'
+import { BarreRecherche } from '../components/BarreRecherche'
 import { CarteAnnonce } from '../components/CarteAnnonce'
 import { useAnnonces } from '../hooks/useAnnonces'
 import { useCategories } from '../hooks/useCategories'
@@ -59,8 +65,10 @@ function filtresDepuisUrl(parametres: URLSearchParams): RechercheAnnoncesPayload
 const classeTitreFiltre = 'mb-3 text-xs font-bold tracking-[0.14em] text-text-muted uppercase'
 
 function classePastille(actif: boolean): string {
-  return `min-h-9 rounded-full px-3.5 text-sm font-semibold transition ${
-    actif ? 'bg-navy text-white' : 'border border-border bg-bg text-text hover:border-primary'
+  return `min-h-11 rounded-full px-4 text-sm font-semibold transition ${
+    actif
+      ? 'bg-navy text-white shadow-soft'
+      : 'border border-border-strong bg-bg text-text hover:border-primary hover:text-primary'
   }`
 }
 
@@ -80,7 +88,7 @@ function PanneauFiltres({ filtres, secteurs, autourDeMoi, modifierFiltres }: Pan
           aria-label="Secteur d'activité du professionnel"
           value={filtres.id_secteur ?? ''}
           onChange={(evenement) => modifierFiltres({ id_secteur: evenement.target.value || undefined })}
-          className="min-h-11 w-full rounded-xl border border-border bg-bg px-3 text-sm font-semibold text-text focus:border-primary focus:ring-4 focus:ring-primary-light focus:outline-none"
+          className={`${classesChamp()} cursor-pointer text-sm font-semibold`}
         >
           <option value="">Tous les annonceurs</option>
           {secteurs?.map((secteur) => (
@@ -138,6 +146,7 @@ export function Recherche() {
   const { data: secteurs } = useSecteurs()
   const { data: resultat, isLoading, isFetching, isError, error, refetch } = useAnnonces(filtres)
   const [localisationEnCours, setLocalisationEnCours] = useState(false)
+  const [filtresMobileOuverts, setFiltresMobileOuverts] = useState(false)
   const [erreurLocalisation, setErreurLocalisation] = useState<string | null>(null)
 
   const autourDeMoi = filtres.latitude !== undefined && filtres.longitude !== undefined
@@ -164,13 +173,6 @@ export function Recherche() {
   }
 
   const quitterAutourDeMoi = { latitude: undefined, longitude: undefined, rayon_km: undefined }
-
-  const onRechercherVille = (evenement: FormEvent<HTMLFormElement>) => {
-    evenement.preventDefault()
-    const ville = String(new FormData(evenement.currentTarget).get('ville') ?? '').trim()
-    // Une ville saisie remplace la recherche "autour de moi".
-    modifierFiltres({ ville, ...quitterAutourDeMoi })
-  }
 
   const activerAutourDeMoi = () => {
     if (!navigator.geolocation) {
@@ -239,58 +241,21 @@ export function Recherche() {
           </>
         }
       >
-        <form
-          key={filtres.ville ?? ''}
-          onSubmit={onRechercherVille}
-          className="mt-6 grid max-w-3xl gap-2 rounded-3xl bg-bg p-2 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] sm:grid-cols-[1fr_auto_auto] sm:rounded-full"
-        >
-          <label className="flex min-h-14 items-center gap-3 rounded-full px-5">
-            <MapPin size={20} className="shrink-0 text-cta" aria-hidden="true" />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-xs font-bold text-ink">Où cherchez-vous ?</span>
-              <input
-                name="ville"
-                type="text"
-                list="villes-recherche"
-                defaultValue={filtres.ville ?? ''}
-                placeholder={autourDeMoi ? 'Autour de ma position' : 'Saisissez une ville'}
-                autoComplete="address-level2"
-                className="w-full border-none bg-transparent p-0 text-text placeholder:text-text-muted focus:outline-none"
-              />
-            </span>
-          </label>
-          <datalist id="villes-recherche">
-            {VILLES_SUGGEREES.map((ville) => (
-              <option key={ville} value={ville} />
-            ))}
-          </datalist>
-
-          <button
-            type="button"
-            onClick={autourDeMoi ? () => modifierFiltres(quitterAutourDeMoi) : activerAutourDeMoi}
-            disabled={localisationEnCours}
-            aria-pressed={autourDeMoi}
-            className={`inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition disabled:opacity-60 ${
-              autourDeMoi ? 'bg-primary-light text-primary' : 'text-ink hover:bg-surface'
-            }`}
-          >
-            <LocateFixed size={18} aria-hidden="true" />
-            {localisationEnCours ? 'Localisation…' : 'Autour de moi'}
-          </button>
-
-          <button
-            type="submit"
-            className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-cta px-8 font-bold text-white transition hover:bg-cta-hover"
-          >
-            <Search size={18} aria-hidden="true" />
-            Rechercher
-          </button>
-        </form>
-        {erreurLocalisation && (
-          <p role="alert" className="mt-3 text-sm text-white/85">
-            {erreurLocalisation}
-          </p>
-        )}
+        <div className="mt-6 max-w-4xl">
+          <BarreRecherche
+            key={`${filtres.ville ?? ''}-${filtres.id_categorie ?? ''}`}
+            villeInitiale={filtres.ville ?? ''}
+            categorieInitiale={filtres.id_categorie}
+            autourDeMoi={autourDeMoi}
+            localisationEnCours={localisationEnCours}
+            erreurLocalisation={erreurLocalisation}
+            onRechercher={({ ville, id_categorie }) =>
+              // Une ville saisie remplace la recherche "autour de moi".
+              modifierFiltres({ ville, id_categorie, ...(ville ? quitterAutourDeMoi : {}) })
+            }
+            onAutourDeMoi={autourDeMoi ? () => modifierFiltres(quitterAutourDeMoi) : activerAutourDeMoi}
+          />
+        </div>
 
         <ul
           aria-label="Catégories"
@@ -305,7 +270,7 @@ export function Recherche() {
                   type="button"
                   onClick={() => modifierFiltres({ id_categorie: categorie?.id })}
                   aria-pressed={actif}
-                  className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition ${
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition ${
                     actif
                       ? 'bg-white text-navy'
                       : 'border border-white/20 bg-white/[0.08] text-white hover:border-white/40 hover:bg-white/15'
@@ -334,13 +299,37 @@ export function Recherche() {
 
         {/* ---------- Resultats ---------- */}
         <section aria-labelledby="resultats-titre">
-          <details className="mb-6 rounded-2xl border border-border lg:hidden">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-bold text-ink [&::-webkit-details-marker]:hidden">
-              <SlidersHorizontal size={18} aria-hidden="true" />
-              Filtres
-            </summary>
-            <div className="border-t border-border p-4">{panneau}</div>
-          </details>
+          <button
+            type="button"
+            onClick={() => setFiltresMobileOuverts(true)}
+            className={`${classesBouton({ variante: 'secondary', pleineLargeur: true })} mb-6 lg:hidden`}
+          >
+            <SlidersHorizontal size={18} aria-hidden="true" />
+            Filtres
+            {pastillesActives.length > 0 && (
+              <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-navy px-1.5 text-xs text-white">
+                {pastillesActives.length}
+              </span>
+            )}
+          </button>
+          <Modal
+            ouvert={filtresMobileOuverts}
+            onFermer={() => setFiltresMobileOuverts(false)}
+            titre="Filtres"
+            actions={
+              <button
+                type="button"
+                onClick={() => setFiltresMobileOuverts(false)}
+                className={classesBouton({ variante: 'navy', pleineLargeur: true })}
+              >
+                {resultat
+                  ? `Voir ${resultat.meta.total} annonce${resultat.meta.total > 1 ? 's' : ''}`
+                  : 'Voir les annonces'}
+              </button>
+            }
+          >
+            {panneau}
+          </Modal>
 
           <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -355,7 +344,7 @@ export function Recherche() {
               <select
                 value={filtres.tri ?? (autourDeMoi ? '' : 'recentes')}
                 onChange={(evenement) => modifierFiltres({ tri: evenement.target.value || undefined })}
-                className="min-h-11 rounded-full border border-border bg-bg px-4 font-semibold text-ink focus:border-primary focus:ring-4 focus:ring-primary-light focus:outline-none"
+                className="min-h-11 cursor-pointer rounded-full border border-border-strong bg-bg px-4 font-semibold text-ink transition hover:border-primary focus:border-primary focus:ring-4 focus:ring-primary-light focus:outline-none"
               >
                 {autourDeMoi && <option value="">Les plus proches</option>}
                 {optionsTri.map((option) => (
@@ -374,7 +363,7 @@ export function Recherche() {
                   key={libelle}
                   type="button"
                   onClick={() => modifierFiltres(retirer)}
-                  className="inline-flex min-h-9 items-center gap-2 rounded-full bg-primary-light pr-2.5 pl-3.5 text-sm font-semibold text-primary transition hover:bg-navy hover:text-white"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-light pr-3 pl-4 text-sm font-semibold text-primary transition hover:bg-navy hover:text-white"
                 >
                   {createElement(icone, { size: 15, 'aria-hidden': true })}
                   {libelle}
@@ -385,7 +374,7 @@ export function Recherche() {
               <button
                 type="button"
                 onClick={() => setParametres(new URLSearchParams())}
-                className="min-h-9 px-2 text-sm font-semibold text-text-muted underline-offset-4 transition hover:text-ink hover:underline"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-cta underline-offset-4 transition hover:bg-accent-light hover:underline"
               >
                 Tout effacer
               </button>
