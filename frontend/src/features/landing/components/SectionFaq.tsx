@@ -1,34 +1,16 @@
-import { Mail, Plus } from 'lucide-react'
+import { ArrowRight, Mail } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { Accordion, classesBouton } from '../../../components/ui'
+import { themesFaq } from '../../aide/faq'
 import { EnTeteSection } from './EnTeteSection'
 
-const questions = [
-  {
-    question: 'Comment fonctionne Lendly ?',
-    reponse:
-      'Vous mettez un objet en location en fixant son prix par jour, ou vous recherchez un objet disponible près de vous. Le propriétaire reçoit votre demande et a 24 h pour y répondre. Tout se passe sur la plateforme : réservation, messagerie et paiement.',
-  },
-  {
-    question: 'Faut-il choisir entre prêter et emprunter ?',
-    reponse:
-      'Non. Un même compte permet de prêter et d’emprunter : il suffit de choisir « Je prête » ou « J’emprunte » selon votre besoin du moment.',
-  },
-  {
-    question: 'Les paiements sont-ils sécurisés ?',
-    reponse:
-      'Oui. Les paiements en ligne passent par un prestataire de paiement sécurisé. Lendly ne stocke jamais vos informations bancaires.',
-  },
-  {
-    question: 'Comment est vérifiée l’identité des membres ?',
-    reponse:
-      'Chaque membre envoie sa CIN et un selfie, qui sont contrôlés par notre équipe. S’il manque une pièce ou qu’elle est illisible, nous vous indiquons quoi renvoyer.',
-  },
-  {
-    question: 'Que faire en cas de problème avec une réservation ?',
-    reponse:
-      'Vous pouvez ouvrir un litige directement depuis votre réservation. Notre équipe le prend en charge et vous accompagne jusqu’à la résolution.',
-  },
-] as const
+/** Questions mises en avant ici ; la FAQ complete est sur /faq. */
+const questionsPhares = ['fonctionnement', 'preter-emprunter', 'securite-paiement', 'verification', 'probleme']
+
+const questions = themesFaq
+  .flatMap((theme) => theme.questions)
+  .filter((item) => questionsPhares.includes(item.id))
+  .sort((a, b) => questionsPhares.indexOf(a.id) - questionsPhares.indexOf(b.id))
 
 export function SectionFaq() {
   return (
@@ -39,30 +21,27 @@ export function SectionFaq() {
             id="faq-titre"
             surtitre="FAQ"
             titre="Questions fréquentes"
-            description="Vous ne trouvez pas votre réponse ? Notre équipe vous répond."
+            description="Les questions les plus posées. Retrouvez toutes les réponses, classées par thème, dans notre FAQ."
           />
-          <Link
-            to="/contact"
-            className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-primary px-6 font-bold text-primary no-underline transition hover:bg-navy hover:text-white"
-          >
-            <Mail size={18} aria-hidden="true" />
-            Nous contacter
-          </Link>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/faq" className={classesBouton({ variante: 'navy' })}>
+              Toutes les questions
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+            <Link to="/contact" className={classesBouton({ variante: 'secondary' })}>
+              <Mail size={18} aria-hidden="true" />
+              Nous contacter
+            </Link>
+          </div>
         </div>
 
-        <div className="divide-y divide-border border-y border-border">
-          {questions.map((item) => (
-            <details key={item.question} className="group py-6">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-xl font-bold text-ink transition hover:text-primary [&::-webkit-details-marker]:hidden">
-                {item.question}
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border text-primary transition duration-300 group-open:rotate-45 group-open:border-transparent group-open:bg-navy group-open:text-white">
-                  <Plus size={18} aria-hidden="true" />
-                </span>
-              </summary>
-              <p className="mt-4 max-w-2xl animate-fade-in pr-14 leading-relaxed text-text-muted">{item.reponse}</p>
-            </details>
-          ))}
-        </div>
+        <Accordion
+          elements={questions.map((item) => ({
+            id: item.id,
+            titre: item.question,
+            contenu: <p className="max-w-2xl leading-relaxed text-text-muted">{item.reponse}</p>,
+          }))}
+        />
       </div>
     </section>
   )

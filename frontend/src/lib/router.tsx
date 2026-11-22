@@ -12,6 +12,7 @@ import { Connexion } from '../features/auth/pages/Connexion'
 import { Inscription } from '../features/auth/pages/Inscription'
 import { MotDePasseOublie } from '../features/auth/pages/MotDePasseOublie'
 import { ReinitialiserMotDePasse } from '../features/auth/pages/ReinitialiserMotDePasse'
+import { Faq } from '../features/aide/pages/Faq'
 import { Contact } from '../features/contact/pages/Contact'
 import { Accueil } from '../features/landing/pages/Accueil'
 import { CommentCaMarche } from '../features/landing/pages/CommentCaMarche'
@@ -40,6 +41,10 @@ export const router = createBrowserRouter([
       {
         path: '/contact',
         element: <Contact />,
+      },
+      {
+        path: '/faq',
+        element: <Faq />,
       },
       {
         path: '/inscription',

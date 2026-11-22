@@ -9,7 +9,7 @@ import { SectionFaq } from '../components/SectionFaq'
 const raccourcis = [
   { ancre: '#preter', icone: Hand, titre: 'Je veux prêter', texte: 'Publier un objet et gérer les demandes' },
   { ancre: '#emprunter', icone: Search, titre: 'Je veux emprunter', texte: 'Trouver un objet et le réserver' },
-  { ancre: '#faq', icone: HelpCircle, titre: 'J’ai une question', texte: 'Les réponses aux questions fréquentes' },
+  { ancre: '#faq', icone: HelpCircle, titre: 'J’ai une question', texte: 'Les questions les plus posées' },
 ] as const
 
 export function CommentCaMarche() {
