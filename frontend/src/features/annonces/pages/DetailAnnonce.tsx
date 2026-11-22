@@ -8,10 +8,11 @@ import {
   SearchX,
   ShieldCheck,
   Star,
+  Tag,
 } from 'lucide-react'
 import { createElement, useEffect } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { Badge, EmptyState, ErrorState, SqueletteDetailAnnonce, classesBouton } from '../../../components/ui'
+import { Badge, ChargementLendly, EmptyState, ErrorState, classesBouton } from '../../../components/ui'
 import { useAuth } from '../../../hooks/useAuth'
 import { estIntrouvable } from '../../../lib/erreurs'
 import { useReglages } from '../../../hooks/useReglages'
@@ -121,8 +122,8 @@ export function DetailAnnonce() {
 
   if (isLoading) {
     return (
-      <div className={`${CONTENEUR} py-10`}>
-        <SqueletteDetailAnnonce />
+      <div className={`${CONTENEUR} py-16`}>
+        <ChargementLendly libelle="Chargement de l’annonce…" />
       </div>
     )
   }
@@ -160,7 +161,7 @@ export function DetailAnnonce() {
   const estProprietaire = Boolean(utilisateur && annonce.proprietaire?.id === utilisateur.id)
 
   return (
-    <div className={`${CONTENEUR} pt-8 pb-32 lg:pb-20`}>
+    <div className={`${CONTENEUR} animate-apparition pt-8 pb-32 lg:pb-20`}>
       <nav aria-label="Fil d’Ariane" className="mb-6">
         <ol className="flex flex-wrap items-center gap-1 text-sm font-semibold text-text-muted">
           <li>
@@ -185,61 +186,110 @@ export function DetailAnnonce() {
         </ol>
       </nav>
 
-      <header className="mb-8">
-        <h1 className="text-3xl leading-tight font-bold text-balance sm:text-5xl">{annonce.titre}</h1>
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-base">
-          <span className="inline-flex items-center gap-2 font-semibold text-ink">
-            <MapPin size={18} className="text-cta" aria-hidden="true" />
-            {annonce.ville ?? 'Ville non précisée'}
-          </span>
-          {annonce.proprietaire &&
-          (annonce.proprietaire.nombre_avis ?? 0) > 0 &&
-          annonce.proprietaire.note_moyenne != null ? (
+      <header className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h1 className="text-3xl leading-tight font-bold text-balance sm:text-5xl">{annonce.titre}</h1>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-base">
             <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
-              <Star size={17} className="fill-accent text-accent" aria-hidden="true" />
-              {annonce.proprietaire.note_moyenne.toLocaleString('fr-FR')}
-              <span className="font-medium text-text-muted">· {annonce.proprietaire.nombre_avis} avis</span>
+              <MapPin size={18} className="text-cta" aria-hidden="true" />
+              {annonce.ville ?? 'Ville non précisée'}
             </span>
-          ) : (
-            <Badge ton="accent" taille="md">
-              Nouveau
-            </Badge>
-          )}
-          {annonce.proprietaire?.verifie && (
-            <Badge ton="primary" taille="md" icone={<BadgeCheck size={15} aria-hidden="true" />}>
-              Propriétaire vérifié
-            </Badge>
-          )}
+            {annonce.proprietaire &&
+            (annonce.proprietaire.nombre_avis ?? 0) > 0 &&
+            annonce.proprietaire.note_moyenne != null ? (
+              <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+                <Star size={17} className="fill-accent text-accent" aria-hidden="true" />
+                {annonce.proprietaire.note_moyenne.toLocaleString('fr-FR')}
+                <span className="font-medium text-text-muted">· {annonce.proprietaire.nombre_avis} avis</span>
+              </span>
+            ) : (
+              <Badge ton="accent" taille="md">
+                Nouveau
+              </Badge>
+            )}
+            {annonce.proprietaire?.verifie && (
+              <Badge ton="primary" taille="md" icone={<BadgeCheck size={15} aria-hidden="true" />}>
+                Propriétaire vérifié
+              </Badge>
+            )}
+          </div>
         </div>
+        <p className="hidden shrink-0 lg:block">
+          <span className="font-display text-4xl font-bold text-ink">{formaterMontant(annonce.prix_par_jour)}</span>
+          <span className="text-text-muted"> / jour</span>
+        </p>
       </header>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_380px] xl:gap-14">
-        <div className="flex min-w-0 flex-col gap-10">
-          <GaleriePhotos photos={annonce.photos} titre={annonce.titre} />
+      {/* Galerie en grand, sur toute la largeur. */}
+      <GaleriePhotos photos={annonce.photos} titre={annonce.titre} />
 
-          {annonce.proprietaire && (
-            <BlocProprietaire
-              proprietaire={annonce.proprietaire}
-              lienContact={estProprietaire ? undefined : lienContacter(annonce.id, utilisateur)}
-            />
-          )}
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-16">
+        <div className="flex min-w-0 flex-col gap-12">
+          {/* Reperes rapides */}
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {[
+              {
+                icone: Tag,
+                libelle: 'Prix',
+                valeur: `${formaterMontant(annonce.prix_par_jour)} / jour`,
+              },
+              {
+                icone: iconeCategorie(annonce.categorie),
+                libelle: 'Catégorie',
+                valeur: annonce.categorie.nom,
+              },
+              {
+                icone: reglages ? CalendarClock : ShieldCheck,
+                libelle: reglages ? 'Réponse' : 'Membres',
+                valeur: reglages ? `Sous ${reglages.delai_reponse_heures} h` : 'Identité vérifiée',
+              },
+            ].map(({ icone, libelle, valeur }) => (
+              <li
+                key={libelle}
+                className="flex items-center gap-3 rounded-2xl border border-border bg-bg p-4 shadow-soft"
+              >
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary">
+                  {createElement(icone, { size: 20, 'aria-hidden': true })}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-xs font-bold tracking-wide text-text-muted uppercase">{libelle}</span>
+                  <span className="block truncate font-semibold text-ink">{valeur}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
 
-          <section aria-labelledby="description-titre" className="border-t border-border pt-10">
-            <h2 id="description-titre" className="mb-4 text-2xl font-bold">
-              Description
+          <section aria-labelledby="description-titre">
+            <h2 id="description-titre" className="mb-4 text-2xl font-bold sm:text-3xl">
+              À propos de cet objet
             </h2>
             <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line text-text">{annonce.description}</p>
           </section>
 
-          <div className="border-t border-border pt-10">
-            <SectionLocalisation ville={annonce.ville} latitude={annonce.latitude} longitude={annonce.longitude} />
-          </div>
+          {annonce.proprietaire && (
+            <section aria-labelledby="proprietaire-titre">
+              <h2 id="proprietaire-titre" className="mb-4 text-2xl font-bold sm:text-3xl">
+                Votre propriétaire
+              </h2>
+              <BlocProprietaire
+                proprietaire={annonce.proprietaire}
+                lienContact={estProprietaire ? undefined : lienContacter(annonce.id, utilisateur)}
+              />
+            </section>
+          )}
+
+          <SectionLocalisation ville={annonce.ville} latitude={annonce.latitude} longitude={annonce.longitude} />
         </div>
 
         <aside
           id="reserver"
-          className="h-fit scroll-mt-24 rounded-3xl border border-border bg-bg p-6 shadow-card sm:p-7 lg:sticky lg:top-24"
+          className="relative h-fit scroll-mt-24 overflow-hidden rounded-3xl border border-border bg-bg p-6 shadow-float sm:p-7 lg:sticky lg:top-24"
         >
+          {/* Fin liseré corail : la carte d'action de la page. */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-accent via-accent/60 to-transparent"
+          />
           <CarteReservation annonce={annonce} />
 
           <ul className="mt-6 space-y-3 border-t border-border pt-6 text-sm text-text">

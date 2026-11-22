@@ -13,14 +13,7 @@ import {
 } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { EnTetePage } from '../../../components/EnTetePage'
-import {
-  EmptyState,
-  ErrorState,
-  Modal,
-  SqueletteGrilleAnnonces,
-  classesBouton,
-  classesChamp,
-} from '../../../components/ui'
+import { EmptyState, ErrorState, Modal, ChargementLendly, classesBouton, classesChamp } from '../../../components/ui'
 import { useSecteurs } from '../../../hooks/useSecteurs'
 import { iconeCategorie } from '../../../lib/categories'
 import { CONTENEUR, VILLES_SUGGEREES } from '../../../lib/miseEnPage'
@@ -146,7 +139,7 @@ export function Recherche() {
   const { data: secteurs } = useSecteurs()
   const { data: resultat, isLoading, isFetching, isError, error, refetch } = useAnnonces(filtres)
   const [localisationEnCours, setLocalisationEnCours] = useState(false)
-  const [filtresMobileOuverts, setFiltresMobileOuverts] = useState(false)
+  const [filtresOuverts, setFiltresOuverts] = useState(false)
   const [erreurLocalisation, setErreurLocalisation] = useState<string | null>(null)
 
   const autourDeMoi = filtres.latitude !== undefined && filtres.longitude !== undefined
@@ -241,7 +234,7 @@ export function Recherche() {
           </>
         }
       >
-        <div className="mt-6 max-w-4xl">
+        <div className="mt-6 max-w-5xl">
           <BarreRecherche
             key={`${filtres.ville ?? ''}-${filtres.id_categorie ?? ''}`}
             villeInitiale={filtres.ville ?? ''}
@@ -285,66 +278,38 @@ export function Recherche() {
         </ul>
       </EnTetePage>
 
-      <div className={`${CONTENEUR} grid gap-10 pt-8 lg:grid-cols-[280px_1fr] lg:pt-12`}>
-        {/* ---------- Filtres (bureau) ---------- */}
-        <aside aria-label="Filtres" className="hidden lg:block">
-          <div className="sticky top-24 rounded-3xl border border-border bg-bg p-6 shadow-soft">
-            <p className="mb-6 flex items-center gap-2 font-display text-xl font-bold text-ink">
-              <SlidersHorizontal size={20} aria-hidden="true" />
+      <section aria-labelledby="resultats-titre" className={`${CONTENEUR} pt-8 lg:pt-10`}>
+        {/* ---------- Barre d'outils : nombre, filtres, tri ---------- */}
+        <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <h2 id="resultats-titre" className="text-2xl font-bold sm:text-3xl" aria-live="polite">
+            {resultat ? `${resultat.meta.total} annonce${resultat.meta.total > 1 ? 's' : ''}` : 'Annonces'}{' '}
+            <span className="font-sans text-base font-medium tracking-normal text-text-muted">{lieu}</span>
+          </h2>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setFiltresOuverts(true)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border-strong bg-bg px-4 text-sm font-semibold text-ink transition hover:border-primary hover:text-primary"
+            >
+              <SlidersHorizontal size={16} aria-hidden="true" />
               Filtres
-            </p>
-            {panneau}
-          </div>
-        </aside>
-
-        {/* ---------- Resultats ---------- */}
-        <section aria-labelledby="resultats-titre">
-          <button
-            type="button"
-            onClick={() => setFiltresMobileOuverts(true)}
-            className={`${classesBouton({ variante: 'secondary', pleineLargeur: true })} mb-6 lg:hidden`}
-          >
-            <SlidersHorizontal size={18} aria-hidden="true" />
-            Filtres
-            {pastillesActives.length > 0 && (
-              <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-navy px-1.5 text-xs text-white">
-                {pastillesActives.length}
-              </span>
-            )}
-          </button>
-          <Modal
-            ouvert={filtresMobileOuverts}
-            onFermer={() => setFiltresMobileOuverts(false)}
-            titre="Filtres"
-            actions={
-              <button
-                type="button"
-                onClick={() => setFiltresMobileOuverts(false)}
-                className={classesBouton({ variante: 'navy', pleineLargeur: true })}
-              >
-                {resultat
-                  ? `Voir ${resultat.meta.total} annonce${resultat.meta.total > 1 ? 's' : ''}`
-                  : 'Voir les annonces'}
-              </button>
-            }
-          >
-            {panneau}
-          </Modal>
-
-          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 id="resultats-titre" className="text-2xl font-bold sm:text-3xl" aria-live="polite">
-                {resultat ? `${resultat.meta.total} annonce${resultat.meta.total > 1 ? 's' : ''}` : 'Recherche…'}{' '}
-                <span className="font-sans text-lg font-semibold tracking-normal text-text-muted">{lieu}</span>
-              </h2>
-            </div>
-            <label className="flex items-center gap-2 text-sm font-semibold text-text">
-              <ArrowDownUp size={16} className="text-text-muted" aria-hidden="true" />
-              Trier par
+              {pastillesActives.length > 0 && (
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-navy px-1.5 text-xs font-bold text-white">
+                  {pastillesActives.length}
+                </span>
+              )}
+            </button>
+            <label className="relative inline-flex items-center">
+              <span className="sr-only">Trier les annonces</span>
+              <ArrowDownUp
+                size={15}
+                className="pointer-events-none absolute left-4 text-text-muted"
+                aria-hidden="true"
+              />
               <select
                 value={filtres.tri ?? (autourDeMoi ? '' : 'recentes')}
                 onChange={(evenement) => modifierFiltres({ tri: evenement.target.value || undefined })}
-                className="min-h-11 cursor-pointer rounded-full border border-border-strong bg-bg px-4 font-semibold text-ink transition hover:border-primary focus:border-primary focus:ring-4 focus:ring-primary-light focus:outline-none"
+                className="min-h-11 cursor-pointer rounded-full border border-border-strong bg-bg pr-4 pl-10 text-sm font-semibold text-ink transition hover:border-primary focus:border-primary focus:ring-4 focus:ring-primary-light focus:outline-none"
               >
                 {autourDeMoi && <option value="">Les plus proches</option>}
                 {optionsTri.map((option) => (
@@ -355,35 +320,54 @@ export function Recherche() {
               </select>
             </label>
           </div>
+        </div>
 
-          {pastillesActives.length > 0 && (
-            <div className="mb-8 flex flex-wrap items-center gap-2">
-              {pastillesActives.map(({ libelle, icone, retirer }) => (
-                <button
-                  key={libelle}
-                  type="button"
-                  onClick={() => modifierFiltres(retirer)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-light pr-3 pl-4 text-sm font-semibold text-primary transition hover:bg-navy hover:text-white"
-                >
-                  {createElement(icone, { size: 15, 'aria-hidden': true })}
-                  {libelle}
-                  <X size={15} aria-hidden="true" />
-                  <span className="sr-only">Retirer ce filtre</span>
-                </button>
-              ))}
+        <Modal
+          ouvert={filtresOuverts}
+          onFermer={() => setFiltresOuverts(false)}
+          titre="Filtres"
+          actions={
+            <button
+              type="button"
+              onClick={() => setFiltresOuverts(false)}
+              className={classesBouton({ variante: 'navy', pleineLargeur: true })}
+            >
+              {resultat
+                ? `Voir ${resultat.meta.total} annonce${resultat.meta.total > 1 ? 's' : ''}`
+                : 'Voir les annonces'}
+            </button>
+          }
+        >
+          {panneau}
+        </Modal>
+
+        {pastillesActives.length > 0 && (
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            {pastillesActives.map(({ libelle, icone, retirer }) => (
               <button
+                key={libelle}
                 type="button"
-                onClick={() => setParametres(new URLSearchParams())}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-cta underline-offset-4 transition hover:bg-accent-light hover:underline"
+                onClick={() => modifierFiltres(retirer)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-light pr-3 pl-4 text-sm font-semibold text-primary transition hover:bg-navy hover:text-white"
               >
-                Tout effacer
+                {createElement(icone, { size: 15, 'aria-hidden': true })}
+                {libelle}
+                <X size={15} aria-hidden="true" />
+                <span className="sr-only">Retirer ce filtre</span>
               </button>
-            </div>
-          )}
+            ))}
+            <button
+              type="button"
+              onClick={() => setParametres(new URLSearchParams())}
+              className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-bold text-cta underline-offset-4 transition hover:bg-accent-light hover:underline"
+            >
+              Tout effacer
+            </button>
+          </div>
+        )}
 
-          {isLoading && (
-            <SqueletteGrilleAnnonces nombre={9} classeGrille="sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" />
-          )}
+        <div className="mt-8">
+          {isLoading && <ChargementLendly libelle="Recherche des annonces…" />}
 
           {isError && (
             <ErrorState
@@ -415,61 +399,67 @@ export function Recherche() {
 
           {resultat && resultat.data.length > 0 && (
             <ul
-              className={`grid grid-cols-1 gap-x-6 gap-y-10 transition-opacity sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 ${
+              // La cle relance l'apparition en cascade a chaque nouvelle recherche.
+              key={parametres.toString()}
+              className={`grid grid-cols-1 gap-x-6 gap-y-8 transition-opacity sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${
                 isFetching ? 'opacity-60' : ''
               }`}
             >
-              {resultat.data.map((annonce) => (
-                <li key={annonce.id}>
+              {resultat.data.map((annonce, index) => (
+                <li
+                  key={annonce.id}
+                  className="animate-apparition"
+                  style={{ animationDelay: `${Math.min(index, 11) * 55}ms` }}
+                >
                   <CarteAnnonce annonce={annonce} avecReservation />
                 </li>
               ))}
             </ul>
           )}
+        </div>
 
-          {resultat && resultat.meta.last_page > 1 && (
-            <nav aria-label="Pagination" className="mt-14 flex items-center justify-center gap-2">
-              <button
-                type="button"
-                disabled={resultat.meta.current_page <= 1}
-                onClick={() => modifierFiltres({ page: resultat.meta.current_page - 1 })}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border transition hover:border-primary disabled:opacity-40"
-              >
-                <ChevronLeft size={18} aria-hidden="true" />
-                <span className="sr-only">Page précédente</span>
-              </button>
-              {resultat.meta.last_page > 7 ? (
-                <span className="px-3 text-sm font-semibold text-ink">
-                  Page {resultat.meta.current_page} sur {resultat.meta.last_page}
-                </span>
-              ) : (
-                Array.from({ length: resultat.meta.last_page }, (_, index) => index + 1).map((numero) => (
-                  <button
-                    key={numero}
-                    type="button"
-                    onClick={() => modifierFiltres({ page: numero })}
-                    aria-current={numero === resultat.meta.current_page ? 'page' : undefined}
-                    className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-sm font-bold transition ${
-                      numero === resultat.meta.current_page ? 'bg-navy text-white' : 'text-text hover:bg-surface'
-                    }`}
-                  >
-                    {numero}
-                  </button>
-                ))
-              )}
-              <button
-                type="button"
-                disabled={resultat.meta.current_page >= resultat.meta.last_page}
-                onClick={() => modifierFiltres({ page: resultat.meta.current_page + 1 })}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border transition hover:border-primary disabled:opacity-40"
-              >
-                <ChevronRight size={18} aria-hidden="true" />
-                <span className="sr-only">Page suivante</span>
-              </button>
-            </nav>
-          )}
-        </section>
-      </div>
+        {resultat && resultat.meta.last_page > 1 && (
+          <nav aria-label="Pagination" className="mt-14 flex items-center justify-center gap-2">
+            <button
+              type="button"
+              disabled={resultat.meta.current_page <= 1}
+              onClick={() => modifierFiltres({ page: resultat.meta.current_page - 1 })}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border transition hover:border-primary disabled:opacity-40"
+            >
+              <ChevronLeft size={18} aria-hidden="true" />
+              <span className="sr-only">Page précédente</span>
+            </button>
+            {resultat.meta.last_page > 7 ? (
+              <span className="px-3 text-sm font-semibold text-ink">
+                Page {resultat.meta.current_page} sur {resultat.meta.last_page}
+              </span>
+            ) : (
+              Array.from({ length: resultat.meta.last_page }, (_, index) => index + 1).map((numero) => (
+                <button
+                  key={numero}
+                  type="button"
+                  onClick={() => modifierFiltres({ page: numero })}
+                  aria-current={numero === resultat.meta.current_page ? 'page' : undefined}
+                  className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-sm font-bold transition ${
+                    numero === resultat.meta.current_page ? 'bg-navy text-white' : 'text-text hover:bg-surface'
+                  }`}
+                >
+                  {numero}
+                </button>
+              ))
+            )}
+            <button
+              type="button"
+              disabled={resultat.meta.current_page >= resultat.meta.last_page}
+              onClick={() => modifierFiltres({ page: resultat.meta.current_page + 1 })}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border transition hover:border-primary disabled:opacity-40"
+            >
+              <ChevronRight size={18} aria-hidden="true" />
+              <span className="sr-only">Page suivante</span>
+            </button>
+          </nav>
+        )}
+      </section>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { LayoutGrid, LoaderCircle, LocateFixed, MapPin, Search } from 'lucide-react'
 import { useId } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { cx } from '../../../components/ui'
 import { VILLES_SUGGEREES } from '../../../lib/miseEnPage'
 import { useCategories } from '../hooks/useCategories'
@@ -21,11 +21,24 @@ interface BarreRechercheProps {
   onAutourDeMoi: () => void
 }
 
+/*
+ * Container queries : la barre s'adapte a la largeur de son conteneur.
+ * Etroite (colonne du hero, mobile) : champs empiles. A partir de 48rem :
+ * une seule ligne, "Autour de moi" reduit a une icone.
+ */
 const classeSegment =
-  'group col-span-2 flex min-h-16 items-center gap-3 rounded-2xl px-4 transition focus-within:bg-surface hover:bg-surface @2xl:col-span-1 @2xl:rounded-full @2xl:px-5'
-const classeLibelle = 'text-[0.7rem] font-bold tracking-[0.08em] text-text-muted uppercase'
+  'group col-span-2 flex min-h-14 min-w-0 items-center gap-3 rounded-2xl px-3 transition focus-within:bg-surface hover:bg-surface @3xl:col-span-1 @3xl:rounded-full @3xl:px-4'
+const classeLibelle = 'block text-[0.65rem] leading-none font-bold tracking-[0.1em] text-ink uppercase'
 const classeSaisie =
-  'w-full truncate border-none bg-transparent p-0 text-base font-semibold text-ink placeholder:font-medium placeholder:text-text-muted focus:outline-none'
+  'mt-1 w-full truncate border-none bg-transparent p-0 text-sm font-medium text-text placeholder:text-text-muted focus:outline-none'
+
+function PastilleIcone({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-light text-cta">
+      {children}
+    </span>
+  )
+}
 
 /**
  * Barre de recherche des annonces (accueil et page des annonces) : ville,
@@ -53,18 +66,18 @@ export function BarreRecherche({
   }
 
   return (
-    // Container query : la barre s'adapte a la largeur de son conteneur
-    // (colonne etroite du hero ou pleine largeur), pas a celle de l'ecran.
     <div className="@container">
       <form
         role="search"
         aria-label="Rechercher une annonce"
         onSubmit={soumettre}
-        className="grid grid-cols-2 gap-1 rounded-3xl bg-bg p-2 text-left shadow-float @2xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto_auto] @2xl:items-center @2xl:gap-0 @2xl:rounded-full"
+        className="grid grid-cols-2 gap-1 rounded-3xl bg-bg p-2 text-left shadow-float @3xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto_auto] @3xl:items-center @3xl:rounded-full"
       >
         <label className={classeSegment}>
-          <MapPin size={20} className="shrink-0 text-cta" aria-hidden="true" />
-          <span className="flex min-w-0 flex-1 flex-col">
+          <PastilleIcone>
+            <MapPin size={17} aria-hidden="true" />
+          </PastilleIcone>
+          <span className="min-w-0 flex-1">
             <span className={classeLibelle}>Où ?</span>
             <input
               name="ville"
@@ -86,17 +99,19 @@ export function BarreRecherche({
         <label
           className={cx(
             classeSegment,
-            '@2xl:relative @2xl:before:absolute @2xl:before:inset-y-3 @2xl:before:left-0 @2xl:before:w-px @2xl:before:bg-border',
+            '@3xl:relative @3xl:before:absolute @3xl:before:inset-y-3 @3xl:before:-left-0.5 @3xl:before:w-px @3xl:before:bg-border',
           )}
         >
-          <LayoutGrid size={20} className="shrink-0 text-cta" aria-hidden="true" />
-          <span className="flex min-w-0 flex-1 flex-col">
+          <PastilleIcone>
+            <LayoutGrid size={17} aria-hidden="true" />
+          </PastilleIcone>
+          <span className="min-w-0 flex-1">
             <span className={classeLibelle}>Quoi ?</span>
             <select
               name="id_categorie"
               defaultValue={categorieInitiale ?? ''}
               key={categorieInitiale ?? 'toutes'}
-              className={cx(classeSaisie, 'cursor-pointer')}
+              className={cx(classeSaisie, '-ml-1 cursor-pointer')}
             >
               <option value="">Toutes les catégories</option>
               {categories?.map((categorie) => (
@@ -113,8 +128,9 @@ export function BarreRecherche({
           onClick={onAutourDeMoi}
           disabled={localisationEnCours}
           aria-pressed={autourDeMoi}
+          title="Autour de moi"
           className={cx(
-            'inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold transition disabled:opacity-60 @2xl:mx-1 @2xl:min-h-12 @2xl:rounded-full',
+            'inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition disabled:opacity-60 @3xl:h-12 @3xl:w-12 @3xl:rounded-full @3xl:px-0',
             autourDeMoi ? 'bg-primary-light text-primary' : 'text-ink hover:bg-surface',
           )}
         >
@@ -123,14 +139,14 @@ export function BarreRecherche({
           ) : (
             <LocateFixed size={18} aria-hidden="true" />
           )}
-          {localisationEnCours ? 'Localisation…' : 'Autour de moi'}
+          <span className="@3xl:sr-only">{localisationEnCours ? 'Localisation…' : 'Autour de moi'}</span>
         </button>
 
         <button
           type="submit"
-          className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-cta px-6 font-bold text-white shadow-soft transition hover:bg-cta-hover @2xl:rounded-full @2xl:px-7"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-cta px-6 text-sm font-bold text-white shadow-soft transition hover:bg-cta-hover @3xl:rounded-full"
         >
-          <Search size={19} aria-hidden="true" />
+          <Search size={17} aria-hidden="true" />
           Rechercher
         </button>
       </form>

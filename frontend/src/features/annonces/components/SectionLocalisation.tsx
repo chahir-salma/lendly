@@ -23,15 +23,15 @@ export function SectionLocalisation({ ville, latitude, longitude }: SectionLocal
 
   return (
     <section aria-labelledby="localisation-titre">
-      <h2 id="localisation-titre" className="mb-3 text-2xl font-bold">
-        Localisation
+      <h2 id="localisation-titre" className="mb-4 text-2xl font-bold sm:text-3xl">
+        Où se trouve l’objet
       </h2>
       {carte && (
         <iframe
           title={`Carte de la zone : ${ville ?? 'localisation de l’objet'}`}
           src={carte}
           loading="lazy"
-          className="mb-3 aspect-[16/7] w-full rounded-3xl border border-border"
+          className="mb-3 aspect-[16/9] w-full rounded-3xl border border-border shadow-soft sm:aspect-[16/7]"
         />
       )}
       <p className="flex items-start gap-3 rounded-2xl bg-surface px-5 py-4 text-ink">
