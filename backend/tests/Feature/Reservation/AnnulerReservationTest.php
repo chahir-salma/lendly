@@ -49,6 +49,8 @@ class AnnulerReservationTest extends TestCase
             'montant_commission' => 3,
             'statut' => $statut,
             'date_reponse' => $statut === StatutReservation::Acceptee ? now() : null,
+            'date_limite_reponse' => now()->addDay(),
+            'delai_annulation_heures' => 24,
             'id_emprunteur' => $this->emprunteur->id_utilisateur,
             'id_annonce' => $this->annonce->id_annonce,
         ]);

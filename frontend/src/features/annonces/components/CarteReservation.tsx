@@ -7,6 +7,7 @@ import 'react-day-picker/style.css'
 import { Link } from 'react-router-dom'
 import { FormError } from '../../../components/FormError'
 import { useAuth } from '../../../hooks/useAuth'
+import { useReglages } from '../../../hooks/useReglages'
 import { aujourdhuiIso, depuisIso, formaterPeriode, nombreDeJours, versIso } from '../../../lib/dates'
 import { extraireMessageErreur } from '../../../lib/erreurs'
 import { lienReserver } from '../../../lib/reservation'
@@ -22,6 +23,9 @@ interface CarteReservationProps {
 /** Calendrier et demande de reservation, sur la page de detail d'une annonce. */
 export function CarteReservation({ annonce }: CarteReservationProps) {
   const { utilisateur } = useAuth()
+  const { data: reglages } = useReglages()
+  // Delai lu dans les reglages du serveur (jamais code en dur).
+  const delaiReponse = reglages ? `${reglages.delai_reponse_heures} h` : null
   const { data: calendrier, isLoading } = useCalendrier(annonce.id)
   const demande = useDemanderReservation(annonce.id)
   const [periode, setPeriode] = useState<DateRange | undefined>()
@@ -60,7 +64,8 @@ export function CarteReservation({ annonce }: CarteReservationProps) {
         </span>
         <h2 className="mt-4 text-2xl font-bold">Demande envoyée !</h2>
         <p className="mt-2 text-sm text-text-muted">
-          {annonce.proprietaire?.prenom ?? 'Le propriétaire'} a 24 h pour accepter ou refuser votre demande{' '}
+          {annonce.proprietaire?.prenom ?? 'Le propriétaire'}{' '}
+          {delaiReponse ? `a ${delaiReponse} pour accepter ou refuser` : 'va accepter ou refuser'} votre demande{' '}
           {debutIso && finIso ? formaterPeriode(debutIso, finIso) : ''}. Vous serez prévenu de sa réponse.
         </p>
         <Link
@@ -195,7 +200,7 @@ export function CarteReservation({ annonce }: CarteReservationProps) {
           <p className="mt-3 text-center text-xs text-text-muted">
             {sansDates
               ? 'Revenez bientôt : le propriétaire ajoutera ses disponibilités.'
-              : `${debutIso ? 'Aucun paiement maintenant.' : 'Sélectionnez une date de début puis une date de fin.'} Le propriétaire a 24 h pour répondre.`}
+              : `${debutIso ? 'Aucun paiement maintenant.' : 'Sélectionnez une date de début puis une date de fin.'}${delaiReponse ? ` Le propriétaire a ${delaiReponse} pour répondre.` : ''}`}
           </p>
         )}
       </div>

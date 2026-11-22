@@ -240,7 +240,8 @@ export function DemandesRecues() {
       <div className="mx-auto max-w-5xl">
         <h1 className="text-3xl font-bold sm:text-4xl">Demandes reçues</h1>
         <p className="mt-2 mb-10 text-text-muted">
-          Les demandes de location de vos objets. Vous avez 24 h pour répondre à chaque demande.
+          Les demandes de location de vos objets. Répondez avant la limite indiquée sur chaque demande : passé ce délai,
+          elle expire.
         </p>
 
         {data && <BandeauOffre offre={data.offreLancement} />}

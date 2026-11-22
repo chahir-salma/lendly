@@ -42,10 +42,13 @@ class ActualiserReservationsTest extends TestCase
             'taux_commission' => 15,
             'montant_commission' => 3,
             'statut' => $statut,
+            'date_limite_reponse' => now()->addDay(),
+            'delai_annulation_heures' => 24,
             'id_emprunteur' => Utilisateur::factory()->create()->id_utilisateur,
             'id_annonce' => $this->annonce->id_annonce,
         ]);
-        $reservation->forceFill(['date_creation' => now()->modify($creee)])->save();
+        $creation = now()->modify($creee);
+        $reservation->forceFill(['date_creation' => $creation, 'date_limite_reponse' => $creation->copy()->addDay()])->save();
 
         return $reservation->refresh();
     }

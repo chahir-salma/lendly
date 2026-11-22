@@ -33,6 +33,7 @@ class ReservationService
         private readonly UtilisateurRepositoryInterface $utilisateurRepository,
         private readonly NotificationService $notificationService,
         private readonly LitigeRepositoryInterface $litigeRepository,
+        private readonly ParametreService $parametreService,
     ) {}
 
     /**
@@ -41,8 +42,9 @@ class ReservationService
      * Regles : periode comprise dans une seule plage de disponibilite (RG 8),
      * pas de chevauchement avec une reservation acceptee ou en cours (RG 8),
      * une seule demande en attente par emprunteur et par annonce, prix total
-     * = prix par jour x nombre de jours inclusif, taux et montant de la
-     * commission figes a la creation (RG 11).
+     * = prix par jour x nombre de jours inclusif, commission estimee (figee
+     * a l'acceptation, RG 11). Les delais de reponse et d'annulation en
+     * vigueur sont figes dans la demande (table parametre).
      *
      * @param  array{date_debut: string, date_fin: string}  $donnees
      *
@@ -78,6 +80,7 @@ class ReservationService
             $prixTotal = round((float) $annonce->prix_par_jour * $nombreJours, 2);
             // Estimation : la commission definitive est calculee a l'acceptation.
             $commission = $this->commissionService->calculer($annonce->id_proprietaire, $prixTotal);
+            $delaiReponse = $this->parametreService->delaiReponseHeures();
 
             $reservation = $this->reservationRepository->create([
                 'date_debut' => $dateDebut,
@@ -87,6 +90,8 @@ class ReservationService
                 'taux_commission' => $commission['taux_commission'],
                 'montant_commission' => $commission['montant_commission'],
                 'statut' => StatutReservation::EnAttente,
+                'date_limite_reponse' => now()->addHours($delaiReponse),
+                'delai_annulation_heures' => $this->parametreService->delaiAnnulationHeures(),
                 'id_emprunteur' => $emprunteur->id_utilisateur,
                 'id_annonce' => $annonce->id_annonce,
             ]);
@@ -96,7 +101,7 @@ class ReservationService
                 'reservation_demandee',
                 'Nouvelle demande de réservation',
                 "{$emprunteur->prenom} souhaite réserver « {$annonce->titre} » du {$debut->format('d/m/Y')} au {$fin->format('d/m/Y')}. "
-                    .'Vous avez '.config('lendly.delai_reponse_heures').' h pour répondre.',
+                    ."Vous avez {$delaiReponse} h pour répondre.",
             );
 
             return $reservation;
@@ -217,8 +222,7 @@ class ReservationService
      */
     public function expirerDemandesSansReponse(): int
     {
-        $limite = now()->subHours(config('lendly.delai_reponse_heures'));
-        $demandes = $this->reservationRepository->enAttenteCreeesAvant($limite);
+        $demandes = $this->reservationRepository->enAttenteEchues(now());
 
         foreach ($demandes as $demande) {
             $this->reservationRepository->update($demande, ['statut' => StatutReservation::Expiree]);
@@ -282,8 +286,8 @@ class ReservationService
             }
 
             $etaitAcceptee = $reservation->statut === StatutReservation::Acceptee;
-            // Seuil : 24 h avant le jour de remise a 00:00, soit la veille a 00:00.
-            $seuil = $reservation->date_debut->copy()->startOfDay()->subDay();
+            // Seuil fige dans la reservation (24 h par defaut : la veille a 00:00).
+            $seuil = $reservation->limiteAnnulationRemboursee();
 
             $consequence = match (true) {
                 ! $etaitAcceptee => 'gratuite',
@@ -365,7 +369,7 @@ class ReservationService
             ]);
         }
 
-        if ($reservation->date_creation->copy()->addHours(config('lendly.delai_reponse_heures'))->isPast()) {
+        if ($reservation->date_limite_reponse->isPast()) {
             $this->reservationRepository->update($reservation, ['statut' => StatutReservation::Expiree]);
 
             return false;

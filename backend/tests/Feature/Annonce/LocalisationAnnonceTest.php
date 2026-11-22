@@ -56,6 +56,8 @@ class LocalisationAnnonceTest extends TestCase
             'taux_commission' => 0,
             'montant_commission' => 0,
             'statut' => $statut,
+            'date_limite_reponse' => now()->addDay(),
+            'delai_annulation_heures' => 24,
             'id_emprunteur' => $emprunteur->id_utilisateur,
             'id_annonce' => $this->annonce->id_annonce,
         ]);

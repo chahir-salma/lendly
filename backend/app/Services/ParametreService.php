@@ -36,10 +36,49 @@ class ParametreService
      */
     public function reservationsSansCommission(): int
     {
-        $valeur = $this->parametreRepository->valeur('reservations_sans_commission');
+        return $this->entier('reservations_sans_commission');
+    }
 
-        if ($valeur === null || ! ctype_digit($valeur)) {
-            throw new RuntimeException('Parametre reservations_sans_commission absent ou invalide.');
+    /**
+     * Delai de reponse du proprietaire a une demande, en heures (regle 9).
+     * Fige dans chaque demande a sa creation.
+     */
+    public function delaiReponseHeures(): int
+    {
+        return $this->entier('delai_reponse_heures', minimum: 1);
+    }
+
+    /**
+     * Seuil du remboursement automatique, en heures avant le jour de remise
+     * a 00:00 (regle 10). Fige dans chaque demande a sa creation.
+     */
+    public function delaiAnnulationHeures(): int
+    {
+        return $this->entier('delai_annulation_heures');
+    }
+
+    /**
+     * Reglages publics, affiches sur le site (aucun parametre financier).
+     *
+     * @return array{delai_reponse_heures: int, delai_annulation_heures: int}
+     */
+    public function reglagesPublics(): array
+    {
+        return [
+            'delai_reponse_heures' => $this->delaiReponseHeures(),
+            'delai_annulation_heures' => $this->delaiAnnulationHeures(),
+        ];
+    }
+
+    /**
+     * @throws RuntimeException si le parametre est absent ou invalide
+     */
+    private function entier(string $cle, int $minimum = 0): int
+    {
+        $valeur = $this->parametreRepository->valeur($cle);
+
+        if ($valeur === null || ! ctype_digit($valeur) || (int) $valeur < $minimum) {
+            throw new RuntimeException("Parametre {$cle} absent ou invalide.");
         }
 
         return (int) $valeur;

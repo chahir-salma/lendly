@@ -144,6 +144,8 @@ class AnnonceSeeder extends Seeder
                 'taux_commission' => 0,
                 'montant_commission' => 0,
                 'statut' => StatutReservation::EnAttente,
+                'date_limite_reponse' => now()->addDay(),
+                'delai_annulation_heures' => 24,
                 'id_emprunteur' => $emprunteurDemo->id_utilisateur,
                 'id_annonce' => $annonceDuProprietaireDemo->id_annonce,
             ]);

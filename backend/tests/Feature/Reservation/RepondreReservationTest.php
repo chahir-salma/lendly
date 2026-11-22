@@ -9,6 +9,7 @@ use App\Models\Categorie;
 use App\Models\Reservation;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class RepondreReservationTest extends TestCase
@@ -45,12 +46,14 @@ class RepondreReservationTest extends TestCase
             'taux_commission' => 15,
             'montant_commission' => 3 * ($fin - $debut + 1),
             'statut' => $statut,
+            'date_limite_reponse' => now()->addDay(),
+            'delai_annulation_heures' => 24,
             'id_emprunteur' => Utilisateur::factory()->verifie()->create()->id_utilisateur,
             'id_annonce' => $this->annonce->id_annonce,
         ]);
 
         if ($creee !== null) {
-            $reservation->forceFill(['date_creation' => $creee])->save();
+            $reservation->forceFill(['date_creation' => $creee, 'date_limite_reponse' => Carbon::parse($creee)->addDay()])->save();
         }
 
         return $reservation->refresh();

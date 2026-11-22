@@ -36,9 +36,10 @@ class ReservationResource extends JsonResource
             'statut' => $this->statut,
             'date_creation' => $this->date_creation,
             // Regle de gestion 9 : le proprietaire doit repondre avant cette date.
-            'date_limite_reponse' => $this->statut === StatutReservation::EnAttente
-                ? $this->date_creation->copy()->addHours(config('lendly.delai_reponse_heures'))
-                : null,
+            'date_limite_reponse' => $this->statut === StatutReservation::EnAttente ? $this->date_limite_reponse : null,
+            // Regle de gestion 10 : annulation par l'emprunteur remboursee avant cette date.
+            'delai_annulation_heures' => $this->delai_annulation_heures,
+            'limite_annulation_remboursee' => $this->limiteAnnulationRemboursee(),
             'date_reponse' => $this->date_reponse,
             'date_annulation' => $this->date_annulation,
             'annulee_par' => $this->annulee_par,

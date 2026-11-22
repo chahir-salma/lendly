@@ -71,6 +71,8 @@ class DemanderReservationTest extends TestCase
             'taux_commission' => 15,
             'montant_commission' => 0,
             'statut' => StatutReservation::Acceptee,
+            'date_limite_reponse' => now()->addDay(),
+            'delai_annulation_heures' => 24,
             'id_emprunteur' => Utilisateur::factory()->verifie()->create()->id_utilisateur,
             'id_annonce' => $this->annonce->id_annonce,
         ]);

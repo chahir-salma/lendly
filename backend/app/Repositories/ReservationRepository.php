@@ -37,11 +37,11 @@ class ReservationRepository implements ReservationRepositoryInterface
             ->get();
     }
 
-    public function enAttenteCreeesAvant(\DateTimeInterface $limite): Collection
+    public function enAttenteEchues(\DateTimeInterface $maintenant): Collection
     {
         return Reservation::query()
             ->where('statut', StatutReservation::EnAttente->value)
-            ->where('date_creation', '<=', $limite)
+            ->where('date_limite_reponse', '<=', $maintenant)
             ->with('annonce')
             ->get();
     }

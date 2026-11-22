@@ -2,6 +2,7 @@ import { ArrowLeft, CalendarCheck, CalendarClock, MapPin, Pencil, ShieldCheck } 
 import { createElement, useEffect } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useAuth } from '../../../hooks/useAuth'
+import { useReglages } from '../../../hooks/useReglages'
 import { iconeCategorie } from '../../../lib/categories'
 import { CONTENEUR } from '../../../lib/miseEnPage'
 import { formaterMontant } from '../../../lib/prix'
@@ -95,6 +96,7 @@ export function DetailAnnonce() {
   const { id } = useParams<{ id: string }>()
   const location = useLocation()
   const { utilisateur } = useAuth()
+  const { data: reglages } = useReglages()
   const { data: annonce, isLoading, isError } = useAnnonce(Number(id))
 
   // Arrivee depuis le bouton "Reserver" d'une carte : on amene au calendrier
@@ -183,10 +185,12 @@ export function DetailAnnonce() {
               <ShieldCheck size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
               Membres à l’identité vérifiée
             </li>
-            <li className="flex items-start gap-3">
-              <CalendarClock size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-              Réponse du propriétaire sous 24 h
-            </li>
+            {reglages && (
+              <li className="flex items-start gap-3">
+                <CalendarClock size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                Réponse du propriétaire sous {reglages.delai_reponse_heures} h
+              </li>
+            )}
           </ul>
         </aside>
       </div>

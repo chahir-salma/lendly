@@ -136,6 +136,8 @@ class DisponibiliteTest extends TestCase
             'taux_commission' => 15,
             'montant_commission' => 3,
             'statut' => StatutReservation::Acceptee,
+            'date_limite_reponse' => now()->addDay(),
+            'delai_annulation_heures' => 24,
             'id_emprunteur' => Utilisateur::factory()->create()->id_utilisateur,
             'id_annonce' => $annonce->id_annonce,
         ]);

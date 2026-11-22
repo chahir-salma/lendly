@@ -18,6 +18,10 @@ export interface Reservation {
   date_creation: string
   /** Limite de reponse du proprietaire (demande en attente uniquement). */
   date_limite_reponse: string | null
+  /** Seuil d'annulation (en heures avant le jour de remise a 00:00), fige a la creation. */
+  delai_annulation_heures: number
+  /** Annulation par l'emprunteur remboursee automatiquement avant cette date. */
+  limite_annulation_remboursee: string
   date_reponse: string | null
   date_annulation: string | null
   annulee_par: Participant | null

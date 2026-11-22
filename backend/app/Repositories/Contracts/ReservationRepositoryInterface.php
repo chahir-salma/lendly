@@ -21,8 +21,8 @@ interface ReservationRepositoryInterface
      */
     public function enAttenteChevauchant(int $idAnnonce, string $dateDebut, string $dateFin, int $idExclu): Collection;
 
-    /** Demandes en attente creees avant la date limite donnee. */
-    public function enAttenteCreeesAvant(\DateTimeInterface $limite): Collection;
+    /** Demandes en attente dont la date limite de reponse est depassee. */
+    public function enAttenteEchues(\DateTimeInterface $maintenant): Collection;
 
     /**
      * Passe en masse les reservations d'un statut a un autre selon une

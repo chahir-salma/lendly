@@ -7,6 +7,7 @@ use App\Http\Controllers\CategorieController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DisponibiliteController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\ReglageController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\SecteurActiviteController;
 use App\Http\Controllers\VerificationIdentiteController;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::get('categories', [CategorieController::class, 'index']);
     Route::get('secteurs', [SecteurActiviteController::class, 'index']);
+    Route::get('reglages', [ReglageController::class, 'index']);
     Route::get('annonces', [AnnonceController::class, 'index']);
     Route::get('annonces/{annonce}', [AnnonceController::class, 'show']);
     Route::get('annonces/{annonce}/disponibilites', [DisponibiliteController::class, 'index']);
