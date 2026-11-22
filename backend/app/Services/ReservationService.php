@@ -35,6 +35,7 @@ class ReservationService
         private readonly NotificationService $notificationService,
         private readonly LitigeRepositoryInterface $litigeRepository,
         private readonly ParametreService $parametreService,
+        private readonly MessagerieService $messagerieService,
     ) {}
 
     /**
@@ -157,6 +158,9 @@ class ReservationService
                 'montant_commission' => $commission['montant_commission'],
             ]);
             $titre = $reservation->annonce->titre;
+
+            // L'adresse exacte apparait dans la conversation (message systeme).
+            $this->messagerieService->envoyerAdresseRemise($reservation);
 
             $this->notificationService->notifier(
                 $reservation->id_emprunteur,

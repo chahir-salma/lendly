@@ -97,7 +97,7 @@ Chaque dossier a ses propres dépendances (`composer` dans `backend/`, `npm` dan
 - **Annulation** : voir la règle de gestion 10 de `docs/base-de-donnees.md` (gratuite avant acceptation ; après acceptation, litige si moins de 24 h avant la remise ou si c'est le propriétaire qui annule).
 - **Location payante uniquement** : pas de prêt gratuit. Prix par jour obligatoire et > 0, fixé par le propriétaire. « Je prête » / « J'emprunte » est le vocabulaire du client (prêter = mettre en location). Toute réservation acceptée donne lieu à un paiement et à une commission (étape 6).
 - **Stockage** : Cloudflare R2 plutôt qu'AWS S3.
-- **Réglages métier** : dans la table `parametre` (`taux_commission`, `reservations_sans_commission`, `delai_reponse_heures`, `delai_annulation_heures`), gérés par le développeur, sans page d'administration pour l'instant. Jamais de réglage en dur dans le code. Une modification ne s'applique qu'aux réservations futures (valeurs figées dans la réservation).
+- **Réglages métier** : dans la table `parametre` (`taux_commission`, `reservations_sans_commission`, `delai_reponse_heures`, `delai_annulation_heures`, `delai_email_message_minutes`), gérés par le développeur, sans page d'administration pour l'instant. Jamais de réglage en dur dans le code. Une modification ne s'applique qu'aux réservations futures (valeurs figées dans la réservation).
 
 ## Commandes
 

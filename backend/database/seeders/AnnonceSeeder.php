@@ -6,7 +6,9 @@ use App\Enums\StatutAnnonce;
 use App\Enums\StatutReservation;
 use App\Models\Annonce;
 use App\Models\Categorie;
+use App\Models\Conversation;
 use App\Models\Disponibilite;
+use App\Models\Message;
 use App\Models\Photo;
 use App\Models\Reservation;
 use App\Models\Utilisateur;
@@ -149,6 +151,26 @@ class AnnonceSeeder extends Seeder
                 'id_emprunteur' => $emprunteurDemo->id_utilisateur,
                 'id_annonce' => $annonceDuProprietaireDemo->id_annonce,
             ]);
+
+            // Une conversation, pour tester la messagerie.
+            $conversation = Conversation::create([
+                'id_annonce' => $annonceDuProprietaireDemo->id_annonce,
+                'id_initiateur' => $emprunteurDemo->id_utilisateur,
+            ]);
+            $echanges = [
+                [$emprunteurDemo, 'Bonjour, l’objet est-il fourni avec ses accessoires ?', true],
+                [$proprietaireDemo, 'Bonjour ! Oui, tout est inclus, je vous montrerai à la remise.', true],
+                [$emprunteurDemo, 'Parfait, je viens de faire la demande de réservation. Merci !', false],
+            ];
+            foreach ($echanges as [$auteur, $contenu, $lu]) {
+                Message::create([
+                    'contenu' => $contenu,
+                    'est_systeme' => false,
+                    'lu_le' => $lu ? now() : null,
+                    'id_conversation' => $conversation->id_conversation,
+                    'id_expediteur' => $auteur->id_utilisateur,
+                ]);
+            }
         }
     }
 

@@ -35,6 +35,11 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(3)->by($request->ip());
         });
 
+        // Messagerie : limite l'envoi en rafale (spam).
+        RateLimiter::for('messages', function ($request) {
+            return Limit::perMinute(20)->by($request->user()?->id_utilisateur ?: $request->ip());
+        });
+
         // L'application est API-only : le lien envoye par e-mail doit pointer
         // vers la page de reinitialisation du frontend, pas vers une route web.
         ResetPassword::createUrlUsing(function ($notifiable, string $token) {

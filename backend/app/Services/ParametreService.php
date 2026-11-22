@@ -58,6 +58,15 @@ class ParametreService
     }
 
     /**
+     * Messagerie : delai avant l'e-mail groupe des messages restes non lus,
+     * en minutes.
+     */
+    public function delaiEmailMessageMinutes(): int
+    {
+        return $this->entier('delai_email_message_minutes', minimum: 1);
+    }
+
+    /**
      * Reglages publics, affiches sur le site (aucun parametre financier).
      *
      * @return array{delai_reponse_heures: int, delai_annulation_heures: int}

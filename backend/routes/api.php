@@ -5,6 +5,7 @@ use App\Http\Controllers\AnnoncePhotoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategorieController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\DisponibiliteController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfilController;
@@ -37,6 +38,15 @@ Route::prefix('v1')->group(function () {
         Route::get('notifications/non-lues', [NotificationController::class, 'nonLues']);
         Route::post('notifications/tout-lire', [NotificationController::class, 'toutMarquerLu']);
         Route::post('notifications/{notification}/lue', [NotificationController::class, 'marquerLue']);
+
+        Route::get('conversations', [ConversationController::class, 'index']);
+        Route::get('messages/non-lus', [ConversationController::class, 'nonLus']);
+        Route::get('annonces/{annonce}/conversation', [ConversationController::class, 'pourAnnonce']);
+        Route::post('annonces/{annonce}/conversations', [ConversationController::class, 'store'])->middleware('throttle:messages');
+        Route::get('conversations/{conversation}', [ConversationController::class, 'show']);
+        Route::get('conversations/{conversation}/messages', [ConversationController::class, 'messages']);
+        Route::post('conversations/{conversation}/messages', [ConversationController::class, 'envoyer'])->middleware('throttle:messages');
+        Route::post('conversations/{conversation}/lire', [ConversationController::class, 'lire']);
         Route::get('verification', [VerificationIdentiteController::class, 'show']);
         Route::post('verification', [VerificationIdentiteController::class, 'store'])->middleware('throttle:10,1');
         Route::put('profil', [ProfilController::class, 'update']);

@@ -114,8 +114,8 @@ Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurren
 
 - `conversation` ( **id_conversation**, date_creation, #id_initiateur → utilisateur, #id_annonce → annonce )
   - UNIQUE (id_annonce, id_initiateur). L'interlocuteur est le propriétaire de l'annonce.
-- `message` ( **id_message**, contenu, date_envoi, lu_le, #id_conversation → conversation, #id_expediteur → utilisateur )
-  - lu_le NULL tant que le message n'est pas lu.
+- `message` ( **id_message**, contenu, date_envoi, lu_le, est_systeme, #id_conversation → conversation, #id_expediteur → utilisateur )
+  - lu_le NULL tant que le message n'est pas lu. est_systeme : message automatique de la plateforme (adresse de remise envoyée à l'acceptation), au nom du propriétaire. Envoyer un message exige une identité vérifiée ; seuls les deux participants (initiateur et propriétaire de l'annonce) lisent la conversation. Si des messages restent non lus après `delai_email_message_minutes` (paramètre, 10 min), une seule notification et un seul e-mail les regroupent.
 - `notification` ( **id_notification**, type, titre, contenu, lien, lue, date_creation, #id_utilisateur → utilisateur )
   - type : reservation_demandee, reservation_acceptee, reservation_refusee, reservation_expiree, reservation_annulee, litige_ouvert, nouveau_message, identite_validee, dossier_a_completer. lien : page du site vers laquelle renvoie la notification (facultatif). Affichées dans la cloche du site ; certaines partent aussi par e-mail.
   - Affichée dans le site (cloche) et envoyée par e-mail.
@@ -127,7 +127,7 @@ Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurren
 - `litige` ( **id_litige**, motif, description, statut, resolution, date_ouverture, date_cloture, #id_reservation → reservation, #id_demandeur → utilisateur, #id_admin (nullable) → administrateur )
   - statut : ouvert, en_cours, resolu, clos. id_admin NULL tant que non pris en charge.
 - `parametre` ( **id_parametre**, cle, valeur, description )
-  - cle UNIQUE. Paramètres métier modifiables depuis le back-office, jamais codés en dur. Clés de départ : `taux_commission` = 15 (en %, valeur provisoire) ; `reservations_sans_commission` = 10 (offre de lancement, règle 11) ; `delai_reponse_heures` = 24 (règle 9) ; `delai_annulation_heures` = 24 (règle 10). Gérés par le développeur pour l'instant (pas de page d'administration). Une modification ne s'applique qu'aux réservations futures : les délais sont figés dans chaque réservation à sa création. Les délais sont exposés au site par `GET /api/v1/reglages`.
+  - cle UNIQUE. Paramètres métier modifiables depuis le back-office, jamais codés en dur. Clés de départ : `taux_commission` = 15 (en %, valeur provisoire) ; `reservations_sans_commission` = 10 (offre de lancement, règle 11) ; `delai_reponse_heures` = 24 (règle 9) ; `delai_annulation_heures` = 24 (règle 10) ; `delai_email_message_minutes` = 10 (e-mail groupé des messages non lus). Gérés par le développeur pour l'instant (pas de page d'administration). Une modification ne s'applique qu'aux réservations futures : les délais sont figés dans chaque réservation à sa création. Les délais sont exposés au site par `GET /api/v1/reglages`.
 - `ticket_support` ( **id_ticket**, sujet, message, statut, reponse, date_creation, date_reponse, #id_utilisateur → utilisateur, #id_admin (nullable) → administrateur )
   - statut : ouvert, en_cours, ferme. id_admin NULL tant que non traité.
 
