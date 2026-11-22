@@ -71,7 +71,7 @@ Chaque dossier a ses propres dépendances (`composer` dans `backend/`, `npm` dan
 2. Initialisation et authentification : projets, migrations, inscription (particulier / professionnel), connexion, profil (fait)
 3. Annonces : création, modification, photos (R2 + miniatures), catégories, recherche filtrée (catégorie, type, ville, distance, secteur) (fait ; reste à brancher les clés R2 quand le bucket sera créé)
 4. Réservation : disponibilités, demande, acceptation ou refus sous 24 h, expiration, annulation (fait)
-5. **Messagerie temps réel et notifications (site et e-mail)** (prochaine étape ; les notifications sont déjà enregistrées en base)
+5. **Messagerie temps réel et notifications (site et e-mail)** (en cours : adresse et position, délais dans `parametre`, cloche et e-mails faits ; restent la messagerie et le temps réel)
 6. Paiement, wallet et commissions
 7. KYC et back-office (utilisateurs, modération, KYC) (dépôt du dossier par l'utilisateur fait ; restent la validation et la consultation par l'administration, avec journal)
 8. Avis, badges, litiges, support, codes QR
@@ -109,6 +109,7 @@ Backend (depuis `backend/`) :
 - `php artisan annonce:publier {id}` : publier une annonce (provisoire, en attendant le back-office)
 - `php artisan utilisateur:verifier {email}` : marquer un utilisateur comme vérifié (provisoire : le dépôt du dossier existe, la validation par un administrateur arrive à l'étape 7)
 - `php artisan reservations:actualiser` : expire les demandes sans réponse (24 h) et passe les réservations en cours / terminées selon les dates (planifiée toutes les 5 minutes : en production, cron `* * * * * php artisan schedule:run`)
+- `php artisan queue:work` : traiter la file d'attente (e-mails de notification ; en local `MAIL_MAILER=log` les écrit dans `storage/logs`)
 - `php artisan photos:generer-variantes` : générer les miniatures manquantes (extension PHP GD requise)
 
 Frontend (depuis `frontend/`) :

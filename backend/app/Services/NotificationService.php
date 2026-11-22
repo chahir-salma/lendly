@@ -3,27 +3,34 @@
 namespace App\Services;
 
 use App\Enums\TypeNotification;
+use App\Mail\NotificationMail;
 use App\Models\Notification;
 use App\Models\Utilisateur;
 use App\Repositories\Contracts\NotificationRepositoryInterface;
+use App\Repositories\Contracts\UtilisateurRepositoryInterface;
 use Illuminate\Contracts\Pagination\Paginator;
+use Illuminate\Support\Facades\Mail;
 
 /**
- * Notifications des utilisateurs : enregistrees en base et affichees dans
- * la cloche du site.
+ * Notifications des utilisateurs : enregistrees en base, affichees dans
+ * la cloche du site et envoyees par e-mail (file d'attente, apres
+ * validation de la transaction).
  */
 class NotificationService
 {
     private const PAR_PAGE = 20;
 
-    public function __construct(private readonly NotificationRepositoryInterface $notificationRepository) {}
+    public function __construct(
+        private readonly NotificationRepositoryInterface $notificationRepository,
+        private readonly UtilisateurRepositoryInterface $utilisateurRepository,
+    ) {}
 
     /**
      * @param  string|null  $lien  page du site vers laquelle renvoie la notification
      */
     public function notifier(int $idUtilisateur, TypeNotification $type, string $titre, string $contenu, ?string $lien = null): Notification
     {
-        return $this->notificationRepository->create([
+        $notification = $this->notificationRepository->create([
             'type' => $type,
             'titre' => $titre,
             'contenu' => $contenu,
@@ -31,6 +38,22 @@ class NotificationService
             'lue' => false,
             'id_utilisateur' => $idUtilisateur,
         ]);
+
+        if ($type->envoyeParEmailImmediatement()) {
+            $this->envoyerParEmail($notification);
+        }
+
+        return $notification;
+    }
+
+    /** Envoie la notification par e-mail a son destinataire (file d'attente). */
+    public function envoyerParEmail(Notification $notification): void
+    {
+        $destinataire = $this->utilisateurRepository->findById($notification->id_utilisateur);
+
+        if ($destinataire?->email) {
+            Mail::to($destinataire->email)->queue(new NotificationMail($notification, $destinataire->prenom));
+        }
     }
 
     public function lister(Utilisateur $utilisateur): Paginator

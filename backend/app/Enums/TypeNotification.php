@@ -14,4 +14,13 @@ enum TypeNotification: string
     case NouveauMessage = 'nouveau_message';
     case IdentiteValidee = 'identite_validee';
     case DossierACompleter = 'dossier_a_completer';
+
+    /**
+     * Envoi immediat par e-mail en plus de la cloche. Les nouveaux messages
+     * font exception : un seul e-mail groupe, s'ils restent non lus.
+     */
+    public function envoyeParEmailImmediatement(): bool
+    {
+        return $this !== self::NouveauMessage;
+    }
 }
