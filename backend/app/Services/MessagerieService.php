@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Enums\TypeNotification;
+use App\Events\MessageEnvoye;
+use App\Events\MessagesLus;
 use App\Jobs\EnvoyerEmailMessagesNonLus;
 use App\Models\Annonce;
 use App\Models\Conversation;
@@ -53,6 +55,7 @@ class MessagerieService
 
         $message = $this->messageRepository->create([
             'contenu' => trim($contenu),
+            'date_envoi' => now(),
             'est_systeme' => false,
             'id_conversation' => $conversation->id_conversation,
             'id_expediteur' => $expediteur->id_utilisateur,
@@ -63,6 +66,8 @@ class MessagerieService
                 ->delay(now()->addMinutes($this->parametreService->delaiEmailMessageMinutes()))
                 ->afterCommit();
         }
+
+        MessageEnvoye::dispatch($message, $this->participants($conversation));
 
         return $message;
     }
@@ -87,12 +92,25 @@ class MessagerieService
         }
         $lignes[] = 'Convenez ici de l’heure de remise.';
 
-        return $this->messageRepository->create([
+        $message = $this->messageRepository->create([
             'contenu' => implode("\n", $lignes),
+            'date_envoi' => now(),
             'est_systeme' => true,
             'id_conversation' => $conversation->id_conversation,
             'id_expediteur' => $annonce->id_proprietaire,
         ]);
+
+        MessageEnvoye::dispatch($message, [$reservation->id_emprunteur, $annonce->id_proprietaire]);
+
+        return $message;
+    }
+
+    /**
+     * @return int[] initiateur et proprietaire de l'annonce
+     */
+    private function participants(Conversation $conversation): array
+    {
+        return [$conversation->id_initiateur, $conversation->idProprietaire()];
     }
 
     /**
@@ -144,7 +162,13 @@ class MessagerieService
 
     public function marquerLus(Conversation $conversation, Utilisateur $lecteur): int
     {
-        return $this->messageRepository->marquerLus($conversation->id_conversation, $lecteur->id_utilisateur);
+        $nombre = $this->messageRepository->marquerLus($conversation->id_conversation, $lecteur->id_utilisateur);
+
+        if ($nombre > 0) {
+            MessagesLus::dispatch($conversation->id_conversation, $lecteur->id_utilisateur, $this->participants($conversation));
+        }
+
+        return $nombre;
     }
 
     public function nombreNonLus(Utilisateur $utilisateur): int

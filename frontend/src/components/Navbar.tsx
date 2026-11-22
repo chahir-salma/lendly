@@ -7,6 +7,7 @@ import { useLogout } from '../features/auth/hooks/useLogout'
 import { useDemandesRecues } from '../features/reservations/hooks/useReservations'
 import { useAuth } from '../hooks/useAuth'
 import { useClicDehors } from '../hooks/useClicDehors'
+import { useTempsReel } from '../hooks/useTempsReel'
 import { iconeCategorie } from '../lib/categories'
 import { CONTENEUR } from '../lib/miseEnPage'
 import { Logo } from './Logo'
@@ -25,6 +26,8 @@ const classeItemMenu =
 
 export function Navbar() {
   const { utilisateur } = useAuth()
+  // Temps reel (messages, notifications) tant qu'un utilisateur est connecte.
+  useTempsReel(utilisateur?.id ?? null)
   const { data: demandesRecues } = useDemandesRecues(Boolean(utilisateur))
   const demandesATraiter = demandesRecues?.reservations.filter((demande) => demande.statut === 'en_attente').length ?? 0
   const { mutate: deconnecter } = useLogout()

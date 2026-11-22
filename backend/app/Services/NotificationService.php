@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\TypeNotification;
+use App\Events\NotificationCreee;
 use App\Mail\NotificationMail;
 use App\Models\Notification;
 use App\Models\Utilisateur;
@@ -38,6 +39,8 @@ class NotificationService
             'lue' => false,
             'id_utilisateur' => $idUtilisateur,
         ]);
+
+        NotificationCreee::dispatch($notification);
 
         if ($type->envoyeParEmailImmediatement()) {
             $this->envoyerParEmail($notification);

@@ -15,6 +15,7 @@ class Message extends Model
 
     protected $fillable = [
         'contenu',
+        'date_envoi',
         'lu_le',
         'est_systeme',
         'id_conversation',
