@@ -1,10 +1,17 @@
-import { BadgeCheck, CalendarDays, MapPin, Star } from 'lucide-react'
+import { BadgeCheck, CalendarDays, MapPin, MessageCircle, Star } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import type { ProprietaireAnnonce } from '../../../types/annonce'
 
 const formatMoisAnnee = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
 
 /** Carte d'identite publique du proprietaire sur la page de detail. */
-export function BlocProprietaire({ proprietaire }: { proprietaire: ProprietaireAnnonce }) {
+interface BlocProprietaireProps {
+  proprietaire: ProprietaireAnnonce
+  /** Lien "Contacter le proprietaire" (absent pour le proprietaire lui-meme). */
+  lienContact?: string
+}
+
+export function BlocProprietaire({ proprietaire, lienContact }: BlocProprietaireProps) {
   const nombreAvis = proprietaire.nombre_avis ?? 0
 
   return (
@@ -44,6 +51,15 @@ export function BlocProprietaire({ proprietaire }: { proprietaire: ProprietaireA
           </li>
         </ul>
       </div>
+      {lienContact && (
+        <Link
+          to={lienContact}
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border-2 border-primary px-5 font-bold text-primary no-underline transition hover:bg-navy hover:text-white"
+        >
+          <MessageCircle size={18} aria-hidden="true" />
+          Contacter le propriétaire
+        </Link>
+      )}
     </div>
   )
 }

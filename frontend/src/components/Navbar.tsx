@@ -1,7 +1,8 @@
 import { createElement, useCallback, useRef, useState } from 'react'
-import { ChevronDown, Menu, Search, X } from 'lucide-react'
+import { ChevronDown, Menu, MessageCircle, Search, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCategories } from '../features/annonces/hooks/useCategories'
+import { useNombreMessagesNonLus } from '../features/messagerie/hooks/useMessagerie'
 import { ClocheNotifications } from '../features/notifications/components/ClocheNotifications'
 import { useLogout } from '../features/auth/hooks/useLogout'
 import { useDemandesRecues } from '../features/reservations/hooks/useReservations'
@@ -30,6 +31,7 @@ export function Navbar() {
   useTempsReel(utilisateur?.id ?? null)
   const { data: demandesRecues } = useDemandesRecues(Boolean(utilisateur))
   const demandesATraiter = demandesRecues?.reservations.filter((demande) => demande.statut === 'en_attente').length ?? 0
+  const { data: messagesNonLus = 0 } = useNombreMessagesNonLus(Boolean(utilisateur))
   const { mutate: deconnecter } = useLogout()
   const { data: categories } = useCategories()
   const navigate = useNavigate()
@@ -150,6 +152,23 @@ export function Navbar() {
               >
                 Mettre une annonce
               </Link>
+              <Link
+                to="/messages"
+                aria-label={
+                  messagesNonLus > 0 ? `Messages, ${messagesNonLus} non lu${messagesNonLus > 1 ? 's' : ''}` : 'Messages'
+                }
+                className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-ink transition hover:bg-primary-light"
+              >
+                <MessageCircle size={22} aria-hidden="true" />
+                {messagesNonLus > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1 right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-cta px-1 text-[11px] font-bold text-white ring-2 ring-bg"
+                  >
+                    {messagesNonLus > 99 ? '99+' : messagesNonLus}
+                  </span>
+                )}
+              </Link>
               <ClocheNotifications />
               <div className="relative" ref={menuProfilRef}>
                 <button
@@ -195,6 +214,14 @@ export function Navbar() {
                     </Link>
                     <Link to="/mes-reservations" role="menuitem" onClick={fermerTout} className={classeItemMenu}>
                       Mes réservations
+                    </Link>
+                    <Link to="/messages" role="menuitem" onClick={fermerTout} className={classeItemMenu}>
+                      Messages
+                      {messagesNonLus > 0 && (
+                        <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-cta px-1.5 text-[11px] font-bold text-white">
+                          {messagesNonLus}
+                        </span>
+                      )}
                     </Link>
                     <Link to="/demandes-recues" role="menuitem" onClick={fermerTout} className={classeItemMenu}>
                       Demandes reçues

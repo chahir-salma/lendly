@@ -6,7 +6,7 @@ import { useReglages } from '../../../hooks/useReglages'
 import { iconeCategorie } from '../../../lib/categories'
 import { CONTENEUR } from '../../../lib/miseEnPage'
 import { formaterMontant } from '../../../lib/prix'
-import { lienReserver } from '../../../lib/reservation'
+import { lienContacter, lienReserver } from '../../../lib/reservation'
 import type { Annonce } from '../../../types/annonce'
 import { BlocProprietaire } from '../components/BlocProprietaire'
 import { CarteAnnonce } from '../components/CarteAnnonce'
@@ -162,7 +162,12 @@ export function DetailAnnonce() {
         <div className="flex min-w-0 flex-col gap-10">
           <GaleriePhotos photos={annonce.photos} titre={annonce.titre} />
 
-          {annonce.proprietaire && <BlocProprietaire proprietaire={annonce.proprietaire} />}
+          {annonce.proprietaire && (
+            <BlocProprietaire
+              proprietaire={annonce.proprietaire}
+              lienContact={estProprietaire ? undefined : lienContacter(annonce.id, utilisateur)}
+            />
+          )}
 
           <section aria-labelledby="description-titre">
             <h2 id="description-titre" className="mb-3 text-2xl font-bold">

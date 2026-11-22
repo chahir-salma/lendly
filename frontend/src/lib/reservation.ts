@@ -21,6 +21,24 @@ export function lienReserver(idAnnonce: number, utilisateur: Utilisateur | null 
   return pageAnnonce
 }
 
+/**
+ * Destination du bouton "Contacter le proprietaire" : meme parcours que
+ * "Reserver" (connexion, puis verification d'identite, puis messagerie).
+ */
+export function lienContacter(idAnnonce: number, utilisateur: Utilisateur | null | undefined): string {
+  const pageMessage = `/messages/nouveau?annonce=${idAnnonce}`
+
+  if (!utilisateur) {
+    return `/connexion?redirection=${encodeURIComponent(pageMessage)}`
+  }
+
+  if (utilisateur.statut_kyc !== 'verifie') {
+    return `/verification?retour=${encodeURIComponent(pageMessage)}`
+  }
+
+  return pageMessage
+}
+
 /** N'accepte qu'un chemin interne (evite les redirections vers un autre site). */
 export function redirectionSure(redirection: string | null): string | null {
   return redirection && redirection.startsWith('/') && !redirection.startsWith('//') ? redirection : null

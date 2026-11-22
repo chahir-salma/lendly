@@ -4,6 +4,8 @@ import { ProtectedRoute } from '../context/ProtectedRoute'
 import { CreerAnnonce } from '../features/annonces/pages/CreerAnnonce'
 import { DetailAnnonce } from '../features/annonces/pages/DetailAnnonce'
 import { MesAnnonces } from '../features/annonces/pages/MesAnnonces'
+import { Messagerie } from '../features/messagerie/pages/Messagerie'
+import { NouveauMessage } from '../features/messagerie/pages/NouveauMessage'
 import { ModifierAnnonce } from '../features/annonces/pages/ModifierAnnonce'
 import { Recherche } from '../features/annonces/pages/Recherche'
 import { Connexion } from '../features/auth/pages/Connexion'
@@ -93,6 +95,18 @@ export const router = createBrowserRouter([
           {
             path: '/mes-annonces',
             element: <MesAnnonces />,
+          },
+          {
+            path: '/messages',
+            element: <Messagerie />,
+          },
+          {
+            path: '/messages/nouveau',
+            element: <NouveauMessage />,
+          },
+          {
+            path: '/messages/:id',
+            element: <Messagerie />,
           },
         ],
       },

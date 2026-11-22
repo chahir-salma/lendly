@@ -49,7 +49,7 @@ export function Connexion() {
     >
       <h1 className="text-3xl font-bold sm:text-4xl">Connexion</h1>
       <p className="mt-2 mb-8 text-text-muted">
-        {redirection ? 'Connectez-vous pour continuer votre réservation.' : 'Heureux de vous revoir sur Lendly.'}
+        {redirection ? 'Connectez-vous pour continuer.' : 'Heureux de vous revoir sur Lendly.'}
       </p>
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <FormError message={error ? extraireMessageErreur(error) : null} />
