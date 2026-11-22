@@ -27,6 +27,9 @@ interface ReservationRepositoryInterface
      */
     public function enAttenteSurAnnonces(?int $idAnnonce = null, ?int $idProprietaire = null): Collection;
 
+    /** Demandes en attente envoyees par un emprunteur. */
+    public function enAttenteDeLEmprunteur(int $idEmprunteur): Collection;
+
     /** Demandes en attente dont la date limite de reponse est depassee. */
     public function enAttenteEchues(\DateTimeInterface $maintenant): Collection;
 

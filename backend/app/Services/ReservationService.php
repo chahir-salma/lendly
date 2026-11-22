@@ -247,6 +247,37 @@ class ReservationService
         return $this->refuserAutomatiquement($this->reservationRepository->enAttenteSurAnnonces(idProprietaire: $proprietaire->id_utilisateur));
     }
 
+    /**
+     * Compte bloque : ses demandes en attente en tant qu'emprunteur sont
+     * annulees automatiquement et les proprietaires prevenus (sans dire
+     * pourquoi). Ses reservations acceptees ou en cours ne changent pas.
+     *
+     * @return int nombre de demandes annulees
+     */
+    public function annulerDemandesDeLEmprunteur(Utilisateur $emprunteur): int
+    {
+        return DB::transaction(function () use ($emprunteur) {
+            $demandes = $this->reservationRepository->enAttenteDeLEmprunteur($emprunteur->id_utilisateur);
+
+            foreach ($demandes as $demande) {
+                // annulee_par reste vide : annulation par la plateforme.
+                $this->reservationRepository->update($demande, [
+                    'statut' => StatutReservation::Annulee,
+                    'date_annulation' => now(),
+                ]);
+                $this->notificationService->notifier(
+                    $demande->annonce->id_proprietaire,
+                    TypeNotification::ReservationAnnulee,
+                    'Demande annulée',
+                    "La demande pour « {$demande->annonce->titre} » du {$demande->date_debut->format('d/m/Y')} au {$demande->date_fin->format('d/m/Y')} a été annulée automatiquement : vous n’avez plus à y répondre.",
+                    '/demandes-recues',
+                );
+            }
+
+            return $demandes->count();
+        });
+    }
+
     private function refuserAutomatiquement(Collection $demandes): int
     {
         return DB::transaction(function () use ($demandes) {

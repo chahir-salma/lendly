@@ -89,6 +89,35 @@ class UtilisateursTest extends AdminTestCase
             && str_contains($mail->contenu, 'Annonces frauduleuses.'));
     }
 
+    public function test_le_blocage_annule_les_demandes_envoyees_par_l_utilisateur(): void
+    {
+        $this->connecter($this->administrateur(RoleAdmin::Support));
+        $emprunteur = Utilisateur::factory()->verifie()->create();
+        $creer = fn (StatutReservation $statut) => Reservation::create([
+            'date_debut' => today()->addDays(3)->toDateString(),
+            'date_fin' => today()->addDays(4)->toDateString(),
+            'nombre_jours' => 2,
+            'prix_total' => 40,
+            'taux_commission' => 0,
+            'montant_commission' => 0,
+            'statut' => $statut,
+            'date_limite_reponse' => now()->addDay(),
+            'delai_annulation_heures' => 24,
+            'id_emprunteur' => $emprunteur->id_utilisateur,
+            'id_annonce' => $this->annonce->id_annonce,
+        ]);
+        $enAttente = $creer(StatutReservation::EnAttente);
+        $acceptee = $creer(StatutReservation::Acceptee);
+
+        app(GestionUtilisateurService::class)->bloquer($emprunteur, 'Fraude.');
+
+        $enAttente->refresh();
+        $this->assertSame(StatutReservation::Annulee, $enAttente->statut);
+        $this->assertNull($enAttente->annulee_par);
+        $this->assertSame(StatutReservation::Acceptee, $acceptee->refresh()->statut);
+        $this->assertDatabaseHas('notification', ['id_utilisateur' => $this->proprietaire->id_utilisateur, 'type' => 'reservation_annulee']);
+    }
+
     public function test_le_motif_est_obligatoire(): void
     {
         $this->connecter($this->administrateur(RoleAdmin::Support));

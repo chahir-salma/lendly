@@ -18,8 +18,9 @@ use Illuminate\Validation\ValidationException;
  *
  * Pendant le blocage : connexion refusee et sessions fermees, annonces
  * masquees (sans changer leur statut), demandes en attente sur ses
- * annonces refusees automatiquement. Les reservations acceptees ou en
- * cours ne changent pas : l'administration les traite a la main.
+ * annonces refusees et demandes qu'il a envoyees annulees
+ * automatiquement. Les reservations acceptees ou en cours ne changent
+ * pas : l'administration les traite a la main.
  */
 class GestionUtilisateurService
 {
@@ -42,6 +43,7 @@ class GestionUtilisateurService
         return DB::transaction(function () use ($utilisateur, $motif) {
             $this->utilisateurRepository->update($utilisateur, ['statut_compte' => StatutCompte::Bloque]);
             $refusees = $this->reservationService->refuserDemandesDuProprietaire($utilisateur);
+            $annulees = $this->reservationService->annulerDemandesDeLEmprunteur($utilisateur);
 
             // Sessions du site fermees : la prochaine requete sera refusee.
             DB::table('sessions')->where('user_id', $utilisateur->id_utilisateur)->delete();
@@ -49,6 +51,7 @@ class GestionUtilisateurService
             $this->journal->enregistrer(ActionJournal::UtilisateurBloque, $utilisateur, [
                 'motif' => $motif,
                 'demandes_refusees' => $refusees,
+                'demandes_envoyees_annulees' => $annulees,
             ]);
 
             Mail::to($utilisateur->email)->queue(new MessageCompteMail(

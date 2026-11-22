@@ -48,6 +48,16 @@ class ReservationRepository implements ReservationRepositoryInterface
             ->get();
     }
 
+    public function enAttenteDeLEmprunteur(int $idEmprunteur): Collection
+    {
+        return Reservation::query()
+            ->where('statut', StatutReservation::EnAttente->value)
+            ->where('id_emprunteur', $idEmprunteur)
+            ->with('annonce')
+            ->lockForUpdate()
+            ->get();
+    }
+
     public function enAttenteEchues(\DateTimeInterface $maintenant): Collection
     {
         return Reservation::query()

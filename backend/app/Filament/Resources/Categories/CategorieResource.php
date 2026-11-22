@@ -80,7 +80,10 @@ class CategorieResource extends Resource
             TextInput::make('slug')->label('Identifiant dans l’adresse (slug)')->required()->maxLength(255)
                 ->unique(ignoreRecord: true)->alphaDash()
                 ->helperText('Généré à partir du nom. Le modifier change les liens existants vers cette catégorie.'),
-            Select::make('icone')->label('Icône')->options(IconeCategorie::options())->required(),
+            // Facultative : sans icone connue, le site affiche une icone par defaut.
+            Select::make('icone')->label('Icône (facultatif)')->options(IconeCategorie::options())
+                ->placeholder('Icône par défaut')
+                ->helperText('Sans icône, la catégorie s’affiche sur le site avec une icône par défaut.'),
             Textarea::make('description')->label('Description')->rows(3)->maxLength(500)->columnSpanFull(),
         ]);
     }
@@ -93,7 +96,8 @@ class CategorieResource extends Resource
                 TextColumn::make('nom')->label('Nom')->searchable()->sortable(),
                 TextColumn::make('slug')->label('Slug'),
                 TextColumn::make('icone')->label('Icône')
-                    ->formatStateUsing(fn (?string $state) => IconeCategorie::tryFrom((string) $state)?->libelle() ?? $state),
+                    ->formatStateUsing(fn (?string $state) => IconeCategorie::tryFrom((string) $state)?->libelle() ?? 'Icône par défaut')
+                    ->placeholder('Icône par défaut'),
                 TextColumn::make('annonces_count')->label('Annonces')->counts('annonces')->sortable(),
             ])
             ->recordActions([

@@ -78,6 +78,10 @@ Chaque dossier a ses propres dépendances (`composer` dans `backend/`, `npm` dan
 9. Landing page et pages légales (accueil, Comment ça marche, Notre histoire et Contact faits ; pages légales à faire)
 10. Recette, sécurité, mise en production
 
+## Mise en production (à prévoir)
+
+- Extensions PHP requises sur le serveur : `intl` (Filament) et `gd` (miniatures des photos).
+
 ## Options après le MVP
 
 - Notifications push du navigateur, SMS et WhatsApp : pas dans le MVP (pas d'application mobile). Le MVP garde la cloche du site et les e-mails.

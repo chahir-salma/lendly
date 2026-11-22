@@ -45,6 +45,18 @@ class CataloguesTest extends AdminTestCase
         $this->assertDatabaseHas('journal_admin', ['action' => ActionJournal::CategorieCreee->value, 'cible_id' => $categorie->id_categorie]);
     }
 
+    public function test_une_categorie_sans_icone_est_acceptee(): void
+    {
+        $this->connecter($this->administrateur(RoleAdmin::Moderateur));
+
+        Livewire::test(CreateCategorie::class)
+            ->fillForm(['nom' => 'Voyage', 'slug' => 'voyage', 'icone' => null])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('categorie', ['slug' => 'voyage', 'icone' => null]);
+    }
+
     public function test_l_icone_doit_etre_connue_du_site(): void
     {
         $this->connecter($this->administrateur(RoleAdmin::Moderateur));

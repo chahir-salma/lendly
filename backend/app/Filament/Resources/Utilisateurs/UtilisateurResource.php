@@ -96,7 +96,7 @@ class UtilisateurResource extends Resource
             ->color('danger')
             ->visible(fn (Utilisateur $record) => static::peutBloquer() && $record->statut_compte !== StatutCompte::Bloque)
             ->modalHeading('Bloquer ce compte')
-            ->modalDescription('Connexion refusée, annonces masquées et demandes en attente sur ses annonces refusées. Les réservations acceptées ou en cours ne changent pas : traitez-les à la main. L’utilisateur reçoit un e-mail avec le motif.')
+            ->modalDescription('Connexion refusée, annonces masquées, demandes en attente sur ses annonces refusées et demandes qu’il a envoyées annulées. Les réservations acceptées ou en cours ne changent pas : traitez-les à la main. L’utilisateur reçoit un e-mail avec le motif.')
             ->schema([
                 Textarea::make('motif')->label('Motif (envoyé à l’utilisateur)')->required()->maxLength(1000)->rows(3),
             ])
