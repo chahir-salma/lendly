@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Utilisateurs;
 
 use App\Enums\PermissionAdmin;
 use App\Enums\StatutCompte;
-use App\Enums\StatutKyc;
 use App\Filament\Concerns\AutorisationParPermission;
 use App\Filament\Resources\Utilisateurs\Pages\ListUtilisateurs;
 use App\Filament\Resources\Utilisateurs\Pages\ViewUtilisateur;
@@ -143,7 +142,12 @@ class UtilisateurResource extends Resource
                     ->color(fn ($state) => static::valeur($state) === StatutCompte::Bloque->value ? 'danger' : 'success')
                     ->formatStateUsing(fn ($state) => static::libellesStatutCompte()[static::valeur($state)] ?? static::valeur($state)),
                 TextEntry::make('statut_kyc')->label('Vérification d’identité')->badge()
-                    ->color(fn ($state) => static::valeur($state) === StatutKyc::Verifie->value ? 'success' : 'gray')
+                    ->color(fn ($state) => match (static::valeur($state)) {
+                        'verifie' => 'success',
+                        'a_completer' => 'warning',
+                        'en_attente' => 'info',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn ($state) => static::libellesStatutKyc()[static::valeur($state)] ?? static::valeur($state)),
                 TextEntry::make('annonces_count')->label('Annonces')->state(fn (Utilisateur $record) => $record->annonces()->count()),
                 TextEntry::make('reservations_count')->label('Réservations en tant qu’emprunteur')
@@ -166,7 +170,12 @@ class UtilisateurResource extends Resource
                     ->color(fn ($state) => static::valeur($state) === StatutCompte::Bloque->value ? 'danger' : 'success')
                     ->formatStateUsing(fn ($state) => static::libellesStatutCompte()[static::valeur($state)] ?? static::valeur($state)),
                 TextColumn::make('statut_kyc')->label('Identité')->badge()
-                    ->color(fn ($state) => static::valeur($state) === StatutKyc::Verifie->value ? 'success' : 'gray')
+                    ->color(fn ($state) => match (static::valeur($state)) {
+                        'verifie' => 'success',
+                        'a_completer' => 'warning',
+                        'en_attente' => 'info',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn ($state) => static::libellesStatutKyc()[static::valeur($state)] ?? static::valeur($state)),
                 TextColumn::make('date_inscription')->label('Inscrit le')->date('d/m/Y')->sortable(),
             ])

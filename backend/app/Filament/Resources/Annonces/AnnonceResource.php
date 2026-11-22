@@ -84,6 +84,17 @@ class AnnonceResource extends Resource
         return $etat instanceof BackedEnum ? (string) $etat->value : (string) $etat;
     }
 
+    /** Couleurs de statut communes au back-office (attente, valide, refus). */
+    public static function couleurStatut(mixed $etat): string
+    {
+        return match (static::valeur($etat)) {
+            'publiee' => 'success',
+            'refusee' => 'danger',
+            'en_moderation' => 'info',
+            default => 'gray',
+        };
+    }
+
     private static function photoPrincipale(Annonce $annonce): ?Photo
     {
         return $annonce->photos->firstWhere('est_principale', true) ?? $annonce->photos->first();
@@ -156,6 +167,7 @@ class AnnonceResource extends Resource
                 TextEntry::make('prix_par_jour')->label('Prix par jour')->money('MAD', locale: 'fr'),
                 TextEntry::make('ville')->label('Ville')->placeholder('—'),
                 TextEntry::make('statut')->label('Statut')->badge()
+                    ->color(fn ($state) => static::couleurStatut($state))
                     ->formatStateUsing(fn ($state) => static::libellesStatut()[static::valeur($state)] ?? static::valeur($state)),
                 TextEntry::make('motif_refus')->label('Motif du refus ou du retrait')->columnSpanFull()
                     ->visible(fn (Annonce $record) => filled($record->motif_refus)),
@@ -187,12 +199,7 @@ class AnnonceResource extends Resource
                 TextColumn::make('prix_par_jour')->label('Prix / jour')->money('MAD', locale: 'fr')->sortable(),
                 TextColumn::make('ville')->label('Ville')->toggleable(),
                 TextColumn::make('statut')->label('Statut')->badge()
-                    ->color(fn ($state) => match (static::valeur($state)) {
-                        'publiee' => 'success',
-                        'refusee' => 'danger',
-                        'en_moderation' => 'info',
-                        default => 'gray',
-                    })
+                    ->color(fn ($state) => static::couleurStatut($state))
                     ->formatStateUsing(fn ($state) => static::libellesStatut()[static::valeur($state)] ?? static::valeur($state)),
                 TextColumn::make('date_modification')->label('Dernière modification')->dateTime('d/m/Y H:i')->sortable()
                     ->placeholder('—'),

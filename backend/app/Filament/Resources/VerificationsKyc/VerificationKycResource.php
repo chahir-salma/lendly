@@ -81,6 +81,16 @@ class VerificationKycResource extends Resource
         return $etat instanceof BackedEnum ? (string) $etat->value : (string) $etat;
     }
 
+    /** Couleurs de statut communes au back-office (attente, valide, a completer). */
+    public static function couleurStatut(mixed $etat): string
+    {
+        return match (static::valeur($etat)) {
+            'verifie' => 'success',
+            'a_completer' => 'warning',
+            default => 'info',
+        };
+    }
+
     public static function peutDecider(VerificationKyc $dossier): bool
     {
         $administrateur = Filament::auth()->user();
@@ -138,6 +148,7 @@ class VerificationKycResource extends Resource
                     ->formatStateUsing(fn ($state) => UtilisateurResource::libellesTypeCompte()[static::valeur($state)] ?? static::valeur($state)),
                 TextEntry::make('date_soumission')->label('Déposé le')->dateTime('d/m/Y H:i'),
                 TextEntry::make('statut')->label('Statut')->badge()
+                    ->color(fn ($state) => static::couleurStatut($state))
                     ->formatStateUsing(fn ($state) => static::libellesStatut()[static::valeur($state)] ?? static::valeur($state)),
                 TextEntry::make('motif_a_completer')->label('Motif de la demande de compléments')->columnSpanFull()
                     ->visible(fn (VerificationKyc $record) => filled($record->motif_a_completer)),
@@ -182,11 +193,7 @@ class VerificationKycResource extends Resource
                 TextColumn::make('utilisateur.type_compte')->label('Type')
                     ->formatStateUsing(fn ($state) => UtilisateurResource::libellesTypeCompte()[static::valeur($state)] ?? static::valeur($state)),
                 TextColumn::make('statut')->label('Statut')->badge()
-                    ->color(fn ($state) => match (static::valeur($state)) {
-                        'verifie' => 'success',
-                        'a_completer' => 'warning',
-                        default => 'info',
-                    })
+                    ->color(fn ($state) => static::couleurStatut($state))
                     ->formatStateUsing(fn ($state) => static::libellesStatut()[static::valeur($state)] ?? static::valeur($state)),
                 TextColumn::make('date_soumission')->label('Déposé le')->dateTime('d/m/Y H:i')->sortable(),
                 TextColumn::make('admin.nom')->label('Traité par')->placeholder('—')->toggleable(),

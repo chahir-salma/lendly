@@ -1,0 +1,137 @@
+/*
+ * Theme Lendly du back-office (Filament), sans chaine de compilation :
+ * les couleurs viennent du panneau (AdminPanelProvider), cette feuille
+ * ajoute la typographie de la marque, l'accent corail et les finitions.
+ * Mode clair et mode sombre (classe .dark posee par Filament).
+ */
+:root {
+  --lendly-navy: #1e3a5f;
+  --lendly-corail: #f26a3d;
+  --lendly-corail-fonce: #c94a1f;
+  --lendly-fond: #f6f8fb;
+}
+
+.dark {
+  --lendly-fond: #0c1624;
+}
+
+/* ---------- Typographie : Baloo 2 pour les titres ---------- */
+.fi-header-heading,
+.fi-simple-header-heading,
+.fi-section-header-heading,
+.fi-modal-heading,
+.fi-wi-stats-overview-stat-value,
+.lendly-marque {
+  font-family: 'Baloo 2', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.fi-header-heading {
+  font-weight: 700;
+}
+
+.fi-wi-stats-overview-stat-value {
+  font-weight: 700;
+}
+
+/* ---------- Fond et cartes ---------- */
+.fi-body {
+  background-color: var(--lendly-fond);
+}
+
+.fi-section,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+  border-radius: 1.25rem;
+}
+
+.fi-wi-stats-overview-stat {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Liseré corail en haut des cartes de statistiques (touche d'accent). */
+.fi-wi-stats-overview-stat::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--lendly-corail), transparent 70%);
+}
+
+/* ---------- Barre laterale : element actif marque par le corail ---------- */
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+  position: relative;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn::before {
+  content: '';
+  position: absolute;
+  left: -0.5rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--lendly-corail);
+}
+
+/* ---------- Logo ---------- */
+.lendly-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--lendly-navy);
+  text-decoration: none;
+}
+
+.dark .lendly-logo {
+  color: #ffffff;
+}
+
+.lendly-logo svg {
+  height: 1.9rem;
+  width: 1.9rem;
+}
+
+.lendly-logo .lendly-marque {
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lendly-logo .lendly-suffixe {
+  margin-left: 0.15rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(30, 58, 95, 0.08);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dark .lendly-logo .lendly-suffixe {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- Connexion et double authentification ---------- */
+.fi-simple-layout {
+  background-color: var(--lendly-navy);
+  background-image:
+    radial-gradient(55% 60% at 90% 10%, rgba(242, 106, 61, 0.28), transparent 70%),
+    radial-gradient(45% 55% at 0% 100%, rgba(143, 179, 219, 0.18), transparent 70%),
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    22px 22px;
+}
+
+.fi-simple-main {
+  border-radius: 1.75rem;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.45);
+}
+
+.fi-simple-header-heading {
+  font-weight: 700;
+}

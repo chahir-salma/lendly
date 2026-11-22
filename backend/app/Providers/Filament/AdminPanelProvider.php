@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -11,6 +12,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -28,6 +30,13 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName('Lendly · Administration')
+            // Charte Lendly : logo (marine sur fond clair, blanc en mode
+            // sombre), favicon, polices de la marque hebergees dans le projet.
+            ->brandLogo(fn () => view('filament.logo'))
+            ->brandLogoHeight('2rem')
+            ->favicon(asset('favicon.svg'))
+            ->font('Plus Jakarta Sans', url: asset('css/lendly-polices.css'), provider: LocalFontProvider::class)
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<link rel="stylesheet" href="'.e(asset('css/lendly-admin.css')).'">')
             // Comptes separes des utilisateurs du site (table administrateur).
             ->authGuard('admin')
             ->login()
@@ -36,8 +45,29 @@ class AdminPanelProvider extends PanelProvider
             ->multiFactorAuthentication([
                 AppAuthentication::make()->recoverable()->brandName('Lendly'),
             ], isRequired: true)
+            // Couleurs de statut alignees sur celles du site (pastilles).
             ->colors([
-                'primary' => Color::hex('#1E3A5F'),
+                // Palette marine definie a la main : Filament peint ses boutons
+                // avec la nuance 600, qui doit etre le marine de la marque
+                // (texte blanc, contraste 11.5:1). En mode sombre, liens et
+                // icones utilisent la nuance 400.
+                'primary' => [
+                    50 => '#eef3f9',
+                    100 => '#dbe5f1',
+                    200 => '#bccde3',
+                    300 => '#9db8da',
+                    400 => '#7ea4d4',
+                    500 => '#2a4f7d',
+                    600 => '#1e3a5f',
+                    700 => '#172e4c',
+                    800 => '#12243b',
+                    900 => '#0d1a2b',
+                    950 => '#08111d',
+                ],
+                'gray' => Color::Slate,
+                'success' => Color::hex('#176B47'),
+                'warning' => Color::hex('#B7791F'),
+                'info' => Color::hex('#1F6A99'),
                 'danger' => Color::hex('#B3261E'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
