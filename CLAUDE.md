@@ -78,6 +78,10 @@ Chaque dossier a ses propres dépendances (`composer` dans `backend/`, `npm` dan
 9. Landing page et pages légales (accueil, Comment ça marche, Notre histoire et Contact faits ; pages légales à faire)
 10. Recette, sécurité, mise en production
 
+## Options après le MVP
+
+- Notifications push du navigateur, SMS et WhatsApp : pas dans le MVP (pas d'application mobile). Le MVP garde la cloche du site et les e-mails.
+
 ## Décisions ouvertes (demander avant de trancher)
 
 - Front : React classique (Vite) ou Next.js, selon l'importance du référencement (SEO) des annonces publiques

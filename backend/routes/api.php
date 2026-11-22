@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategorieController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DisponibiliteController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ReglageController;
 use App\Http\Controllers\ReservationController;
@@ -31,6 +32,11 @@ Route::prefix('v1')->group(function () {
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('profil', [ProfilController::class, 'show']);
+
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::get('notifications/non-lues', [NotificationController::class, 'nonLues']);
+        Route::post('notifications/tout-lire', [NotificationController::class, 'toutMarquerLu']);
+        Route::post('notifications/{notification}/lue', [NotificationController::class, 'marquerLue']);
         Route::get('verification', [VerificationIdentiteController::class, 'show']);
         Route::post('verification', [VerificationIdentiteController::class, 'store'])->middleware('throttle:10,1');
         Route::put('profil', [ProfilController::class, 'update']);

@@ -58,3 +58,23 @@ const formatDateHeure = new Intl.DateTimeFormat('fr-FR', {
 export function formaterDateHeure(horodatage: string): string {
   return formatDateHeure.format(new Date(horodatage))
 }
+
+const formatRelatif = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' })
+
+/** "il y a 5 minutes", "hier"... a partir d'un horodatage ISO de l'API. */
+export function formaterIlYa(horodatage: string, maintenant = Date.now()): string {
+  const secondes = Math.round((new Date(horodatage).getTime() - maintenant) / 1000)
+  const paliers: [Intl.RelativeTimeFormatUnit, number][] = [
+    ['day', 86_400],
+    ['hour', 3_600],
+    ['minute', 60],
+  ]
+
+  for (const [unite, duree] of paliers) {
+    if (Math.abs(secondes) >= duree) {
+      return formatRelatif.format(Math.round(secondes / duree), unite)
+    }
+  }
+
+  return 'à l’instant'
+}

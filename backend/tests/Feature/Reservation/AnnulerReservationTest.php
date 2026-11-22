@@ -146,7 +146,7 @@ class AnnulerReservationTest extends TestCase
             'id_reservation' => $reservation->id_reservation,
             'id_demandeur' => $this->proprietaire->id_utilisateur,
         ]);
-        $this->assertDatabaseHas('notification', ['id_utilisateur' => $this->emprunteur->id_utilisateur, 'type' => 'reservation_annulee']);
+        $this->assertDatabaseHas('notification', ['id_utilisateur' => $this->emprunteur->id_utilisateur, 'type' => 'litige_ouvert', 'lien' => '/mes-reservations']);
     }
 
     public function test_un_tiers_ne_peut_pas_annuler(): void

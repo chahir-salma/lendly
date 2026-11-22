@@ -116,7 +116,8 @@ Lecture : la cardinalité écrite à côté d'une entité dit combien d'occurren
   - UNIQUE (id_annonce, id_initiateur). L'interlocuteur est le propriétaire de l'annonce.
 - `message` ( **id_message**, contenu, date_envoi, lu_le, #id_conversation → conversation, #id_expediteur → utilisateur )
   - lu_le NULL tant que le message n'est pas lu.
-- `notification` ( **id_notification**, type, titre, contenu, lue, date_creation, #id_utilisateur → utilisateur )
+- `notification` ( **id_notification**, type, titre, contenu, lien, lue, date_creation, #id_utilisateur → utilisateur )
+  - type : reservation_demandee, reservation_acceptee, reservation_refusee, reservation_expiree, reservation_annulee, litige_ouvert, nouveau_message, identite_validee, dossier_a_completer. lien : page du site vers laquelle renvoie la notification (facultatif). Affichées dans la cloche du site ; certaines partent aussi par e-mail.
   - Affichée dans le site (cloche) et envoyée par e-mail.
 
 ### Avis, litiges et support

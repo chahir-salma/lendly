@@ -2,6 +2,7 @@ import { createElement, useCallback, useRef, useState } from 'react'
 import { ChevronDown, Menu, Search, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCategories } from '../features/annonces/hooks/useCategories'
+import { ClocheNotifications } from '../features/notifications/components/ClocheNotifications'
 import { useLogout } from '../features/auth/hooks/useLogout'
 import { useDemandesRecues } from '../features/reservations/hooks/useReservations'
 import { useAuth } from '../hooks/useAuth'
@@ -146,6 +147,7 @@ export function Navbar() {
               >
                 Mettre une annonce
               </Link>
+              <ClocheNotifications />
               <div className="relative" ref={menuProfilRef}>
                 <button
                   type="button"

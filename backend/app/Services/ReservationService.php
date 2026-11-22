@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\Participant;
 use App\Enums\StatutLitige;
 use App\Enums\StatutReservation;
+use App\Enums\TypeNotification;
 use App\Models\Annonce;
 use App\Models\Reservation;
 use App\Models\Utilisateur;
@@ -98,10 +99,11 @@ class ReservationService
 
             $this->notificationService->notifier(
                 $annonce->id_proprietaire,
-                'reservation_demandee',
+                TypeNotification::ReservationDemandee,
                 'Nouvelle demande de réservation',
                 "{$emprunteur->prenom} souhaite réserver « {$annonce->titre} » du {$debut->format('d/m/Y')} au {$fin->format('d/m/Y')}. "
                     ."Vous avez {$delaiReponse} h pour répondre.",
+                '/demandes-recues',
             );
 
             return $reservation;
@@ -158,9 +160,10 @@ class ReservationService
 
             $this->notificationService->notifier(
                 $reservation->id_emprunteur,
-                'reservation_acceptee',
+                TypeNotification::ReservationAcceptee,
                 'Demande acceptée',
                 "Votre demande pour « {$titre} » du {$reservation->date_debut->format('d/m/Y')} au {$reservation->date_fin->format('d/m/Y')} a été acceptée.",
+                '/mes-reservations',
             );
 
             foreach ($this->reservationRepository->enAttenteChevauchant($reservation->id_annonce, $dateDebut, $dateFin, $reservation->id_reservation) as $concurrente) {
@@ -170,9 +173,10 @@ class ReservationService
                 ]);
                 $this->notificationService->notifier(
                     $concurrente->id_emprunteur,
-                    'reservation_refusee',
+                    TypeNotification::ReservationRefusee,
                     'Demande refusée',
                     "« {$titre} » a été réservé par un autre membre sur ces dates. Votre demande du {$concurrente->date_debut->format('d/m/Y')} au {$concurrente->date_fin->format('d/m/Y')} est refusée.",
+                    '/mes-reservations',
                 );
             }
 
@@ -203,9 +207,10 @@ class ReservationService
 
             $this->notificationService->notifier(
                 $reservation->id_emprunteur,
-                'reservation_refusee',
+                TypeNotification::ReservationRefusee,
                 'Demande refusée',
                 "Votre demande pour « {$reservation->annonce->titre} » du {$reservation->date_debut->format('d/m/Y')} au {$reservation->date_fin->format('d/m/Y')} a été refusée.",
+                '/mes-reservations',
             );
 
             return $reservation;
@@ -228,9 +233,10 @@ class ReservationService
             $this->reservationRepository->update($demande, ['statut' => StatutReservation::Expiree]);
             $this->notificationService->notifier(
                 $demande->id_emprunteur,
-                'reservation_expiree',
+                TypeNotification::ReservationExpiree,
                 'Demande expirée',
                 "Le propriétaire n’a pas répondu à temps à votre demande pour « {$demande->annonce->titre} ». Ce n’est pas un refus : vous pouvez refaire une demande.",
+                '/mes-reservations',
             );
         }
 
@@ -304,7 +310,7 @@ class ReservationService
             if ($consequence === 'litige') {
                 $this->litigeRepository->create([
                     'motif' => $parEmprunteur
-                        ? 'Annulation par l’emprunteur moins de 24 h avant la remise'
+                        ? "Annulation par l’emprunteur moins de {$reservation->delai_annulation_heures} h avant la remise"
                         : 'Annulation par le propriétaire après acceptation',
                     'description' => 'Litige ouvert automatiquement à l’annulation (règle de gestion 10).',
                     'statut' => StatutLitige::Ouvert,
@@ -317,11 +323,13 @@ class ReservationService
             $periode = "du {$reservation->date_debut->format('d/m/Y')} au {$reservation->date_fin->format('d/m/Y')}";
             $suite = $consequence === 'litige' ? ' Un litige a été ouvert : notre équipe va vous contacter.' : '';
 
+            $litige = $consequence === 'litige';
             $this->notificationService->notifier(
                 $parEmprunteur ? $reservation->annonce->id_proprietaire : $reservation->id_emprunteur,
-                'reservation_annulee',
-                'Réservation annulée',
+                $litige ? TypeNotification::LitigeOuvert : TypeNotification::ReservationAnnulee,
+                $litige ? 'Réservation annulée : litige ouvert' : 'Réservation annulée',
                 ($parEmprunteur ? 'L’emprunteur' : 'Le propriétaire')." a annulé la réservation de « {$titre} » {$periode}.".$suite,
+                $parEmprunteur ? '/demandes-recues' : '/mes-reservations',
             );
 
             return ['reservation' => $reservation, 'consequence' => $consequence];
