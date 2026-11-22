@@ -24,7 +24,7 @@ interface BarreRechercheProps {
 /*
  * Container queries : la barre reste horizontale des que son conteneur
  * atteint 32rem (colonne du hero comprise). Entre 32 et 48rem, version
- * compacte : pastilles d'icone masquees, boutons reduits a leur icone. En
+ * compacte : pastilles plus petites, boutons reduits a leur icone. En
  * dessous (telephone), les champs s'empilent pour rester lisibles.
  */
 const classeSegment =
@@ -35,7 +35,7 @@ const classeSaisie =
 
 function PastilleIcone({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-light text-cta @lg:hidden @3xl:inline-flex">
+    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-light text-cta @lg:h-8 @lg:w-8 @3xl:h-9 @3xl:w-9">
       {children}
     </span>
   )
@@ -72,7 +72,7 @@ export function BarreRecherche({
         role="search"
         aria-label="Rechercher une annonce"
         onSubmit={soumettre}
-        className="grid grid-cols-2 gap-1 rounded-3xl bg-bg p-2 text-left shadow-float @lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto_auto] @lg:items-center @lg:rounded-full"
+        className="grid grid-cols-2 gap-1 rounded-3xl bg-bg p-2 text-left shadow-float @lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto_auto] @lg:items-center @lg:rounded-full @3xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto_auto]"
       >
         <label className={classeSegment}>
           <PastilleIcone>

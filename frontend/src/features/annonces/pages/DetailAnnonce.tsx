@@ -11,6 +11,7 @@ import {
   Tag,
 } from 'lucide-react'
 import { createElement, useEffect } from 'react'
+import type { ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { Badge, ChargementLendly, EmptyState, ErrorState, classesBouton } from '../../../components/ui'
 import { useAuth } from '../../../hooks/useAuth'
@@ -28,6 +29,16 @@ import { GaleriePhotos } from '../components/GaleriePhotos'
 import { SectionLocalisation } from '../components/SectionLocalisation'
 import { useAnnonce } from '../hooks/useAnnonce'
 import { useSuggestions } from '../hooks/useSuggestions'
+
+/** Titre de section de la page de detail, avec un court trait corail. */
+function TitreSection({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <h2 id={id} className="mb-5 flex items-center gap-3 text-2xl font-bold sm:text-3xl">
+      <span aria-hidden="true" className="h-6 w-1.5 rounded-full bg-accent" />
+      {children}
+    </h2>
+  )
+}
 
 function allerAuCalendrier() {
   document.getElementById('reserver')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -186,69 +197,51 @@ export function DetailAnnonce() {
         </ol>
       </nav>
 
-      <header className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="text-3xl leading-tight font-bold text-balance sm:text-5xl">{annonce.titre}</h1>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-base">
+      <header className="mb-8">
+        <h1 className="text-3xl leading-tight font-bold text-balance sm:text-5xl">{annonce.titre}</h1>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-base">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+            <MapPin size={18} className="text-cta" aria-hidden="true" />
+            {annonce.ville ?? 'Ville non précisée'}
+          </span>
+          {annonce.proprietaire &&
+          (annonce.proprietaire.nombre_avis ?? 0) > 0 &&
+          annonce.proprietaire.note_moyenne != null ? (
             <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
-              <MapPin size={18} className="text-cta" aria-hidden="true" />
-              {annonce.ville ?? 'Ville non précisée'}
+              <Star size={17} className="fill-accent text-accent" aria-hidden="true" />
+              {annonce.proprietaire.note_moyenne.toLocaleString('fr-FR')}
+              <span className="font-medium text-text-muted">· {annonce.proprietaire.nombre_avis} avis</span>
             </span>
-            {annonce.proprietaire &&
-            (annonce.proprietaire.nombre_avis ?? 0) > 0 &&
-            annonce.proprietaire.note_moyenne != null ? (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
-                <Star size={17} className="fill-accent text-accent" aria-hidden="true" />
-                {annonce.proprietaire.note_moyenne.toLocaleString('fr-FR')}
-                <span className="font-medium text-text-muted">· {annonce.proprietaire.nombre_avis} avis</span>
-              </span>
-            ) : (
-              <Badge ton="accent" taille="md">
-                Nouveau
-              </Badge>
-            )}
-            {annonce.proprietaire?.verifie && (
-              <Badge ton="primary" taille="md" icone={<BadgeCheck size={15} aria-hidden="true" />}>
-                Propriétaire vérifié
-              </Badge>
-            )}
-          </div>
+          ) : (
+            <Badge ton="accent" taille="md">
+              Nouveau
+            </Badge>
+          )}
+          {annonce.proprietaire?.verifie && (
+            <Badge ton="primary" taille="md" icone={<BadgeCheck size={15} aria-hidden="true" />}>
+              Propriétaire vérifié
+            </Badge>
+          )}
         </div>
-        <p className="hidden shrink-0 lg:block">
-          <span className="font-display text-4xl font-bold text-ink">{formaterMontant(annonce.prix_par_jour)}</span>
-          <span className="text-text-muted"> / jour</span>
-        </p>
       </header>
 
-      {/* Galerie en grand, sur toute la largeur. */}
-      <GaleriePhotos photos={annonce.photos} titre={annonce.titre} />
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-14">
+        <div className="flex min-w-0 flex-col gap-10">
+          <GaleriePhotos photos={annonce.photos} titre={annonce.titre} />
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-16">
-        <div className="flex min-w-0 flex-col gap-12">
           {/* Reperes rapides */}
           <ul className="grid gap-3 sm:grid-cols-3">
             {[
-              {
-                icone: Tag,
-                libelle: 'Prix',
-                valeur: `${formaterMontant(annonce.prix_par_jour)} / jour`,
-              },
-              {
-                icone: iconeCategorie(annonce.categorie),
-                libelle: 'Catégorie',
-                valeur: annonce.categorie.nom,
-              },
+              { icone: Tag, libelle: 'Prix', valeur: `${formaterMontant(annonce.prix_par_jour)} / jour` },
+              { icone: iconeCategorie(annonce.categorie), libelle: 'Catégorie', valeur: annonce.categorie.nom },
               {
                 icone: reglages ? CalendarClock : ShieldCheck,
                 libelle: reglages ? 'Réponse' : 'Membres',
                 valeur: reglages ? `Sous ${reglages.delai_reponse_heures} h` : 'Identité vérifiée',
               },
             ].map(({ icone, libelle, valeur }) => (
-              <li
-                key={libelle}
-                className="flex items-center gap-3 rounded-2xl border border-border bg-bg p-4 shadow-soft"
-              >
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary">
+              <li key={libelle} className="flex items-center gap-3 rounded-2xl bg-bg-subtle p-4 ring-1 ring-border">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-light text-cta">
                   {createElement(icone, { size: 20, 'aria-hidden': true })}
                 </span>
                 <span className="min-w-0">
@@ -259,18 +252,14 @@ export function DetailAnnonce() {
             ))}
           </ul>
 
-          <section aria-labelledby="description-titre">
-            <h2 id="description-titre" className="mb-4 text-2xl font-bold sm:text-3xl">
-              À propos de cet objet
-            </h2>
+          <section aria-labelledby="description-titre" className="border-t border-border pt-10">
+            <TitreSection id="description-titre">À propos de cet objet</TitreSection>
             <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line text-text">{annonce.description}</p>
           </section>
 
           {annonce.proprietaire && (
-            <section aria-labelledby="proprietaire-titre">
-              <h2 id="proprietaire-titre" className="mb-4 text-2xl font-bold sm:text-3xl">
-                Votre propriétaire
-              </h2>
+            <section aria-labelledby="proprietaire-titre" className="border-t border-border pt-10">
+              <TitreSection id="proprietaire-titre">Votre propriétaire</TitreSection>
               <BlocProprietaire
                 proprietaire={annonce.proprietaire}
                 lienContact={estProprietaire ? undefined : lienContacter(annonce.id, utilisateur)}
@@ -278,7 +267,9 @@ export function DetailAnnonce() {
             </section>
           )}
 
-          <SectionLocalisation ville={annonce.ville} latitude={annonce.latitude} longitude={annonce.longitude} />
+          <div className="border-t border-border pt-10">
+            <SectionLocalisation ville={annonce.ville} latitude={annonce.latitude} longitude={annonce.longitude} />
+          </div>
         </div>
 
         <aside
@@ -294,12 +285,12 @@ export function DetailAnnonce() {
 
           <ul className="mt-6 space-y-3 border-t border-border pt-6 text-sm text-text">
             <li className="flex items-start gap-3">
-              <ShieldCheck size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+              <ShieldCheck size={18} className="mt-0.5 shrink-0 text-cta" aria-hidden="true" />
               Membres à l’identité vérifiée
             </li>
             {reglages && (
               <li className="flex items-start gap-3">
-                <CalendarClock size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                <CalendarClock size={18} className="mt-0.5 shrink-0 text-cta" aria-hidden="true" />
                 Réponse du propriétaire sous {reglages.delai_reponse_heures} h
               </li>
             )}

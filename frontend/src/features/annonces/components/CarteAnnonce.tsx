@@ -129,7 +129,7 @@ export function CarteAnnonce({ annonce, avecReservation = false, className }: Ca
           ) : (
             <Link
               to={lienReserver(annonce.id, utilisateur)}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-primary text-sm font-bold text-primary no-underline transition hover:border-navy hover:bg-navy hover:text-white"
+              className={classesBouton({ taille: 'sm', pleineLargeur: true })}
             >
               <CalendarCheck size={16} aria-hidden="true" />
               Réserver

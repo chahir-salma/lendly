@@ -30,7 +30,7 @@ export function GaleriePhotos({ photos, titre }: GaleriePhotosProps) {
 
   if (triees.length === 0) {
     return (
-      <div className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-3xl bg-surface text-text-muted sm:aspect-[16/9] lg:aspect-[21/9]">
+      <div className="flex aspect-[16/10] flex-col items-center justify-center gap-2 rounded-3xl bg-surface text-text-muted">
         <ImageOff size={40} strokeWidth={1.5} aria-hidden="true" />
         Pas de photo
       </div>
@@ -52,7 +52,7 @@ export function GaleriePhotos({ photos, titre }: GaleriePhotosProps) {
               key={photo.id}
               src={photo.url_moyenne}
               alt={triees.length > 1 ? `${titre} (photo ${index + 1} sur ${triees.length})` : titre}
-              className="aspect-[4/3] w-full shrink-0 snap-center object-cover sm:aspect-[16/9] lg:aspect-[21/9]"
+              className="aspect-[16/10] w-full shrink-0 snap-center object-cover"
               loading={index === 0 ? 'eager' : 'lazy'}
             />
           ))}

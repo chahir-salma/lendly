@@ -23,7 +23,8 @@ export function SectionLocalisation({ ville, latitude, longitude }: SectionLocal
 
   return (
     <section aria-labelledby="localisation-titre">
-      <h2 id="localisation-titre" className="mb-4 text-2xl font-bold sm:text-3xl">
+      <h2 id="localisation-titre" className="mb-5 flex items-center gap-3 text-2xl font-bold sm:text-3xl">
+        <span aria-hidden="true" className="h-6 w-1.5 rounded-full bg-accent" />
         Où se trouve l’objet
       </h2>
       {carte && (
