@@ -22,19 +22,20 @@ interface BarreRechercheProps {
 }
 
 /*
- * Container queries : la barre s'adapte a la largeur de son conteneur.
- * Etroite (colonne du hero, mobile) : champs empiles. A partir de 48rem :
- * une seule ligne, "Autour de moi" reduit a une icone.
+ * Container queries : la barre reste horizontale des que son conteneur
+ * atteint 32rem (colonne du hero comprise). Entre 32 et 48rem, version
+ * compacte : pastilles d'icone masquees, boutons reduits a leur icone. En
+ * dessous (telephone), les champs s'empilent pour rester lisibles.
  */
 const classeSegment =
-  'group col-span-2 flex min-h-14 min-w-0 items-center gap-3 rounded-2xl px-3 transition focus-within:bg-surface hover:bg-surface @3xl:col-span-1 @3xl:rounded-full @3xl:px-4'
+  'group col-span-2 flex min-h-14 min-w-0 items-center gap-3 rounded-2xl px-3 transition focus-within:bg-surface hover:bg-surface @lg:col-span-1 @lg:rounded-full @lg:px-4 @lg:gap-2'
 const classeLibelle = 'block text-[0.65rem] leading-none font-bold tracking-[0.1em] text-ink uppercase'
 const classeSaisie =
   'mt-1 w-full truncate border-none bg-transparent p-0 text-sm font-medium text-text placeholder:text-text-muted focus:outline-none'
 
 function PastilleIcone({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-light text-cta">
+    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-light text-cta @lg:hidden @3xl:inline-flex">
       {children}
     </span>
   )
@@ -71,7 +72,7 @@ export function BarreRecherche({
         role="search"
         aria-label="Rechercher une annonce"
         onSubmit={soumettre}
-        className="grid grid-cols-2 gap-1 rounded-3xl bg-bg p-2 text-left shadow-float @3xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto_auto] @3xl:items-center @3xl:rounded-full"
+        className="grid grid-cols-2 gap-1 rounded-3xl bg-bg p-2 text-left shadow-float @lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto_auto] @lg:items-center @lg:rounded-full"
       >
         <label className={classeSegment}>
           <PastilleIcone>
@@ -99,7 +100,7 @@ export function BarreRecherche({
         <label
           className={cx(
             classeSegment,
-            '@3xl:relative @3xl:before:absolute @3xl:before:inset-y-3 @3xl:before:-left-0.5 @3xl:before:w-px @3xl:before:bg-border',
+            '@lg:relative @lg:before:absolute @lg:before:inset-y-3 @lg:before:-left-0.5 @lg:before:w-px @lg:before:bg-border',
           )}
         >
           <PastilleIcone>
@@ -130,7 +131,7 @@ export function BarreRecherche({
           aria-pressed={autourDeMoi}
           title="Autour de moi"
           className={cx(
-            'inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition disabled:opacity-60 @3xl:h-12 @3xl:w-12 @3xl:rounded-full @3xl:px-0',
+            'inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition disabled:opacity-60 @lg:h-12 @lg:w-12 @lg:rounded-full @lg:px-0',
             autourDeMoi ? 'bg-primary-light text-primary' : 'text-ink hover:bg-surface',
           )}
         >
@@ -139,15 +140,15 @@ export function BarreRecherche({
           ) : (
             <LocateFixed size={18} aria-hidden="true" />
           )}
-          <span className="@3xl:sr-only">{localisationEnCours ? 'Localisation…' : 'Autour de moi'}</span>
+          <span className="@lg:sr-only">{localisationEnCours ? 'Localisation…' : 'Autour de moi'}</span>
         </button>
 
         <button
           type="submit"
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-cta px-6 text-sm font-bold text-white shadow-soft transition hover:bg-cta-hover @3xl:rounded-full"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-cta px-6 text-sm font-bold text-white shadow-soft transition hover:bg-cta-hover @lg:h-12 @lg:w-12 @lg:rounded-full @lg:px-0 @3xl:w-auto @3xl:px-6"
         >
           <Search size={17} aria-hidden="true" />
-          Rechercher
+          <span className="@lg:sr-only @3xl:not-sr-only">Rechercher</span>
         </button>
       </form>
       {erreurLocalisation && (
